@@ -810,8 +810,10 @@ img  {
 }
 
 /* 44x44 on screen at every canvas scale: applyMobileScale() sets --ui-scale
-   to the wrapper's rendered scale and the button counter-scales by it. The
-   42x44 sprite is drawn at its natural size, centered in the hit area. */
+   to the wrapper's rendered scale and the button counter-scales by it, so the
+   plate looks identical on desktop and phones. Muted shows the 42x44 sprite at
+   its natural size; unmuted shows a placeholder speaker drawn with ::before
+   (body + cone) and ::after (sound wave) until a speaker-on sprite exists. */
 #mute-btn {
   position: absolute;
   top: calc(8px / var(--ui-scale, 1));
@@ -822,20 +824,51 @@ img  {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: url('../assets/mute-button-png.png') center / 42px 44px no-repeat;
+  border: 2px solid #31150f;
+  border-radius: 6px;
+  background: #f9edc7;
+  box-shadow: 0 3px 0 rgba(49, 21, 15, 0.45);
   image-rendering: pixelated;
   transform: scale(calc(1 / var(--ui-scale, 1)));
   transform-origin: top right;
-  opacity: 0.6;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-#mute-btn[aria-pressed="true"] { opacity: 1; }
+#mute-btn[aria-pressed="true"] {
+  background: #f9edc7 url('../assets/mute-button-png.png') center / 42px 44px no-repeat;
+  background-origin: border-box;
+}
 
-#mute-btn:hover { outline: 2px solid rgba(74, 44, 23, 0.55); outline-offset: 2px; }
+#mute-btn[aria-pressed="false"]::before,
+#mute-btn[aria-pressed="false"]::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+}
 
-#mute-btn:focus-visible { outline: 3px solid #4a2c17; outline-offset: 2px; }
+#mute-btn[aria-pressed="false"]::before {
+  left: 7px;
+  top: 9px;
+  width: 16px;
+  height: 22px;
+  background: #31150f;
+  clip-path: polygon(0 30%, 40% 30%, 100% 0, 100% 100%, 40% 70%, 0 70%);
+}
+
+#mute-btn[aria-pressed="false"]::after {
+  left: 18px;
+  top: 11px;
+  width: 16px;
+  height: 18px;
+  border: 3px solid transparent;
+  border-right-color: #31150f;
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  #mute-btn:hover { background-color: #fff6dc; }
+}
+
+#mute-btn:focus-visible { outline: 3px solid #b22a2a; outline-offset: 2px; }
