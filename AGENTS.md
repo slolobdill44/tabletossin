@@ -151,15 +151,20 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude`
 (code-only work) goes to Claude Code.
 
-- **Branches and PRs:** never push to `main` (it's protected; only Adrian merges). Claude tasks use
-  `agent/YYYY-MM-DD-<slug>` branches, Devin uses `devin/<issue>-<slug>`. Put `Closes #<issue>` in
-  the PR description. One focused change per PR.
-- **Leaderboard data:** never post scores to the production leaderboard. Run the game as static
-  files (the leaderboard falls back to localStorage) or use the PR's Vercel preview, which has its
-  own Neon database branch.
-- **Art:** coding agents don't draw sprites or SVG illustrations. New art comes from lobster_dev's
-  Artist (Gemini, pixel-art style matching `assets/`). Sprites must match the body's natural
-  width/height (see Custom sprite rendering).
+- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off
+  `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it
+  automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open
+  PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
+  Claude tasks use `agent/YYYY-MM-DD-<slug>` branches, Devin uses `devin/<issue>-<slug>`. Put
+  `Closes #<issue>` in the PR description. One focused change per PR.
+- **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so
+  never submit scores while testing. Run the game as static files (the leaderboard falls back to
+  localStorage), or skip the name entry if you play a preview.
+- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from
+  lobster_dev's Artist (Gemini, pixel-art style matching `assets/`). Existing images may be edited
+  (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's
+  image-edit manifest, Devin with scripts. Keep pixel-art crisp (nearest-neighbour scaling).
+  Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls,
   scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop
   (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server-only
