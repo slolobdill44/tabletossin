@@ -193,6 +193,25 @@ test('a missed bonus shot ends the bonus once and schedules the bonus-end overla
   assert.strictEqual(g.endedCount(), 1, 'must not trigger again');
 });
 
+test('a slow miss still overlapping the score column is not ended (and not scored) until clear', function() {
+  var g = loadGame();
+  var shot = enterBonus(g);
+  var halfH = (shot.bounds.max.y - shot.bounds.min.y) / 2;
+  // Beside the table's right edge, centre below the tabletop, but tall
+  // enough that its bounds still reach into scoreBounds (y <= 480).
+  var y = 480 + halfH - 2;
+  assert.ok(y > 500, 'throwable must be tall enough for this case');
+  place(g, shot, g.scoreBounds.max.x + 10, y, 0);
+  tick(g);
+  assert.strictEqual(shot._counted, true);
+  assert.strictEqual(g.endedCount(), 0, 'must not end while calcScore could count it');
+
+  place(g, shot, g.scoreBounds.max.x + 10, 560, 0);
+  tick(g);
+  assert.strictEqual(g.endedCount(), 1, 'ends once clear of the score column');
+  assert.strictEqual(g.isBonusActive(), false);
+});
+
 test('the overlay is the existing "An object fell off!" screen', function() {
   var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id='bonus-end-screen'[\s\S]*?An object fell off!/);
