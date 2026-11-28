@@ -19,6 +19,7 @@
    on top of the canvas. */
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
+#canvas-wrapper.frozen #hud,
 #canvas-wrapper.frozen .welcome-badge {
   display: none;
 }
@@ -764,4 +765,21 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
+  /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
+  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
+}
+
+#hud {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 30; /* above the canvas (z-index 20) so the button stays clickable */
+}
+
+.mute-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
 }
