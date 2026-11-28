@@ -808,7 +808,11 @@ img  {
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
-  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
+  #hud .mute-btn,
+  #hud .quit-btn { width: 128px; height: 128px; font-size: 64px; }
+  #hud .quit-btn { font-size: 36px; }
+  /* side by side the two 128px buttons would cover the score panel */
+  #hud { flex-direction: column; }
 }
 
 #hud {
@@ -816,12 +820,20 @@ img  {
   top: 10px;
   right: 10px;
   z-index: 30; /* above the canvas (z-index 20) so the button stays clickable */
+  display: flex;
+  gap: 8px;
 }
 
-.mute-btn {
+.mute-btn,
+.quit-btn {
   width: 44px;
   height: 44px;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+}
+
+.quit-btn {
+  font-size: 14px;
+  padding: 0;
 }
