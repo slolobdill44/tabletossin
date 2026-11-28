@@ -1,15 +1,19 @@
 
 :root {
   --diner-bg: #e1d4c0;
+  /* Height of #info-nav. applyMobileScale() reserves header.offsetHeight, so
+     the body's top padding and the header must agree. */
+  --header-h: 52px;
 }
 
-/* The page is a flex container that centers #canvas-frame both ways; the
-   info header is absolutely positioned and stays out of the flow. */
+/* The page is a flex container that centers #canvas-frame both ways in the
+   space below the (absolutely positioned) info header. */
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
   box-sizing: border-box;
+  padding-top: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,6 +56,8 @@ body {
 
 #canvas-wrapper canvas {
   -webkit-tap-highlight-color: transparent;
+  /* Block, not inline: no descender gap below it overflowing the wrapper. */
+  display: block;
   position: relative;
   /* Above the HUD overlays (z-index 10) so flying hammos render in front of
    * the shots/score text. The canvas is transparent, so the HUD still shows
@@ -86,8 +92,11 @@ body {
 
 #info-nav {
   position: absolute;
-  top: 20px;
+  top: 0;
   left: 20px;
+  padding-top: 20px;
+  height: var(--header-h);
+  box-sizing: border-box;
   margin: 0;
   z-index: 50;
 }
@@ -738,10 +747,8 @@ img  {
     overflow-x: hidden;
   }
 
-  /* Keep the canvas clear of the full-width header bar (42px tall; matches
-     the headerH that applyMobileScale() reserves, so landscape fits exactly). */
-  #game-screen {
-    padding-top: 42px;
+  :root {
+    --header-h: 42px;
   }
 
   #info-nav {
@@ -750,9 +757,25 @@ img  {
     left: 0;
     right: 0;
     padding: 6px 16px;
+    height: var(--header-h);
     background: var(--diner-bg);
     box-sizing: border-box;
     z-index: 200;
+  }
+}
+
+/* Equal side padding when the canvas would otherwise touch the screen edges.
+   applyMobileScale() sizes the canvas to the full window width, so zoom the
+   wrapper down by the same fraction the padding takes (4vw each side = 8%);
+   zoom also scales its JS-set height and margin-left, keeping it centered. */
+@media (max-width: 1140px) {
+  body {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+
+  #canvas-wrapper {
+    zoom: 0.92;
   }
 }
 
