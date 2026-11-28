@@ -839,13 +839,13 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
-  .level-intro-card { padding: 1.25rem 3rem; border-width: 0.5rem; }
-  .level-intro-title { font-size: 4.5rem; }
-  .level-intro-label { font-size: 3.25rem; margin-top: 0.5rem; }
-  .level-intro-img { width: 4.5rem; margin-top: 0.5rem; }
-  .level-intro-last-score { font-size: 2.75rem; margin-top: 0.5rem; }
-  .level-intro-score { font-size: 2.75rem; margin-top: 0.25rem; }
-  .level-intro-continue { font-size: 2.25rem; margin-top: 0.75rem; }
+  .level-intro-card { padding: 1.5rem 3.5rem; border-width: 0.5rem; }
+  .level-intro-title { font-size: 4rem; }
+  .level-intro-label { font-size: 3rem; margin-top: 0.5rem; }
+  .level-intro-img { width: 8rem; margin-top: 0.75rem; }
+  .level-intro-last-score { font-size: 2.5rem; margin-top: 0.75rem; }
+  .level-intro-score { font-size: 2.5rem; margin-top: 0.25rem; }
+  .level-intro-continue { font-size: 2rem; margin-top: 1rem; }
   .level-intro-continue .cue-key { display: none; }
   .level-intro-continue .cue-tap { display: inline; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
