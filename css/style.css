@@ -1,10 +1,40 @@
 
+:root {
+  --diner-bg: #e1d4c0;
+  /* Height of #info-nav. applyMobileScale() reserves header.offsetHeight, so
+     the body's top padding and the header must agree. */
+  --header-h: 52px;
+}
+
+/* The page is a flex container that centers #canvas-frame both ways in the
+   space below the (absolutely positioned) info header. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-top: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--diner-bg);
+}
+
+/* Flex item that clamps the game area to the viewport width. The wrapper
+   inside keeps its fixed 1050px layout (so the absolutely positioned chrome
+   stays put); applyMobileScale() scales it down to fit visually and, when
+   scaled, sets an inline margin-left that centers it against this full-width
+   frame. Unscaled, the auto margins center it. */
+#canvas-frame {
+  width: 100%;
+  min-width: 0;
+}
+
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
+  margin: 0 auto;
   position: relative;
-  left : 3%;
-  right-padding: 3%;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -26,6 +56,8 @@
 
 #canvas-wrapper canvas {
   -webkit-tap-highlight-color: transparent;
+  /* Block, not inline: no descender gap below it overflowing the wrapper. */
+  display: block;
   position: relative;
   /* Above the HUD overlays (z-index 10) so flying hammos render in front of
    * the shots/score text. The canvas is transparent, so the HUD still shows
@@ -52,7 +84,7 @@
   display: block;
 }
 .canvas-bg-flat {
-  background: #e1d4c0;
+  background: var(--diner-bg);
   display: none;
 }
 #canvas-wrapper.frozen .canvas-bg-diner { display: none; }
@@ -60,8 +92,11 @@
 
 #info-nav {
   position: absolute;
-  top: 20px;
+  top: 0;
   left: 20px;
+  padding-top: 20px;
+  height: var(--header-h);
+  box-sizing: border-box;
   margin: 0;
   z-index: 50;
 }
@@ -251,11 +286,6 @@ img  {
 #round-end-screen.active .bonus-end-content > *:nth-child(3) { animation-delay: 0.20s; }
 #round-end-screen.active .bonus-end-content > *:nth-child(4) { animation-delay: 0.30s; }
 #round-end-screen.active .bonus-end-content > *:nth-child(5) { animation-delay: 0.40s; }
-
-#game-screen {
-  margin-left: 0;
-  margin-top: 80px;
-}
 
 
 .score-text{
@@ -717,12 +747,8 @@ img  {
     overflow-x: hidden;
   }
 
-  #game-screen {
-    margin-top: 56px;
-  }
-
-  #canvas-wrapper {
-    left: 0;
+  :root {
+    --header-h: 42px;
   }
 
   #info-nav {
@@ -731,9 +757,25 @@ img  {
     left: 0;
     right: 0;
     padding: 6px 16px;
-    background: #ffffff;
+    height: var(--header-h);
+    background: var(--diner-bg);
     box-sizing: border-box;
     z-index: 200;
+  }
+}
+
+/* Equal side padding when the canvas would otherwise touch the screen edges.
+   applyMobileScale() sizes the canvas to the full window width, so zoom the
+   wrapper down by the same fraction the padding takes (4vw each side = 8%);
+   zoom also scales its JS-set height and margin-left, keeping it centered. */
+@media (max-width: 1140px) {
+  body {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+
+  #canvas-wrapper {
+    zoom: 0.92;
   }
 }
 
