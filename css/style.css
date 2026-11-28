@@ -837,7 +837,7 @@ img  {
 }
 
 #mute-btn[aria-pressed="true"] {
-  background: #f9edc7 url('../assets/mute-button-png.png') center / 42px 44px no-repeat;
+  background: #f9edc7 url('../assets/mute-button.png') center / 42px 44px no-repeat;
   background-origin: border-box;
 }
 
