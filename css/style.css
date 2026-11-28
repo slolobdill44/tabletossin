@@ -54,6 +54,12 @@ body {
   display: none;
 }
 
+/* The level intro is transparent, so hide the mute button that would show
+   through it (a click there would land on the intro and dismiss it). */
+#canvas-wrapper.intro-active #hud {
+  display: none;
+}
+
 #canvas-wrapper canvas {
   -webkit-tap-highlight-color: transparent;
   /* Block, not inline: no descender gap below it overflowing the wrapper. */
