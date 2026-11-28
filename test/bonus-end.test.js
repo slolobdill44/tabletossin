@@ -8,6 +8,8 @@
 //     ends up below the tabletop (y > 500) without `_countedInBonus` ends the
 //     bonus via startBonusEndSequence, exactly once, and the existing
 //     #bonus-end-screen overlay ("An object fell off!") is scheduled.
+//     The missed shot is never banked, even if it still overlaps the score
+//     column.
 //   - A bonus shot that lands on the table and gets `_countedInBonus` does
 //     not end the bonus.
 //   - Existing rules: a `_countedInBonus` piece falling through the 530-602
@@ -60,7 +62,15 @@ function makeDocument() {
   var byId = {};
   var doc = stub();
   doc.getElementById = function(id) {
-    if (!byId[id]) byId[id] = stub();
+    if (!byId[id]) {
+      var el = stub();
+      var found = {};
+      el.querySelector = function(sel) {
+        if (!found[sel]) found[sel] = stub();
+        return found[sel];
+      };
+      byId[id] = el;
+    }
     return byId[id];
   };
   return doc;
@@ -193,23 +203,26 @@ test('a missed bonus shot ends the bonus once and schedules the bonus-end overla
   assert.strictEqual(g.endedCount(), 1, 'must not trigger again');
 });
 
-test('a slow miss still overlapping the score column is not ended (and not scored) until clear', function() {
+test('a miss resting against the table edge ends the bonus and is not scored', function() {
   var g = loadGame();
   var shot = enterBonus(g);
+  var overlay = g.document.getElementById('bonus-end-screen');
+  var timersBefore = g.timers.length;
   var halfH = (shot.bounds.max.y - shot.bounds.min.y) / 2;
-  // Beside the table's right edge, centre below the tabletop, but tall
-  // enough that its bounds still reach into scoreBounds (y <= 480).
+  // Beside the table's right edge (e.g. propped on floor debris), centre
+  // below the tabletop, but tall enough that its bounds still reach into
+  // scoreBounds (y <= 480), so a plain calcScore() would count it.
   var y = 480 + halfH - 2;
   assert.ok(y > 500, 'throwable must be tall enough for this case');
   place(g, shot, g.scoreBounds.max.x + 10, y, 0);
   tick(g);
   assert.strictEqual(shot._counted, true);
-  assert.strictEqual(g.endedCount(), 0, 'must not end while calcScore could count it');
-
-  place(g, shot, g.scoreBounds.max.x + 10, 560, 0);
-  tick(g);
-  assert.strictEqual(g.endedCount(), 1, 'ends once clear of the score column');
+  assert.strictEqual(g.endedCount(), 1, 'the miss should end the bonus');
   assert.strictEqual(g.isBonusActive(), false);
+
+  g.timers.slice(timersBefore).forEach(function(t) { t.fn(); });
+  assert.strictEqual(overlay.querySelector('.bonus-end-score').innerText,
+    'Level score: 6', 'only the six table pieces should be banked');
 });
 
 test('the overlay is the existing "An object fell off!" screen', function() {
