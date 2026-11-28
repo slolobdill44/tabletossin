@@ -49,7 +49,7 @@ body {
    on top of the canvas. */
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
-#canvas-wrapper.frozen #hud,
+#canvas-wrapper.frozen #mute-btn,
 #canvas-wrapper.frozen .welcome-badge {
   display: none;
 }
@@ -807,21 +807,35 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
-  /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
-  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
 }
 
-#hud {
+/* 44x44 on screen at every canvas scale: applyMobileScale() sets --ui-scale
+   to the wrapper's rendered scale and the button counter-scales by it. The
+   42x44 sprite is drawn at its natural size, centered in the hit area. */
+#mute-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 30; /* above the canvas (z-index 20) so the button stays clickable */
-}
-
-.mute-btn {
+  top: calc(8px / var(--ui-scale, 1));
+  right: calc(8px / var(--ui-scale, 1));
+  z-index: 30; /* above the canvas (z-index 20), below the overlays */
   width: 44px;
   height: 44px;
-  font-size: 22px;
-  line-height: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: url('../assets/mute-button-png.png') center / 42px 44px no-repeat;
+  image-rendering: pixelated;
+  transform: scale(calc(1 / var(--ui-scale, 1)));
+  transform-origin: top right;
+  opacity: 0.6;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
+
+#mute-btn[aria-pressed="true"] { opacity: 1; }
+
+#mute-btn:hover { outline: 2px solid rgba(74, 44, 23, 0.55); outline-offset: 2px; }
+
+#mute-btn:focus-visible { outline: 3px solid #4a2c17; outline-offset: 2px; }
