@@ -838,7 +838,7 @@ img  {
   border: 0;
 }
 
-/* Mid-run restart/quit buttons (touch only). The wrapper is CSS-scaled, so
+/* Mid-run restart/quit buttons (touch / phone-width only). The wrapper is CSS-scaled, so
    --run-ctrl-px is one on-screen pixel in wrapper units (applyMobileScale
    sets --wrapper-scale; the max-width 1140px rule adds zoom: 0.92). The
    column sits just below the mute button, inset 8px from the right edge. */
@@ -857,7 +857,9 @@ img  {
   #run-controls { --run-ctrl-px: calc(1px / (var(--wrapper-scale, 1) * 0.92)); }
 }
 
-@media (pointer: coarse) {
+/* Same "phone" test as the mute-button sizing above (so the 138px offset
+   below the 128px mute button holds), plus hover:none touch screens. */
+@media (pointer: coarse), (hover: none), (max-width: 700px) {
   #run-controls.active { display: flex; }
 }
 
