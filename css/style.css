@@ -174,22 +174,36 @@ img  {
   outline: none;
 }
 
+/* Level-intro overlay: transparent, so the diner backdrop (.canvas-bg-diner,
+   behind the canvas) shows through, with a centered card on top. Stays up
+   until the player presses a key / taps (see dismissLevelIntro). */
 #level-intro {
   position: absolute;
   left: 0;
   top: 0;
   width: 1050px;
   height: 602px;
-  background:#e1d4c0;
+  background: transparent;
   z-index: 150;
   display: none;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
 #level-intro.active { display: flex; }
+/* Hide the live scene (the Matter canvas is a later sibling) so the card sits
+   on the clean diner art; it reappears as the card fades on dismissal. */
+#level-intro.active:not(.fading) ~ canvas { visibility: hidden; }
 
-.level-intro-content {
+.level-intro-card {
+  box-sizing: border-box;
+  max-width: 80%;
+  padding: 1.5rem 3rem 1.25rem;
+  background: #fff8ec;
+  border: 0.375rem solid #C8302C;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.5rem 0 rgba(59, 36, 22, 0.35);
   text-align: center;
   font-family: 'Bungee Inline', cursive;
   display: flex;
@@ -197,27 +211,38 @@ img  {
   align-items: center;
   line-height: 1.1;
 }
-.level-intro-title      { font-size: 72px; color: #C8302C; }
-.level-intro-label      { font-size: 48px; color: #333; margin-top: 30px; }
-.level-intro-img        { width: 168px; height: auto; margin-top: 35px; margin-left: 0; position: static; }
-.level-intro-last-score { font-size: 32px; color: #333; margin-top: 30px; min-height: 1em; }
-.level-intro-score      { font-size: 36px; color: #333; margin-top: 20px; min-height: 1em; }
+.level-intro-title      { font-size: 4rem; color: #C8302C; }
+.level-intro-label      { font-size: 2.5rem; color: #333; margin-top: 0.75rem; }
+.level-intro-img        { width: 8rem; height: auto; margin-top: 1rem; margin-left: 0; position: static; }
+.level-intro-last-score { font-size: 1.75rem; color: #333; margin-top: 1rem; min-height: 1em; }
+.level-intro-score      { font-size: 2rem; color: #333; margin-top: 0.5rem; min-height: 1em; }
+.level-intro-continue   { font-size: 1.375rem; color: #333; margin-top: 1.25rem; }
 
 @keyframes levelIntroFadeOut {
   from { opacity: 1; }
   to   { opacity: 0; }
 }
-#level-intro.active .level-intro-content > * {
+@keyframes levelIntroCuePulse {
+  from { opacity: 0.9; }
+  to   { opacity: 0.4; }
+}
+#level-intro.active .level-intro-card > * {
   animation: textReveal 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-#level-intro.active .level-intro-content > *:nth-child(2) { animation-delay: 0.10s; }
-#level-intro.active .level-intro-content > *:nth-child(3) { animation-delay: 0.20s; }
-#level-intro.active .level-intro-content > *:nth-child(4) { animation-delay: 0.30s; }
-#level-intro.active .level-intro-content > *:nth-child(5) { animation-delay: 0.40s; }
+#level-intro.active .level-intro-card > *:nth-child(2) { animation-delay: 0.10s; }
+#level-intro.active .level-intro-card > *:nth-child(3) { animation-delay: 0.20s; }
+#level-intro.active .level-intro-card > *:nth-child(4) { animation-delay: 0.30s; }
+#level-intro.active .level-intro-card > *:nth-child(5) { animation-delay: 0.40s; }
+#level-intro.active .level-intro-card > .level-intro-continue {
+  animation:
+    textReveal 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both,
+    levelIntroCuePulse 0.8s ease-in-out 1s infinite alternate;
+}
 
 #level-intro.fading {
   animation: levelIntroFadeOut 0.5s ease-out forwards;
 }
+#level-intro.fading .level-intro-continue { visibility: hidden; }
 
 /* Bonus-ended overlay — transparent so the live (frozen) canvas shows the
    in-play objects + red circle behind the text. The render canvas swaps its
@@ -807,6 +832,13 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
+  .level-intro-card { padding: 1.5rem 2.5rem; border-width: 0.5rem; }
+  .level-intro-title { font-size: 5.5rem; }
+  .level-intro-label { font-size: 4rem; margin-top: 0.5rem; }
+  .level-intro-img { width: 6rem; margin-top: 0.75rem; }
+  .level-intro-last-score { font-size: 3.25rem; margin-top: 0.75rem; }
+  .level-intro-score { font-size: 3.25rem; margin-top: 0.25rem; }
+  .level-intro-continue { font-size: 2.75rem; margin-top: 0.75rem; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
   #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
 }
