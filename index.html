@@ -63,14 +63,14 @@
       -->
     </div>
 
-    <div id='level-intro'>
-      <div class='level-intro-card'>
-        <div class='level-intro-title'>Level 1</div>
-        <div class='level-intro-label'>Next: Hamburger</div>
-        <img class='level-intro-img' src='' alt=''>
-        <div class='level-intro-last-score'></div>
-        <div class='level-intro-score'></div>
-        <div class='level-intro-continue' id='level-intro-continue'>Press any key to continue</div>
+    <div id="level-intro">
+      <div class="level-intro-card">
+        <div class="level-intro-title">Level 1</div>
+        <div class="level-intro-label">Next: Hamburger</div>
+        <img class="level-intro-img" src="" alt="">
+        <div class="level-intro-last-score"></div>
+        <div class="level-intro-score"></div>
+        <div class="level-intro-continue"><span class="cue-key">Press any key to continue</span><span class="cue-tap">Tap to continue</span></div>
       </div>
     </div>
 
@@ -134,7 +134,6 @@
       if (window.matchMedia('(pointer: coarse)').matches) {
         document.getElementById('bonus-end-continue').textContent = 'Tap to continue';
         document.getElementById('round-end-continue').textContent = 'Tap to continue';
-        document.getElementById('level-intro-continue').textContent = 'Tap to continue';
       }
     </script>
   </body>
