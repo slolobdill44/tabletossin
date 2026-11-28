@@ -18,16 +18,18 @@ body {
 
 /* Flex item that clamps the game area to the viewport width. The wrapper
    inside keeps its fixed 1050px layout (so the absolutely positioned chrome
-   stays put); applyMobileScale() scales it down to fit visually. */
+   stays put); applyMobileScale() scales it down to fit visually and, when
+   scaled, sets an inline margin-left that centers it against this full-width
+   frame. Unscaled, the auto margins center it. */
 #canvas-frame {
   width: 100%;
-  max-width: 1050px;
   min-width: 0;
 }
 
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
+  margin: 0 auto;
   position: relative;
   user-select: none;
   -webkit-user-select: none;
