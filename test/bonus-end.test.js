@@ -1,31 +1,82 @@
-// Tests for the missed-bonus-shot rule and the bonus-end detection in
-// lib/hamhuckin.js (issue #55).
+// Tests for the bonus-end rules in lib/hamhuckin.js (issue #55).
 //
-// Run:  node test/bonus-end.test.js     (plain Node, node:assert, no packages)
+// Run:  node --test   (or node test/bonus-end.test.js; node built-ins only)
+//
+// Two layers:
+//   1. The pure `isBonusFall` helper (falling-band trigger), required
+//      directly from lib/hamhuckin.js.
+//   2. The real game loop: lib/decomp.min.js, lib/matter.js and
+//      lib/hamhuckin.js loaded into a vm context with a stubbed browser
+//      environment, reached through the no-op `window.__tableTossinTestHook`
+//      seam at the end of gameStart(). Bonus mode is entered through the real
+//      loop (seven shots placed, settle wait advanced, afterUpdate triggered).
 //
 // Rules covered:
 //   - A `_bonusShot` that leaves the launch area (x > 400 || y > 500) and
 //     ends up below the tabletop (y > 500) without `_countedInBonus` ends the
 //     bonus via startBonusEndSequence, exactly once, and the existing
-//     #bonus-end-screen overlay ("An object fell off!") is scheduled.
-//     The missed shot is never banked, even if it still overlaps the score
-//     column.
+//     #bonus-end-screen overlay ("An object fell off!") is scheduled. The
+//     missed shot is never banked, even if it still overlaps the score column.
 //   - A bonus shot that lands on the table and gets `_countedInBonus` does
 //     not end the bonus.
 //   - Existing rules: a `_countedInBonus` piece falling through the 530-602
 //     band (velocity.y > 1) ends the bonus; untagged floor debris does not.
-//
-// The real lib/decomp.min.js, lib/matter.js and lib/hamhuckin.js are loaded
-// into a vm context with a stubbed browser environment. The game exposes its
-// internals through the no-op `window.__tableTossinTestHook` seam at the end
-// of gameStart(). Bonus mode is entered through the real game loop: seven
-// shots are placed, the clock is advanced past the settle wait, and the
-// engine's afterUpdate handlers are triggered. No network.
 
+var test = require('node:test');
 var assert = require('node:assert');
 var fs = require('node:fs');
 var path = require('node:path');
 var vm = require('node:vm');
+var { isBonusFall } = require('../lib/hamhuckin.js');
+
+// Mirrors the game loop: a hit on isBonusFall ends the bonus.
+function runShot(path) {
+  var state = { bonusActive: true, endSequences: 0 };
+  var shot = { _bonusShot: true, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } };
+  for (var i = 0; i < path.length && state.bonusActive; i++) {
+    shot.position.y = path[i][0];
+    shot.velocity.y = path[i][1];
+    if (isBonusFall(shot)) {
+      state.bonusActive = false;
+      state.endSequences++;
+    }
+  }
+  return state;
+}
+
+test('bonus shot that misses the table ends the bonus', function() {
+  var s = runShot([[100, -5], [300, 2], [480, 6], [540, 9], [580, 10]]);
+  assert.strictEqual(s.bonusActive, false);
+  assert.strictEqual(s.endSequences, 1);
+});
+
+test('bonus shot that lands on the table does not end the bonus', function() {
+  var s = runShot([[100, -5], [300, 2], [470, 4], [490, 0.1], [495, 0]]);
+  assert.strictEqual(s.bonusActive, true);
+});
+
+test('bonus shot still in flight does not end the bonus', function() {
+  var s = runShot([[90, -8], [200, -3], [150, 3]]);
+  assert.strictEqual(s.bonusActive, true);
+});
+
+test('slow pieces in the band do not trigger', function() {
+  var p = { _bonusShot: true, position: { y: 550 }, velocity: { y: 0.5 } };
+  assert.strictEqual(isBonusFall(p), false);
+});
+
+test('untagged floor debris does not trigger', function() {
+  var p = { position: { y: 550 }, velocity: { y: 8 } };
+  assert.strictEqual(isBonusFall(p), false);
+});
+
+test('previously-counted piece knocked off triggers', function() {
+  var p = { _countedInBonus: true, position: { y: 560 }, velocity: { y: 4 } };
+  assert.strictEqual(isBonusFall(p), true);
+});
+
+// --- Game-loop tests -------------------------------------------------
+
 
 var root = path.join(__dirname, '..');
 
@@ -166,9 +217,6 @@ function enterBonus(g) {
   return bonusShot;
 }
 
-var tests = [];
-function test(name, fn) { tests.push({ name: name, fn: fn }); }
-
 test('entering bonus mode with floor debris present does not end the bonus', function() {
   var g = loadGame();
   enterBonus(g);
@@ -258,15 +306,3 @@ test('a locked-in piece falling off through the band still ends the bonus', func
   assert.strictEqual(g.endedCount(), 1);
   assert.strictEqual(g.isBonusActive(), false);
 });
-
-var failed = 0;
-tests.forEach(function(t) {
-  try {
-    t.fn();
-    console.log('ok   - ' + t.name);
-  } catch (e) {
-    failed++;
-    console.log('FAIL - ' + t.name + '\n' + (e && e.stack || e));
-  }
-});
-process.exit(failed ? 1 : 0);
