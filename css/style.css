@@ -509,8 +509,20 @@ img  {
 }
 
 .leaderboard-title {
+  position: relative;
   font-size: 24px;
   color: #C8302C;
+}
+
+/* Absolutely positioned so rows never shift. #4a3b2c on #f2e7d3 is ~8:1. */
+.leaderboard-offline-label {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: #4a3b2c;
 }
 
 .leaderboard-list {
