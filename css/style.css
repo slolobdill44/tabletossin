@@ -50,7 +50,7 @@ body {
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
 #canvas-wrapper.frozen #hud,
-#canvas-wrapper.frozen .welcome-badge {
+#canvas-wrapper.frozen .hud-level-name {
   display: none;
 }
 
@@ -327,16 +327,19 @@ img  {
   position: relative;
 }
 
-.welcome-badge {
+/* Current level name, in the small centre slot under the sign's logo. */
+.hud-level-name {
+  display: none;
   position: absolute;
   top: 138px;
-  left: 478px;
-  width: 100px;
+  left: 473px;
+  width: 106px;
   text-align: center;
   font-family: 'Bungee Inline', cursive;
   font-size: 14px;
   color: #000000c2;
-  letter-spacing: 3px;
+  letter-spacing: 1px;
+  white-space: nowrap;
   z-index: 10;
 }
 
