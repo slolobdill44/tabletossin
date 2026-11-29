@@ -102,11 +102,7 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right column of `.ending-columns`), also viewable from the title screen (`#title-leaderboard-btn` opens an overlay reusing the same `renderLeaderboard` with its own list element). Names are arcade‑style initials: letters/digits, uppercased, max 3 — normalized on submit client‑side and again in `api/scores.js`, which additionally replaces denylisted combos with `AAA` (keep the two normalizations in sync). `submitLeaderboardName` closes the form synchronously before the async submit so double‑clicks/held Enter can't create duplicate local rows. The UI only ever talks to two Promise‑returning functions — `leaderboardLoad()` and `leaderboardSubmit(entry)`:
 
 - **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry object into the returned rows (matched by the `you` id) so the UI's reference‑equality highlight works unchanged.
-- **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current.
-
-**Anti‑cheat (session tokens + duration bound)**: `requestSessionToken()` POSTs `/api/session` at each game start (`startGameFromTitle` / `restartFromGameComplete`) and stores a one‑time token. `api/scores.js` consumes the token atomically (one submission per game played, ≤ 2 h old) and rejects scores that are impossible for the elapsed time: minimum 12 s per run (`MIN_GAME_SECONDS`), max score = 21 base points + one point per 2.5 s (the bonus‑shot timer, `BONUS_DELAY_MS`). Also per‑IP rate limits and shape validation on both endpoints. `api/session.js` opportunistically prunes `sessions` rows older than `PRUNE_AFTER` (1 day) after each token insert; a prune failure is logged and never blocks the token. Keep `PRUNE_AFTER` well above the 2 h token validity in `api/scores.js`. Schema lives in `db/schema.sql`; the functions read `DATABASE_URL` (injected by the Neon integration on Vercel).
-
-If the finished run's `totalScore` beats the cut (`scoreQualifies`), a name‑entry form appears in the panel and the Play Again / Main Menu buttons are visibility‑hidden until the player saves or skips (`awaitingNameEntry`); submitting shows the updated standings in place — no navigation. The panel stops click/touchend propagation (touchend does **not** preventDefault — the browser must still synthesize clicks for input focus and the Save/Skip buttons). The last‑used name is prefilled from `tableTossinPlayerName`; the input auto‑focuses on desktop only.
+- **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current. When the fetch fails, the UI adds a small `(offline)` label next to each `.leaderboard-title` (a span with class `leaderboard-offline-label`, `aria-live="polite"`, absolutely positioned to avoid layout shift). The label is removed automatically when a subsequent successful fetch restores the online leaderboard.
 
 ### Controls & input routing
 
@@ -117,6 +113,7 @@ If the finished run's `totalScore` beats the cut (`scoreQualifies`), a name‑en
 ### Accessibility
 
 - The bonus‑mode countdown timer (`.bonus-timer` in `index.html`, both desktop and mobile variants) is marked with `aria-live="polite"` so screen readers announce updates. Agents must preserve this attribute when modifying the timer UI or HTML.
+- The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
 
 ### Coordinate magic numbers
 
