@@ -85,7 +85,7 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 s
 
 ### Bonus mode
 
-Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre-bonus missed shots stays untagged so it can't trip the fall detector (floor-resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus-fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting there jittering. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
+Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre-bonus missed shots stays untagged so it can't trip the fall detector (floor-resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus-fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting there jitter. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
 
 1. `Runner.stop`, `.frozen` class (flat backdrop), red circle drawn around the falling object, HUD hidden.
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
@@ -104,7 +104,7 @@ Top-10 leaderboard on the game-complete screen (`.leaderboard-panel`, right colu
 - **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry object into the returned rows (matched by the `you` id) so the UI's reference-equality highlight works unchanged.
 - **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current.
 
-**Anti-cheat (session tokens + duration bound)**: `requestSessionToken()` POSTs `/api/session` at each game start (`startGameFromTitle` / `restartFromGameComplete`) and stores a one-time token. `api/scores.js` consumes the token atomically (one submission per game played, ≤ 2 h old) and rejects scores that are impossible for the elapsed time: minimum 12 s per run (`MIN_GAME_SECONDS`), max score = 21 base points + one point per 2.5 s (the bonus-shot timer, `BONUS_DELAY_MS`). Also per-IP rate limits and shape validation on both endpoints. `api/session.js` opportunistically prunes `sessions` rows older than `PRUNE_AFTER` (1 day) after each token insert; a prune failure is logged and never blocks the token. Keep `PRUNE_AFTER` well above the 2 h token validity in `api/scores.js`. If gameplay constants change (`SHOTS_PER_LEVEL`, `BONUS_DELAY_MS`, level count), **the mirrored constants at the top of `api/scores.js` must change too.** Schema lives in `db/schema.sql`; the functions read `DATABASE_URL` (injected by the Neon integration on Vercel).
+**Anti-cheat (session tokens + duration bound)**: `requestSessionToken()` POSTs `/api/session` at each game start (`startGameFromTitle` / `restartFromGameComplete`) and stores a one-time token. `api/scores.js` consumes the token atomically (one submission per game played, ≤ 2 h old) and rejects scores that are impossible for the elapsed time: minimum 12 s per run (`MIN_GAME_SECONDS`), max score = 21 base points + one point per 2.5 s (the bonus-shot timer, `BONUS_DELAY_MS`). Also per-IP rate limits and shape validation on both endpoints. `api/session.js` opportunistically prunes `sessions` rows older than `PRUNE_AFTER` (1 day) after each token insert; a prune failure is logged and never blocks the token. Keep `PRUNE_AFTER` well above the 2 h token validity in `api/scores.js`. Schema lives in `db/schema.sql`; the functions read `DATABASE_URL` (injected by the Neon integration on Vercel).
 
 If the finished run's `totalScore` beats the cut (`scoreQualifies`), a name-entry form appears in the panel and the Play Again / Main Menu buttons are visibility-hidden until the player saves or skips (`awaitingNameEntry`); submitting shows the updated standings in place — no navigation. The panel stops click/touchend propagation (touchend does **not** preventDefault — the browser must still synthesize clicks for input focus and the Save/Skip buttons). The last-used name is prefilled from `tableTossinPlayerName`; the input auto-focuses on desktop only.
 
@@ -113,6 +113,10 @@ If the finished run's `totalScore` beats the cut (`scoreQualifies`), a name-entr
 - **Spacebar** (desktop) / **touch-hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay-continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - A single document `keydown` listener handles "press any key" for the round-end/bonus-end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
 - The game-complete screen is button-driven — no click-anywhere/any-key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level-1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re-shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
+
+### HUD (score display)
+
+The HUD now shows the live cumulative score during all gameplay screens (levels and bonus mode) via the `#hud-score` element. The static "WELCOME" badge has been removed. The inner `.score-number` is updated in real time to `totalScore + current level live score` by the `updateHudScore()` helper, which is called after each score change (pop, level start, round end, bonus end, etc.). This ensures agents see the current score without needing to infer it from other UI elements.
 
 ### Coordinate magic numbers
 
@@ -147,35 +151,15 @@ If the finished run's `totalScore` beats the cut (`scoreQualifies`), a name-entr
 
 ## Working in this repo with lobster_dev
 
-lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labeled `agent`, and
-routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude`
-(code-only work) goes to Claude Code.
+lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labeled `agent`, and routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude` (code-only work) goes to Claude Code.
 
-- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off
-  `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it
-  automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open
-  PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
-  Claude tasks use `agent/YYYY-MM-DD-<slug>` branches, Devin uses `devin/<issue>-<slug>`. Put
-  `Closes #<issue>` in the PR description. One focused change per PR.
-- **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so
-  never submit scores while testing. Run the game as static files (the leaderboard falls back to
-  localStorage), or skip the name entry if you play a preview.
-- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from
-  lobster_dev's Artist (Gemini, pixel-art style matching `assets/`). Existing images may be edited
-  (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's
-  image-edit manifest, Devin with scripts. Keep pixel-art crisp (nearest-neighbour scaling).
-  Sprites must match the body's natural width/height (see Custom sprite rendering).
-- **Playtests:** only when a change affects how the game plays or looks (physics, controls,
-  scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop
-  (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server-only
-  code and invisible refactors don't need one.
-- **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update
-  the mirrored constants in `api/scores.js` in the same PR.
-- **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard
-  changes are written up as step-by-step instructions for Adrian instead.
-- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or
-  conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those
-  AGENTS.md-only PRs are reviewed and merged automatically).
+- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
+- **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
+- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel-art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image-edit manifest, Devin with scripts. Keep pixel-art crisp (nearest-neighbour scaling).
+- **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server-only code and invisible refactors don't need one.
+- **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
+- **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step-by-step instructions for Adrian instead.
+- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md-only PRs are reviewed and merged automatically).
 
 ### Game rules decided by Adrian
 
