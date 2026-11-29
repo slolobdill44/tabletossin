@@ -826,6 +826,15 @@ img  {
   cursor: pointer;
 }
 
+/* Phone portrait: the canvas is scaled to ~0.34x here (JS scale x the 0.92
+   zoom above), so 140px renders at ~48px, clearing the 44px tap minimum down
+   to 360px wide. The score box is trimmed so its right edge stops short of the
+   button's left edge (x = 900). */
+@media (max-width: 420px) {
+  #hud .mute-btn { width: 140px; height: 140px; font-size: 70px; }
+  .score-text { width: 370px; }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
