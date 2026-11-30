@@ -83,7 +83,7 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 s
 
 **Score pops**: a slightly‑transparent light green `+1` floats up when a piece first meets the scoring criteria for `SCORE_POP_SETTLE_TICKS` consecutive ticks (debounces landing bounces); a light red `-1` when a piece that scored drops below the tabletop (`_scored` + `position.y > 520` — position‑based so wobbles don't flicker). Pops are canvas‑drawn in world coordinates inside the view transform (they track the zoom) and aged by wall clock (they keep animating through the bonus‑end freeze, alongside the red circle). Cleared in `startLevel`.
 
-**Combo streak**: a display‑only HUD label `COMBO xN` shows the current run of consecutive tosses that earned their first `+1` pop. The streak resets to 0 at `startLevel` and is broken by any toss that registers a miss (off‑screen or fails to score after `SCORE_POP_SETTLE_TICKS`). Bonus shots count toward the streak. The label appears when the streak reaches `COMBO_MIN_STREAK` (2) and is drawn at world coordinates `{x: TABLE_CENTER_X, y: 215}` so it moves with the bonus‑zoom. It pulses for 150 ms whenever the streak increases, using a sine‑based scale up to `COMBO_PULSE_SCALE` (1.2). The label is hidden under the same conditions as the power meter (game over, picking new, falling hammo, any overlay‑continue flag, or level intro active). Implementation uses internal variables `comboStreak`, `comboPulseStart` and helper functions `comboRecordToss`, `comboCheckMiss`, `comboRecompute`.
+**Combo streak**: a display‑only HUD label `COMBO xN` shows the current run of consecutive tosses that earned their first `+1` pop. The streak resets to 0 at `startLevel` and is broken by any toss that registers a miss (off‑screen or fails to score after `SCORE_POP_SETTLE_TICKS`), **or when a piece that had already been counted as scored later falls off the visible play area (x > 1050 or y > 700).** Bonus shots count toward the streak. The label appears when the streak reaches `COMBO_MIN_STREAK` (2) and is drawn at world coordinates `{x: TABLE_CENTER_X, y: 215}` so it moves with the bonus‑zoom. It pulses for 150 ms whenever the streak increases, using a sine‑based scale up to `COMBO_PULSE_SCALE` (1.2). The label is hidden under the same conditions as the power meter (game over, picking new, falling hammo, any overlay‑continue flag, or level intro active). Implementation uses internal variables `comboStreak`, `comboPulseStart` and helper functions `comboRecordToss`, `comboCheckMiss`, `comboRecompute`.
 
 ### Bonus mode
 
@@ -130,7 +130,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
