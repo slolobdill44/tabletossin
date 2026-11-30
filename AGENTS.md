@@ -118,15 +118,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - The bonus‑mode countdown timer (`.bonus-timer` in `index.html`, both desktop and mobile variants) is marked with `aria-live="polite"` so screen readers announce updates. Agents must preserve this attribute when modifying the timer UI or HTML.
 - The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
-
-### Coordinate magic numbers
-
-- `400` / `500` — x/y cutoffs: hammo has left the launch area (counts the shot)
-- `1050` / `700` — x/y cutoffs: hammo is truly off‑screen
-- `TABLE_CENTER_X = 750`, `TABLETOP_WIDTH = 532` — table geometry; `scoreBounds` is the column above the tabletop, y from −1200 to 480
-- `530`–`602` (moving down) — "falling off the table" band for the bonus‑end trigger
-- `120/490` — `whackerPulledAnchor` (max pullback); `325/32x` — rest anchor (y is per‑throwable `restAnchorY`)
-- `2500` — ms settle wait after the last shot before scoring the round
+- The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 
 ## Files
 
