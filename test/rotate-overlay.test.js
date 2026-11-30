@@ -17,7 +17,8 @@ test('rotate-overlay element exists right after #canvas-wrapper with aria-live="
   assert.ok(overlayStart > wrapperEnd, 'rotate-overlay appears after canvas-wrapper');
 
   var overlayBlock = html.slice(overlayStart, html.indexOf('</div><!-- /canvas-frame -->'));
-  assert.ok(/<svg\b[^>]*>[\s\S]*<\/svg>/.test(overlayBlock), 'contains an SVG rotate icon');
+  assert.ok(overlayBlock.includes('class="rotate-overlay-badge"'), 'contains rotate placeholder badge');
+  assert.ok(!/<svg\b/.test(overlayBlock), 'does not use coder-drawn SVG');
   assert.ok(overlayBlock.includes('Rotate your phone for optimal play'), 'contains prompt text');
 });
 

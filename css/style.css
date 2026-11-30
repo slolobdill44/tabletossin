@@ -876,16 +876,53 @@ img  {
   display: none;
 }
 
+#rotate-overlay {
+  background: var(--diner-bg);
+  color: #4a3b2c;
+}
+
 .rotate-overlay-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 8px;
+  padding: 16px 22px;
+  max-width: 88%;
+  box-sizing: border-box;
+  background: #f2e7d3;
+  border: 3px solid #C8302C;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(74, 59, 44, 0.2);
   text-align: center;
-  font-family: 'Dosis', sans-serif;
 }
 
-.rotate-icon {
-  flex-shrink: 0;
+.rotate-overlay-badge {
+  width: 48px;
+  height: 30px;
+  border: 3px solid #C8302C;
+  border-radius: 6px;
+  background: #fffbef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Dosis', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  color: #C8302C;
+}
+
+.rotate-overlay-title {
+  font-family: 'Bungee Inline', cursive;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  color: #C8302C;
+}
+
+.rotate-overlay-text {
+  font-family: 'Dosis', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  color: #4a3b2c;
 }
