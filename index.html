@@ -42,86 +42,86 @@
       <button class="mute-btn" type="button" aria-label="Mute sound" aria-pressed="false">&#128266;</button>
     </div>
 
-    <div id='title-screen'>
-      <!-- <div id='title-goal-text'>
+    <div id="title-screen">
+      <!-- <div id="title-goal-text">
         Goal: land your tosses on the table!<br>
         Land 5 or more to earn bonus tosses!
       </div> -->
-      <button id='start-game-btn' type='button'>Start Game</button>
+      <button id="start-game-btn" type="button">Start Game</button>
       <!-- Leaderboard is disabled for now (server backend only works locally) —
            see the commented-out block in lib/hamhuckin.js. -->
       <!--
-      <button id='title-leaderboard-btn' type='button'>Leaderboard</button>
-      <div id='title-leaderboard'>
-        <div class='leaderboard-panel'>
-          <div class='leaderboard-title'>Leaderboard</div>
-          <ol class='leaderboard-list' id='title-leaderboard-list'></ol>
-          <button class='leaderboard-close' id='title-leaderboard-close' type='button'>Close</button>
+      <button id="title-leaderboard-btn" type="button">Leaderboard</button>
+      <div id="title-leaderboard">
+        <div class="leaderboard-panel">
+          <div class="leaderboard-title">Leaderboard</div>
+          <ol class="leaderboard-list" id="title-leaderboard-list"></ol>
+          <button class="leaderboard-close" id="title-leaderboard-close" type="button">Close</button>
         </div>
       </div>
       -->
     </div>
 
-    <div id='level-intro'>
-      <div class='level-intro-content'>
-        <div class='level-intro-title'>Level 1</div>
-        <div class='level-intro-label'>Hamburger</div>
-        <img class='level-intro-img' src='' alt=''>
-        <div class='level-intro-last-score'></div>
-        <div class='level-intro-score'></div>
+    <div id="level-intro">
+      <div class="level-intro-content">
+        <div class="level-intro-title">Level 1</div>
+        <div class="level-intro-label">Hamburger</div>
+        <img class="level-intro-img" src="" alt="">
+        <div class="level-intro-last-score"></div>
+        <div class="level-intro-score"></div>
       </div>
     </div>
 
-    <div id='bonus-end-screen'>
-      <div class='bonus-end-content'>
-        <div class='bonus-end-title'>Bonus Ended</div>
-        <div class='bonus-end-reason'>An object fell off!</div>
-        <div class='bonus-end-score'>Level score: 0</div>
-        <div class='bonus-end-total'>Total Score: 0</div>
-        <div class='bonus-end-continue' id='bonus-end-continue'>Press any key to continue</div>
+    <div id="bonus-end-screen">
+      <div class="bonus-end-content">
+        <div class="bonus-end-title">Bonus Ended</div>
+        <div class="bonus-end-reason">An object fell off!</div>
+        <div class="bonus-end-score">Level score: 0</div>
+        <div class="bonus-end-total">Total Score: 0</div>
+        <div class="bonus-end-continue" id="bonus-end-continue">Press any key to continue</div>
       </div>
     </div>
 
-    <div id='round-end-screen'>
-      <div class='bonus-end-content'>
-        <div class='bonus-end-title'>Round Ended</div>
-        <div class='bonus-end-reason'> </div>
-        <div class='bonus-end-score'>Level score: 0</div>
-        <div class='bonus-end-total'>Total Score: 0</div>
-        <div class='bonus-end-continue' id='round-end-continue'>Press any key to continue</div>
+    <div id="round-end-screen">
+      <div class="bonus-end-content">
+        <div class="bonus-end-title">Round Ended</div>
+        <div class="bonus-end-reason"> </div>
+        <div class="bonus-end-score">Level score: 0</div>
+        <div class="bonus-end-total">Total Score: 0</div>
+        <div class="bonus-end-continue" id="round-end-continue">Press any key to continue</div>
       </div>
     </div>
 
-    <div id='ending-screen'>
-      <div class='ending-screen-text'>
-        <div class='game-over-text'>Game Complete!</div>
-        <div class='ending-columns'>
-          <div class='ending-main'>
-            <div class='ending-score-text'>Your final score: <div class='score-number'>0</div></div>
-            <div class='ending-breakdown'></div>
-            <div class='high-score-text'>Your All-Time High Score: <div class='high-score-number'>0</div></div>
+    <div id="ending-screen">
+      <div class="ending-screen-text">
+        <div class="game-over-text">Game Complete!</div>
+        <div class="ending-columns">
+          <div class="ending-main">
+            <div class="ending-score-text">Your final score: <div class="score-number">0</div></div>
+            <div class="ending-breakdown"></div>
+            <div class="high-score-text">Your All-Time High Score: <div class="high-score-number">0</div></div>
           </div>
           <!-- Leaderboard is disabled for now (server backend only works locally) —
                see the commented-out block in lib/hamhuckin.js. -->
           <!--
-          <div class='leaderboard-panel'>
-            <div class='leaderboard-title'>Leaderboard</div>
-            <div class='leaderboard-entry-form'>
-              <div class='leaderboard-entry-prompt'>You made the top 10! Enter your initials:</div>
-              <label for='leaderboard-name' class='visually-hidden'>Enter your name</label>
-              <input id='leaderboard-name' type='text' maxlength='3' placeholder='AAA' autocomplete='off'>
-              <div class='leaderboard-entry-buttons'>
-                <button id='leaderboard-save' type='button'>Save</button>
-                <button id='leaderboard-skip' type='button'>Skip</button>
+          <div class="leaderboard-panel">
+            <div class="leaderboard-title">Leaderboard</div>
+            <div class="leaderboard-entry-form">
+              <div class="leaderboard-entry-prompt">You made the top 10! Enter your initials:</div>
+              <label for="leaderboard-name" class="visually-hidden">Enter your name</label>
+              <input id="leaderboard-name" type="text" maxlength="3" placeholder="AAA" autocomplete="off">
+              <div class="leaderboard-entry-buttons">
+                <button id="leaderboard-save" type="button">Save</button>
+                <button id="leaderboard-skip" type="button">Skip</button>
               </div>
             </div>
-            <ol class='leaderboard-list'></ol>
+            <ol class="leaderboard-list"></ol>
           </div>
           -->
         </div>
-        <div class='ending-buttons'>
-          <button id='play-again-btn' type='button'>Play Again</button>
-          <button id='main-menu-btn' type='button'>Main Menu</button>
+        <div class="ending-buttons">
+          <button id="play-again-btn" type="button">Play Again</button>
+          <button id="main-menu-btn" type="button">Main Menu</button>
         </div>
       </div>
     </div>
