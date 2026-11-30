@@ -19,3 +19,11 @@ test('power-meter label exposes matching aria-label and polite aria-live', funct
   assert.ok(/aria-live="polite"/.test(openTag), openTag);
   assert.ok(/aria-label="Power: low → high \(green → red\)"/.test(openTag), openTag);
 });
+
+test('power-meter label scales font size up for small phone viewports', function() {
+  var css = fs.readFileSync(path.join(__dirname, '..', 'css', 'style.css'), 'utf8');
+  var mobileMatch = css.match(/@media\s*\(max-width:\s*500px\)\s*\{\s*\.power-meter-label\s*\{([^}]*)\}/);
+  assert.ok(mobileMatch, 'expected @media (max-width: 500px) rule for .power-meter-label');
+  var sizeMatch = mobileMatch[1].match(/font-size:\s*(\d+)px/);
+  assert.ok(sizeMatch && Number(sizeMatch[1]) >= 28, 'expected >= 28px canvas font-size on small phones');
+});

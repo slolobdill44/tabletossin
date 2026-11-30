@@ -899,6 +899,19 @@ img  {
   z-index: 10;
 }
 
+/* Keep the power-meter legend readable when applyMobileScale() scales the
+   1050px canvas down to ~0.35x on small phones (32px * 0.37 ~= 12px) and
+   place it on the open lower-left floor clear of the spatula and table. */
+@media (max-width: 500px) {
+  .power-meter-label {
+    left: 16px;
+    top: 530px;
+    width: auto;
+    white-space: nowrap;
+    font-size: 32px;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
