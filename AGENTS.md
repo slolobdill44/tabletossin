@@ -30,7 +30,7 @@ All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by 
 
 **Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave-polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
 
-**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re-runs on resize / orientationchange).
+**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
@@ -64,7 +64,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 
 Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn` (damped spring to `whackerReturnAnchor`). While input is held (`pullHeld`), the game loop lerps `whackerReturnAnchor` toward `whackerPulledAnchor`; on release the anchor snaps back to `whackerRestAnchor` and the spring fires the whacker. No constraints are added/removed at runtime. The loop also clamps upward rotation (soft brake near `-0.21` rad, hard stop at it) so a strong fire can't strand the whacker angled up.
 
-**Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
+**Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
 
 ### Custom sprite rendering (concave bodies)
 
@@ -119,6 +119,47 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The bonus‑mode countdown timer (`.bonus-timer` in `index.html`, both desktop and mobile variants) is marked with `aria-live="polite"` so screen readers announce updates. Agents must preserve this attribute when modifying the timer UI or HTML.
 - The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
+
+### Audio (Web Audio synthesis)
+
+All sound effects are generated at runtime using the Web Audio API; no external audio files are loaded. The subsystem is encapsulated in the `AudioManager` object created inside `lib/hamhuckin.js`.
+
+**Core components**
+
+- `ctx` – the `AudioContext`, created lazily on the first user gesture (via `AudioManager.unlock()`).
+- `master` – a master gain node that respects the mute flag and applies a global volume (`MASTER_LEVEL = 0.9`).
+- `amb` – the looping diner ambience (brown‑noise room tone, mains hum, and a subtle "kitchen sizzle" band). Controlled by `AudioManager.ambienceOn()` and `AudioManager.quiet(secs)` which fades it out.
+- `wind` – a continuous whine that follows the whacker pull progress. Started with `AudioManager.windUp()`, its pitch and filter frequency are updated each frame via `AudioManager.windProgress(p)`, and it stops with `AudioManager.windDown()`.
+
+**Public API** (exposed through `AudioManager`):
+
+- `unlock()` – ensure the audio context is running; returns the context or `null` on failure.
+- `isMuted()` / `setMuted(m)` – get/set the mute flag; persisted in `localStorage` as `tableTossinMuted`. Muting ramps the master gain to 0.
+- `play(name)` – one‑shot SFX defined in the internal `sounds` map. Available names are:
+  - `launch` – whoosh + pitch‑sweep for the projectile launch.
+  - `land` – short tone on a successful landing.
+  - `miss` – sound for a missed bonus shot (used in the bonus‑end sequence).
+  - `bonus` – three‑tone chime when a bonus shot scores.
+  - `level` – brief tonal cue when a new level intro appears.
+- `ambienceOn()` – start (or re‑fade) the looping diner ambience.
+- `quiet(secs)` – fade out all ongoing audio (ambience, wind‑up) over `secs` seconds; used during level transitions, bonus‑end, and game‑complete.
+- `windUp()` – begin the pull‑whine; called when the player starts pulling the whacker.
+- `windProgress(p)` – update the whine's pitch (`osc.frequency`) and brightness (`filter.frequency`) based on pull progress `p` (0 → 1).
+- `windDown()` – stop the whine with a short fade.
+- `release()` – convenience wrapper that stops the whine and plays the `launch` SFX (called on key/touch release).
+
+**Integration points**
+
+- `showLevelIntro` now calls `AudioManager.quiet(0.5)` then `AudioManager.play('level')` to cue the new level.
+- `startBonusEndSequence` calls `AudioManager.quiet(0.6)` followed by `AudioManager.play('miss')`.
+- `showGameComplete` fades audio with `AudioManager.quiet(1)`.
+- At the start of each level (`startLevel` logic) `AudioManager.windDown()` is called (to ensure any lingering whine stops) and `AudioManager.ambienceOn()` starts the ambience loop.
+- The input handlers for pull‑start now invoke `AudioManager.windUp()` (desktop `keydown` and mobile `touchstart`).
+- The pull‑release handlers invoke `AudioManager.release()` (desktop `keyup` and mobile `touchend`).
+- During the main game loop the current pull progress is sent to the whine via `AudioManager.windProgress(whackerPullProgress)`.
+- When a bonus shot scores, `AudioManager.play('bonus')` is triggered.
+
+Agents should keep these calls intact and avoid removing or renaming the `AudioManager` methods. When adding new audio cues, follow the existing pattern: ensure the context is unlocked, use the `sounds` map for one‑shot effects, and respect the mute flag.
 
 ## Files
 
