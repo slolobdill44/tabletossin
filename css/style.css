@@ -820,7 +820,7 @@ img  {
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
-  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
+  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
 }
 
 #hud {
@@ -833,9 +833,33 @@ img  {
 .mute-btn {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+  color: #C8302C;
+}
+.mute-icon { width: 60%; height: 60%; display: block; }
+.mute-cone { fill: currentColor; }
+.mute-waves path, .mute-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.mute-slash { display: none; }
+.mute-btn.is-muted .mute-waves { display: none; }
+.mute-btn.is-muted .mute-slash { display: inline; }
+@media (pointer: coarse) {
+  .mute-btn { min-width: 44px; min-height: 44px; }
 }
 
 /* Phone portrait: the canvas is scaled to ~0.34x here (JS scale x the 0.92
@@ -843,7 +867,7 @@ img  {
    to 360px wide. The score box is trimmed so its right edge stops short of the
    button's left edge (x = 900). */
 @media (max-width: 420px) {
-  #hud .mute-btn { width: 140px; height: 140px; font-size: 70px; }
+  #hud .mute-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
   .score-text { width: 370px; }
 }
 
