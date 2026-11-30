@@ -49,7 +49,6 @@ body {
    on top of the canvas. */
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
-#canvas-wrapper.frozen .power-meter-label,
 #canvas-wrapper.frozen #hud,
 #canvas-wrapper.frozen .welcome-badge {
   display: none;
@@ -881,35 +880,6 @@ img  {
   .hud-score-value, .hud-tosses-left-value { font-size: 48px; line-height: 1; vertical-align: middle; }
   .hud-score-value { margin-left: 16px; }
   .hud-tosses-left-value { margin-left: 12px; }
-}
-
-.power-meter-label {
-  position: absolute;
-  left: 14px;
-  top: 318px;
-  width: 110px;
-  text-align: left;
-  font-family: 'Dosis', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: #3b2416;
-  text-shadow: 0 0 3px #f3e7d3, 0 0 3px #f3e7d3;
-  pointer-events: none;
-  z-index: 10;
-}
-
-/* Keep the power-meter legend readable when applyMobileScale() scales the
-   1050px canvas down to ~0.35x on small phones (32px * 0.37 ~= 12px) and
-   place it on the open lower-left floor clear of the spatula and table. */
-@media (max-width: 500px) {
-  .power-meter-label {
-    left: 16px;
-    top: 530px;
-    width: auto;
-    white-space: nowrap;
-    font-size: 32px;
-  }
 }
 
 .visually-hidden {
