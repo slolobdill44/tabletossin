@@ -847,6 +847,17 @@ img  {
   .score-text { width: 370px; }
 }
 
+/* Small phones: the canvas is CSS-scaled to ~0.34-0.44x, so the 29px HUD
+   values render at ~10-13px. 48px canvas units render at >= 16px down to
+   390px wide. The labels stay as-is; nowrap keeps each panel on one line
+   inside its own box. (The combo label is canvas-drawn, not DOM.) */
+@media (max-width: 500px) {
+  .score-text, .shots-text { white-space: nowrap; }
+  .hud-score-value, .hud-tosses-left-value { font-size: 48px; line-height: 1; vertical-align: middle; }
+  .hud-score-value { margin-left: 16px; }
+  .hud-tosses-left-value { margin-left: 12px; }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
