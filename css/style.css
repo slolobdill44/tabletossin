@@ -326,40 +326,34 @@ img  {
   position: relative;
 }
 
-/* Sign's lower row (canvas coords: left cell x 203-464, centre pill x 476-576,
-   right cell x 587-849, y 130-152). Positioned relative to .shots-text /
-   .score-text, which sit at y 65. */
+/* Level-name plate over the sign's lower row (canvas x 201-851, y 128-158),
+   covering its two empty cells and the old WELCOME pill. Offsets are
+   relative to .shots-text (canvas 138, 65). */
 .hud-level-name {
   position: absolute;
-  top: 65px;
-  left: 65px;
-  width: 261px;
-  line-height: 22px;
-  font-size: 20px;
-  letter-spacing: 1px;
+  top: 63px;
+  left: 63px;
+  width: 650px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 2px solid #574541;
+  border-radius: 3px;
+  background: #decfbc;
+  line-height: 26px;
+  font-size: 22px;
+  letter-spacing: 2px;
   white-space: nowrap;
 }
 
-.hud-hint {
-  position: absolute;
-  top: 65px;
-  left: 61px;
-  width: 262px;
-  line-height: 22px;
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.hud-level-num {
-  position: absolute;
-  top: 74px;
-  left: 338px;
-  width: 100px;
-  line-height: 18px;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: #000000c2;
-  white-space: nowrap;
+/* The stage is scaled by 1050/innerWidth on phones (~0.37 at 390px), so size
+   the plate in stage px to read at >= 14 screen px. */
+@media (max-width: 420px) {
+  .hud-level-name {
+    top: 57px;
+    height: 46px;
+    line-height: 42px;
+    font-size: 38px;
+  }
 }
 
 @keyframes bonusPulse {
