@@ -72,7 +72,7 @@ For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices
 
 ### Round‑end resolution (in the `afterUpdate` game loop)
 
-Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y > 500`); all but the last shot immediately spawn the next hammo. After the last shot, once 2.5s have passed and `areAllHammosDone()`:
+Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y > 500`); all but the last shot immediately spawn the next hammo. After the last shot, once 2.5 s have passed and `areAllHammosDone()`:
 
 - `calcScore() >= BONUS_THRESHOLD` → enter **bonus mode**
 - otherwise → `endLevel(score)`:
@@ -80,6 +80,8 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
   - **final level: skips the round summary and goes straight to the game‑complete screen**
 
 Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
+
+**Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
 **Score pops**: a slightly‑transparent light green `+1` floats up when a piece first meets the scoring criteria for `SCORE_POP_SETTLE_TICKS` consecutive ticks (debounces landing bounces); a light red `-1` when a piece that scored drops below the tabletop (`_scored` + `position.y > 520` — position‑based so wobbles don't flicker). Pops are canvas‑drawn in world coordinates inside the view transform (they track the zoom) and aged by wall clock (they keep animating through the bonus‑end freeze, alongside the red circle). Cleared in `startLevel`.
 
