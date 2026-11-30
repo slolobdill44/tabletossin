@@ -998,9 +998,9 @@ img  {
   height: 55px;
 }
 
-/* Phones: the canvas is CSS-scaled to ~0.34x, so panels stack vertically as
-   rows and text is sized to stay >= 16px after scaling. */
-@media (pointer: coarse) {
+/* Phones / small windows: the canvas is CSS-scaled to ~0.34x, so panels
+   stack vertically as rows and text is sized to stay >= 16px after scaling. */
+@media (pointer: coarse), (max-width: 700px) {
   .tutorial-content { padding: 0 30px; }
   .tutorial-title { display: none; }
   .tutorial-panels {
@@ -1018,8 +1018,10 @@ img  {
   .tutorial-img {
     width: 220px;
     height: 150px;
-    margin: -15px 0 -15px -10px;
-    transform: scale(0.8);
+    /* Scaled to 0.75 about its center; negative margins shrink the layout
+       box to the visible 165x112 so the art stays inside the panel. */
+    margin: -19px -27px -19px -27px;
+    transform: scale(0.75);
   }
   .tutorial-panel-text { flex: 1; }
   .tutorial-panel-title { font-size: 48px; }

@@ -39,6 +39,7 @@ test('tutorial overlay shows on the first start only', { skip: !playwright && 'p
     assert.strictEqual(await overlay.locator('.tutorial-panel').count(), 3);
 
     // Click dismisses it (fades out), sets the flag and starts the intro.
+    await page.waitForTimeout(300);
     await overlay.click();
     await overlay.waitFor({ state: 'hidden' });
     await levelIntro.waitFor({ state: 'visible' });
