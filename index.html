@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Table Tossin'</title>
     <script src="lib/constants.js"></script>
+    <script src="lib/tutorial.js"></script>
   </head>
 
   <link href="https://fonts.googleapis.com/css?family=Dosis:700|Bungee+Inline" rel="stylesheet">
@@ -60,6 +61,43 @@
         </div>
       </div>
       -->
+    </div>
+
+    <div id="tutorial-overlay" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true">
+      <div class="tutorial-content">
+        <div class="tutorial-title" id="tutorial-title">How to Toss</div>
+        <div class="tutorial-panels">
+          <div class="tutorial-panel tutorial-panel-pull">
+            <div class="tutorial-img" data-art="tutorial-pull">
+              <img class="tutorial-spatula" src="assets/spatula.png" alt="">
+              <span class="tutorial-arrow" aria-hidden="true"></span>
+            </div>
+            <div class="tutorial-panel-text">
+              <div class="tutorial-panel-title">Pull</div>
+              <div class="tutorial-panel-desc" id="tutorial-pull-desc">Hold Space to pull back the whacker</div>
+            </div>
+          </div>
+          <div class="tutorial-panel tutorial-panel-power">
+            <div class="tutorial-img" data-art="tutorial-power">
+              <div class="tutorial-meter" aria-hidden="true"><div class="tutorial-meter-fill"></div></div>
+            </div>
+            <div class="tutorial-panel-text">
+              <div class="tutorial-panel-title">Power</div>
+              <div class="tutorial-panel-desc">Fill the bar &ndash; the greener, the stronger</div>
+            </div>
+          </div>
+          <div class="tutorial-panel tutorial-panel-launch">
+            <div class="tutorial-img" data-art="tutorial-launch">
+              <img class="tutorial-burger" src="assets/hamburger.png" alt="">
+            </div>
+            <div class="tutorial-panel-text">
+              <div class="tutorial-panel-title">Launch</div>
+              <div class="tutorial-panel-desc">Release (Space / tap) to fire</div>
+            </div>
+          </div>
+        </div>
+        <div class="tutorial-continue" id="tutorial-continue">Click or press any key to start</div>
+      </div>
     </div>
 
     <div id="level-intro">
@@ -133,6 +171,8 @@
       if (window.matchMedia('(pointer: coarse)').matches) {
         document.getElementById('bonus-end-continue').textContent = 'Tap to continue';
         document.getElementById('round-end-continue').textContent = 'Tap to continue';
+        document.getElementById('tutorial-pull-desc').textContent = 'Touch and hold to pull back the whacker';
+        document.getElementById('tutorial-continue').textContent = 'Tap to start';
       }
     </script>
   </body>
