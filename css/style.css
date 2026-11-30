@@ -26,6 +26,7 @@ body {
    scaled, sets an inline margin-left that centers it against this full-width
    frame. Unscaled, the auto margins center it. */
 #canvas-frame {
+  position: relative;
   width: 100%;
   min-width: 0;
 }
@@ -879,8 +880,8 @@ img  {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 16px;
   text-align: center;
   font-family: 'Dosis', sans-serif;
 }
