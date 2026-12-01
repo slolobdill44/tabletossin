@@ -50,6 +50,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `SHOTS_PER_LEVEL = 7` — tosses per level
 - `BONUS_THRESHOLD = 5` — scoring objects required at round end to enter bonus mode (a perfect round is NOT required)
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
+- `MISSED_BONUS_SHOT_ENDS = true` — when true, a bonus‑shot that falls past the table without landing ends the bonus round (gate for the `detectMissedBonusShot` helper)
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
 
 ### Key game objects
@@ -164,4 +165,4 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 
 ### Game rules decided by Adrian
 
-- A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
+- A bonus shot that misses the table ends the bonus round (deliberate rule, 2026-10-23).
