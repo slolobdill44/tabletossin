@@ -18,7 +18,7 @@
     <header id="info-nav">
       <p>
         <strong class="title-text">Table Tossin'</strong>
-        <a href="https://github.com/slolobdill44"><img class="github-img" src="assets/github.png" alt="GitHub" /></a>
+        <a href="https://github.com/slolobdill44" aria-label="GitHub profile (opens GitHub)"><img class="github-img" src="assets/github.png" alt="GitHub" /></a>
       </p>
     </header>
 
@@ -41,7 +41,7 @@
     </div>
     <div class="hud-power-percent" role="status" aria-live="polite" aria-label="Power level">0%</div>
     <div id="hud">
-      <button class="mute-btn" type="button" aria-label="Toggle sound" aria-pressed="false" aria-live="polite">
+      <button class="mute-btn" id="mute-btn" type="button" aria-label="Toggle sound" aria-pressed="false" aria-live="polite">
         <svg class="mute-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
           <polygon class="mute-cone" points="3,9 7,9 12,5 12,19 7,15 3,15"/>
           <g class="mute-waves"><path d="M15 9 Q17 12 15 15"/><path d="M18 6 Q22 12 18 18"/></g>
@@ -55,16 +55,16 @@
         Goal: land your tosses on the table!<br>
         Land 5 or more to earn bonus tosses!
       </div> -->
-      <button id="start-game-btn" type="button">Start Game</button>
+      <button id="start-game-btn" type="button" aria-label="Start game">Start Game</button>
       <!-- Leaderboard is disabled for now (server backend only works locally) —
            see the commented-out block in lib/hamhuckin.js. -->
       <!--
-      <button id="title-leaderboard-btn" type="button">Leaderboard</button>
+      <button id="title-leaderboard-btn" type="button" aria-label="Show leaderboard">Leaderboard</button>
       <div id="title-leaderboard">
         <div class="leaderboard-panel">
           <div class="leaderboard-title">Leaderboard</div>
           <ol class="leaderboard-list" id="title-leaderboard-list"></ol>
-          <button class="leaderboard-close" id="title-leaderboard-close" type="button">Close</button>
+          <button class="leaderboard-close" id="title-leaderboard-close" type="button" aria-label="Close leaderboard">Close</button>
         </div>
       </div>
       -->
@@ -117,10 +117,10 @@
             <div class="leaderboard-entry-form">
               <div class="leaderboard-entry-prompt">You made the top 10! Enter your initials:</div>
               <label for="leaderboard-name" class="visually-hidden">Enter your initials (up to 3 letters or digits)</label>
-              <input id="leaderboard-name" type="text" maxlength="3" placeholder="AAA" autocomplete="off">
+              <input id="leaderboard-name" type="text" aria-label="Your initials" maxlength="3" placeholder="AAA" autocomplete="off">
               <div class="leaderboard-entry-buttons">
-                <button id="leaderboard-save" type="button">Save</button>
-                <button id="leaderboard-skip" type="button">Skip</button>
+                <button id="leaderboard-save" type="button" aria-label="Save score">Save</button>
+                <button id="leaderboard-skip" type="button" aria-label="Skip saving score">Skip</button>
               </div>
             </div>
             <ol class="leaderboard-list"></ol>
@@ -128,8 +128,8 @@
           -->
         </div>
         <div class="ending-buttons">
-          <button id="play-again-btn" type="button">Play Again</button>
-          <button id="main-menu-btn" type="button">Main Menu</button>
+          <button id="play-again-btn" type="button" aria-label="Play again">Play Again</button>
+          <button id="main-menu-btn" type="button" aria-label="Back to main menu">Main Menu</button>
         </div>
       </div>
     </div>

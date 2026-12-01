@@ -919,7 +919,23 @@ img  {
   border: 0;
 }
 
+/* 44px minimum tap targets for every control. */
+button,
+input,
+a {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+a {
+  display: inline-block;
+  vertical-align: top;
+}
+
 /* Keyboard focus rings on the interactive controls. */
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
 #start-btn:focus-visible,
 #start-game-btn:focus-visible,
 #mute-btn:focus-visible,
