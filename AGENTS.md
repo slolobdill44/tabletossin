@@ -146,11 +146,14 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
 | `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
 | `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
-| `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
+| `api/session.js` | Issues a one‑time session token and now prunes old sessions via `pruneSessions` |
+| `api/_util.js` | Utility helpers for API endpoints, now exports `pruneSessions` to delete expired session rows |
+| `api/scores.js` | Leaderboard scoring and token validation |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
 | `.vercelignore` | Keeps internal notes and `db/schema.sql` out of the deployment |
 | `package.json`, `pnpm-lock.yaml` | Deps for the `api/` functions only (`@neondatabase/serverless`) |
+| `scripts/cleanup-test.js` | Test script that verifies `pruneSessions` removes only sessions older than 24 h |
 | `todo/`, `docs/` | Author notes |
 
 ## Working in this repo with lobster_dev
