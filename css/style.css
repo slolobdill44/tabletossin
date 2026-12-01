@@ -829,6 +829,25 @@ img  {
   #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
 }
 
+/* Numeric readout under the canvas-drawn POWER meter (x 24-64, y 80-310). */
+.hud-power-percent {
+  position: absolute;
+  left: 14px;
+  top: 322px;
+  width: 60px;
+  text-align: center;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 20px;
+  line-height: 1;
+  color: #3b2416;
+  text-shadow: 0 0 4px #f3e7d3, 0 0 4px #f3e7d3;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 10;
+}
+.hud-power-percent.active { visibility: visible; }
+#canvas-wrapper.frozen .hud-power-percent { display: none; }
+
 #hud {
   position: absolute;
   top: 10px;
