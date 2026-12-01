@@ -4,12 +4,9 @@
 // start. Its age at score-submission time drives the duration-vs-score
 // bound in api/scores.js, and single-use means one submission per game
 // actually played.
-const { db, clientIp } = require('./_util');
+const { db, clientIp, pruneSessions } = require('./_util');
 
 const TOKENS_PER_IP_PER_MINUTE = 12;
-// Rows older than this are pruned. Must stay well above the 2 h token
-// validity in api/scores.js, so a still-usable token is never deleted.
-const PRUNE_AFTER = '1 day';
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -31,7 +28,7 @@ module.exports = async function handler(req, res) {
 
     // Opportunistic cleanup (no cron): a failure here must never block the token.
     try {
-      await sql`DELETE FROM sessions WHERE created_at < now() - ${PRUNE_AFTER}::interval`;
+      await pruneSessions(sql, rows[0].token);
     } catch (pruneErr) {
       console.error('session prune error:', pruneErr);
     }
