@@ -27,4 +27,17 @@ function clientIp(req) {
   return (req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
-module.exports = { db, clientIp };
+// Rows older than this are pruned. Must stay well above the 2 h token
+// validity in api/scores.js, so a still-usable token is never deleted.
+const PRUNE_AFTER = '1 day';
+
+// Deletes expired sessions, never the just-issued token (keepToken). Takes
+// the sql client so scripts/cleanup-test.js can point it at a test DB.
+async function pruneSessions(sql, keepToken) {
+  await sql`
+    DELETE FROM sessions
+    WHERE created_at < now() - ${PRUNE_AFTER}::interval
+      AND token <> ${keepToken}`;
+}
+
+module.exports = { db, clientIp, pruneSessions };
