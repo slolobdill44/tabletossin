@@ -30,7 +30,7 @@ All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by 
 
 **Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave-polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
 
-**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re-runs on resize / orientationchange).
+**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
@@ -110,6 +110,8 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry object into the returned rows (matched by the `you` id) so the UI's reference‑equality highlight works unchanged.
 - **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current. When the fetch fails, the UI adds a small `(offline)` label next to each `.leaderboard-title` (a span with class `leaderboard-offline-label`, `aria-live="polite"`, absolutely positioned to avoid layout shift). The label is removed automatically when a subsequent successful fetch restores the online leaderboard.
 
+**Leaderboard UI label update**: the name input label now reads "Enter your initials (up to 3 letters or digits)" and remains visually hidden but correctly associated via `for="leaderboard-name"`.
+
 ### Controls & input routing
 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
@@ -130,6 +132,8 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
+- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
+- **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 
 ## Files
 
