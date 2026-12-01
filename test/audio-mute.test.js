@@ -15,9 +15,10 @@ test('mute state persists under tableTossinMute', function() {
 });
 
 test('mute button toggles state and switches aria-label', function() {
-  assert.ok(/class="mute-btn"[^>]*aria-label="Mute sound"/.test(html));
+  assert.ok(/class="mute-btn"[^>]*aria-label="Toggle sound"/.test(html));
   assert.ok(/setMuted\(!AudioManager\.isMuted\(\)\)/.test(js));
-  assert.ok(/m \? 'Unmute sound' : 'Mute sound'/.test(js));
+  assert.ok(!/m \? 'Unmute sound' : 'Mute sound'/.test(js));
+  assert.ok(/muteBtn\.setAttribute\('aria-pressed'/.test(js));
   assert.ok(/renderMuteBtn\(\);\n/.test(js));
 });
 
