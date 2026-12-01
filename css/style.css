@@ -918,3 +918,31 @@ img  {
   white-space: nowrap;
   border: 0;
 }
+
+/* Keyboard focus rings on the interactive controls. */
+#start-btn:focus-visible,
+#start-game-btn:focus-visible,
+#mute-btn:focus-visible,
+.mute-btn:focus-visible,
+#restart-btn:focus-visible,
+#play-again-btn:focus-visible,
+#quit-btn:focus-visible,
+#main-menu-btn:focus-visible,
+#title-leaderboard-btn:focus-visible,
+#leaderboard-name:focus-visible,
+#leaderboard-save:focus-visible,
+#leaderboard-skip:focus-visible,
+.leaderboard-close:focus-visible {
+  outline: 3px solid #1a6fd1;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fffbef;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud *, #title-screen *, #level-intro, #level-intro *,
+  #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
+  .leaderboard-panel, .leaderboard-panel *, .mute-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
