@@ -300,6 +300,12 @@ img  {
   z-index: 10;
 }
 
+.hud-high-score {
+  font-size: 16px;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+
 .score-number {
   display: inline-block;
   margin-left: 24px;
