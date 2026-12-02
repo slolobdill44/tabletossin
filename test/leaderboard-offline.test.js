@@ -3,7 +3,7 @@
 // with a tiny fake document and mocked fetch (no real requests, no submits).
 var test = require('node:test');
 var assert = require('node:assert');
-var { fetchLeaderboardEntries } = require('../lib/hamhuckin.js');
+var { fetchLeaderboardEntries, isLeaderboardOnline } = require('../lib/hamhuckin.js');
 
 function makeEl() {
   return {
@@ -43,6 +43,7 @@ test('failed fetch falls back to local entries and shows one label per title', a
   var entries = await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   assert.strictEqual(entries, local);
+  assert.strictEqual(isLeaderboardOnline(), false);
   doc.titles.forEach(function(t) {
     assert.strictEqual(t.children.length, 1);
     assert.strictEqual(t.children[0].textContent, '(offline)');
@@ -55,5 +56,6 @@ test('successful fetch removes the label', async function() {
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   var entries = await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
   assert.strictEqual(entries[0].name, 'BBB');
+  assert.strictEqual(isLeaderboardOnline(), true);
   doc.titles.forEach(function(t) { assert.strictEqual(t.children.length, 0); });
 });
