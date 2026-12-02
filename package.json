@@ -4,7 +4,8 @@
     "description": "Table Tossin' — static game plus Vercel serverless leaderboard API",
     "author": { "name": "AdrianLobdill" },
     "scripts": {
-        "test:score": "node test/score.test.js"
+        "test:score": "node test/score.test.js",
+        "test:combo": "node test/combo-streak.test.js"
     },
     "dependencies": {
         "@neondatabase/serverless": "^1.1.0"
