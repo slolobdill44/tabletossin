@@ -24,6 +24,10 @@ Without the API running, the leaderboard silently falls back to localStorage —
 
 `CHEAT_MODE` at the top of `lib/hamhuckin.js` widens the table (and turns on wireframes) so the bonus/game-over flows can be exercised quickly. Keep it `false` in commits.
 
+## Development checks
+
+- `npm run check:no-console` runs `scripts/check-no-console.js`, which recursively scans all JavaScript files under `lib/` (excluding the vendored `matter.js` and `decomp.min.js`) for any `console.log`, `console.warn`, or `console.error` calls. If any are found, the script prints the file path and line number and exits with code 1. This check is part of the CI process; agents should avoid adding such console statements to the game code.
+
 ## Architecture
 
 All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by `<body onload="gameStart()">`).
@@ -122,7 +126,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - This persistence coexists with the older `AudioManager` internal key (`tableTossinMute`). The new key takes precedence on load; agents modifying mute behavior should be aware of both keys and the migration effect.
 
