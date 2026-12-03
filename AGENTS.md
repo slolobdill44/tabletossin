@@ -175,6 +175,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 ### Testing
 
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
+- Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 
 ### Game rules decided by Adrian
 
