@@ -61,3 +61,38 @@ test('scoring piece in the column falling through the band ends the bonus', func
   w.step();
   assert.strictEqual(w.calls(), 1);
 });
+
+test('bonus entry tags table pieces (y < 500) but not floor pieces (y >= 500)', function() {
+  var table = hammo(600, 499, 0);
+  var floor = hammo(600, 500, 0);
+  var w = makeWorld([table, floor]);
+  w.lock();
+  assert.strictEqual(table._countedInBonus, true);
+  assert.ok(!floor._countedInBonus);
+});
+
+test('in-column floor debris jittering at y 545-565 never ends the bonus, and a missed bonus shot still does', function() {
+  var debris = [hammo(600, 545, 0), hammo(620, 555, 0), hammo(580, 565, 0)];
+  var w = makeWorld(debris);
+  w.lock();
+  debris.forEach(function(d) { assert.ok(!d._countedInBonus); });
+  for (var n = 0; n < 20; n++) {
+    debris.forEach(function(d) { d.velocity.y = n % 2 ? 2.5 : -1.5; });
+    w.step();
+  }
+  assert.strictEqual(w.calls(), 0);
+  // A bonus shot lands on the table: the bonus persists.
+  var shot = hammo(600, 300, 0);
+  shot._bonusShot = true;
+  debris.push(shot);
+  w.lock();
+  shot.position.y = 480;
+  w.step();
+  assert.strictEqual(w.calls(), 0);
+  // A bonus shot that misses falls through the band at speed: the bonus ends.
+  var miss = hammo(100, 560, 5);
+  miss._bonusShot = true;
+  debris.push(miss);
+  w.step();
+  assert.strictEqual(w.calls(), 1);
+});
