@@ -830,6 +830,8 @@ img  {
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
   #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
+  #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
+  #hud { gap: 16px; }
 }
 
 /* Numeric readout under the canvas-drawn POWER meter (x 24-64, y 80-310). */
@@ -856,6 +858,26 @@ img  {
   top: 10px;
   right: 10px;
   z-index: 30; /* above the canvas (z-index 20) so the button stays clickable */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Touch-only (added by JS): sits under the mute button, clear of the score. */
+.quit-to-title-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+  color: #C8302C;
 }
 
 .mute-btn {
@@ -895,7 +917,7 @@ img  {
    to 360px wide. The score box is trimmed so its right edge stops short of the
    button's left edge (x = 900). */
 @media (max-width: 420px) {
-  #hud .mute-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
+  #hud .mute-btn, #hud .quit-to-title-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
   .score-text { width: 370px; }
 }
 
@@ -943,6 +965,7 @@ a:focus-visible,
 #start-game-btn:focus-visible,
 #mute-btn:focus-visible,
 .mute-btn:focus-visible,
+.quit-to-title-btn:focus-visible,
 #restart-btn:focus-visible,
 #play-again-btn:focus-visible,
 #quit-btn:focus-visible,
