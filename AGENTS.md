@@ -28,11 +28,13 @@ Without the API running, the leaderboard silently falls back to localStorage —
 
 All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by `<body onload="gameStart()">`).
 
-**Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave-polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
+**Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave‑polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
 
 **Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `#canvas-wrapper` now has an explicit `height: 602px` and its background uses the CSS variable `--diner-bg` (instead of a hard‑coded hex), ensuring the backdrop fully covers the canvas height. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
+
+**Run epoch**: a `runEpoch` counter is incremented each time the player quits or restarts. Pending timers (level‑intro fades, bonus‑end score displays, etc.) capture the current epoch and abort if it changes, preventing stale callbacks from affecting a new run.
 
 ### Game flow (levels)
 
@@ -116,8 +118,11 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 ### Controls & input routing
 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
-- A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
-- The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
+- A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets.
+- **R key**: when pressed (no modifiers, not on an INPUT element, and not while the title screen is visible) it calls `restartFromGameComplete()`. This resets the current run (clears the world, resets scores, level index, and UI state) **but preserves** `sessionHighScore` and `bestScores`.
+- **Q key**: same guards as R; when pressed it calls `returnToMainMenu()`, which aborts the current run, clears the world, resets cumulative score and level, and returns to the title screen while preserving high‑score data.
+- **Touch‑only quit button**: on devices with a coarse pointer (`window.matchMedia('(pointer: coarse)')`), a button with class `.quit-to-title-btn` is created and appended to `#hud`. It has an `aria-label="Quit to title"`, displays a simple ✕ icon, respects the 44 px minimum tap target, and triggers the same `returnToMainMenu()` behavior when clicked. The button is hidden on non‑coarse pointers.
+- The existing button IDs (`#mute-btn`, `#restart-btn`, etc.) retain their roles; the new quit button follows the same focus‑visible styling and accessibility conventions.
 
 ### Audio & mute persistence
 
@@ -137,12 +142,13 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
+- The new **quit‑to‑title button** follows these accessibility rules: it has an `aria-label`, respects the minimum tap target, participates in focus‑visible styling, and is only added on coarse pointers.
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -177,7 +183,8 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- Run `npm test` (or `node --test`) to execute the added `quit-restart.test.js` which checks that the R/Q shortcuts and quit button are correctly guarded and that stale timers are cancelled via `runEpoch`.
 
-### Game rules decided by Adrian
+## Game rules decided by Adrian
 
 - A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
