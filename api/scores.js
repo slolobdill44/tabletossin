@@ -15,6 +15,8 @@ const { db, clientIp } = require('./_util');
 
 const TOP_N = 10;
 // Gameplay numbers shared with the client live in lib/constants.js.
+// See the "Gameplay constants (source of truth)" block at the top of
+// lib/hamhuckin.js; any change there must be kept in sync here.
 const { SHOTS_PER_LEVEL, BONUS_DELAY_MS, LEVEL_COUNT } = require('../lib/constants');
 const MAX_SCORE = 200;                 // absolute sanity cap
 const MIN_GAME_SECONDS = 16;           // floor for a physically possible 4-level run

@@ -61,3 +61,5 @@ vercel dev
 ```
 
 All game logic lives in `lib/hamhuckin.js`. The project was renamed to Table Tossin', but that file (and the repo directory) kept its historical `hamhuckin` name. See `CLAUDE.md` for architecture notes.
+
+The gameplay constants (speed, tosses per level, bonus and zoom tuning) are listed in [docs/constants.md](docs/constants.md).
