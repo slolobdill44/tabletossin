@@ -33,6 +33,9 @@ body {
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
+  /* The canvas is 600px tall; the 602px chrome height keeps a strip of
+     wrapper color from showing under the backdrops. */
+  height: 602px;
   margin: 0 auto;
   position: relative;
   user-select: none;
@@ -40,7 +43,7 @@ body {
   -webkit-touch-callout: none;
   /* Normally invisible (the diner art covers the wrapper exactly); shows at
      the edges when the bonus zoom-out shrinks the backdrop. */
-  background: #9db4b6;
+  background: var(--diner-bg);
 }
 
 /* Hide HUD chrome during the bonus-end freeze so the bonus-end text reads
