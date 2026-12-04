@@ -23,7 +23,13 @@ function settle(x) {
   return { box: box, floorY: ground.bounds.min.y - BOX / 2 };
 }
 
-[1020, 200].forEach(function(x) {
+test('ground spans the full canvas plus buffer', function() {
+  var ground = new Function('Bodies', m[0] + '\nreturn ground;')(Matter.Bodies);
+  assert.ok(ground.bounds.min.x <= -20, 'min.x=' + ground.bounds.min.x);
+  assert.ok(ground.bounds.max.x >= 1070, 'max.x=' + ground.bounds.max.x);
+});
+
+[1060, 1020, 200, -10].forEach(function(x) {
   test('body dropped at x=' + x + ' lands on the floor', function() {
     var r = settle(x);
     assert.ok(Math.abs(r.box.position.y - r.floorY) <= 5,
