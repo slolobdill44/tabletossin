@@ -14,7 +14,7 @@ test('power readout is a labelled polite live region starting at 0%', function()
   assert.ok(tags.length >= 1);
   tags.forEach(function(tag) {
     assert.ok(/aria-live="polite"/.test(tag), tag);
-    assert.ok(/aria-label="Power level"/.test(tag), tag);
+    assert.ok(/aria-label="Power level, redder = stronger"/.test(tag), tag);
     assert.ok(/>0%</.test(tag), tag);
   });
 });
