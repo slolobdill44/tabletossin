@@ -12,6 +12,7 @@
         "test:floor": "node test/floor.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
+        "test:power-readout": "node --test test/power-readout-aria-live.test.js",
         "check:no-console": "node scripts/check-no-console.js"
     },
     "dependencies": {
