@@ -57,7 +57,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `whacker` — spatula‑sprited paddle, pivoted at its left end
 - `hammo` — the currently active projectile; `hammos[]` tracks every spawned shot for scoring/settling checks
 - `landingPad` — compound static body (`tableTop` + `leftLeg` + `rightLeg`) via `Matter.Body.create({ parts: [...] })`; geometry derives from `TABLE_CENTER_X` / `TABLETOP_WIDTH`. Its parts have `friction: 1` on purpose — Matter resolves contact friction as min(A, B), so the object's own friction always governs landings.
-- `ground` — a static Matter body placed just below the visible area to catch falling objects; its `render.visible` is false, so it does not appear in the canvas rendering.
+- `ground` — a static Matter body placed just below the visible area to catch falling objects; it now spans the full canvas plus a 20 px buffer on each side (x ≈ ‑20 → 1070) to prevent right‑edge fall‑through; its `render.visible` is false, so it does not appear in the canvas rendering.
 - `throwables` — registry of objects (`burger`, `fish`, `rubberDuck`, `toyBoat`) with physics params, sprite, concave `vertices`, and per‑throwable whacker tuning (`restAnchorY`, applied by `applyThrowableTuning`). Commented‑out `ham` / `bowlingBall` entries are intentional dormant configs.
 - **Two‑phase friction**: each throwable has `friction` (launch feel — object vs. whacker) and `stackFriction` (grip on the table and on other pieces). `applyStackFriction` swaps a shot to `stackFriction` (all parts, plus a `frictionStatic` bump) the moment it leaves the launch area — nothing can reach the table without crossing that line, so the two are independently tunable.
 
@@ -82,7 +82,7 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
   - non‑final level: `startRoundEndSequence` shows the `#round‑end-screen` overlay ("press any key"), which advances to the next level intro
   - **final level: skips the round summary and goes straight to the game‑complete screen**
 
-Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
+Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
 
 **Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
