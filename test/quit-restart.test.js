@@ -39,7 +39,7 @@ test('restart and quit never touch the saved high scores', function() {
 test('abandonRun clears pending state', function() {
   var b = body('abandonRun');
   assert.ok(/Runner\.stop\(runner\);\s*Runner\.run\(runner, engine\)/.test(b), 'no stacked loops');
-  assert.ok(b.indexOf('AudioManager.quiet(') > -1, 'ambience off');
+  assert.ok(b.indexOf('AudioManager.quiet(') > -1, 'audio quiet');
   ['runEpoch++', 'awaitingBonusEndContinue = false', 'awaitingRoundEndContinue = false',
    "remove('frozen')", 'bonusPeakOnScreen = null', 'applyZoom(1)', 'pickingNew = true']
     .forEach(function(s) { assert.ok(b.indexOf(s) > -1, s); });
