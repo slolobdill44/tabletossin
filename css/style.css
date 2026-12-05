@@ -294,7 +294,7 @@ img  {
 .score-text{
   display: none;
   font-family: 'Bungee Inline', cursive;
-  top: 65px;
+  top: 46px;
   left: 526px;
   width: 390px;
   text-align: center;
@@ -303,15 +303,42 @@ img  {
   z-index: 10;
 }
 
-.hud-high-score {
-  font-size: 16px;
-  line-height: 1.2;
-  margin-top: 4px;
+.score-label {
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 2px;
 }
 
 .score-number {
-  display: inline-block;
-  margin-left: 24px;
+  display: block;
+  font-size: 48px;
+  line-height: 1;
+  margin-top: 6px;
+}
+
+/* Secondary: a small pill tucked into the sign's lower slat so the
+   all-time best never reads as the score. */
+.hud-high-score {
+  position: absolute;
+  left: 50%;
+  top: 85px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 14px;
+  font-size: 17px;
+  line-height: 1;
+  color: #fff6e3;
+  background: #3b2416;
+  border-radius: 999px;
+}
+
+.hud-high-score-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #f2c866;
 }
 
 .shots-text {
@@ -927,9 +954,13 @@ img  {
    inside its own box. (The combo label is canvas-drawn, not DOM.) */
 @media (max-width: 500px) {
   .score-text, .shots-text { white-space: nowrap; }
-  .hud-score-value, .hud-tosses-left-value { font-size: 48px; line-height: 1; vertical-align: middle; }
-  .hud-score-value { margin-left: 16px; }
-  .hud-tosses-left-value { margin-left: 12px; }
+  .hud-score-value, .hud-tosses-left-value { line-height: 1; vertical-align: middle; }
+  .score-text { top: 44px; }
+  .hud-score-value { font-size: 56px; margin-left: 0; margin-top: 3px; }
+  .score-label { font-size: 22px; }
+  .hud-high-score { top: 85px; height: 28px; font-size: 27px; gap: 10px; padding: 0 20px; }
+  .hud-high-score-label { font-size: 22px; }
+  .hud-tosses-left-value { font-size: 38px; margin-left: 12px; }
 }
 
 .visually-hidden {
