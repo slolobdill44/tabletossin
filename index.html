@@ -224,7 +224,10 @@
           overlay.classList.add('fading');
           wrapper.classList.remove('tutorial-open');
           setTimeout(function () { overlay.remove(); }, FADE_MS);
-          startBtn.click();
+          // gameStart() attaches the Start handler on load; wait for it if
+          // the tutorial was opened and dismissed before the page finished.
+          if (document.readyState === 'complete') startBtn.click();
+          else window.addEventListener('load', function () { startBtn.click(); });
         }
         function onKey(e) {
           if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
