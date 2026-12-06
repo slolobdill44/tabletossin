@@ -4,7 +4,7 @@ Guidance for every coding agent working in this repository (Claude Code, Devin, 
 
 ## Overview
 
-Table Tossin' is a browser-based physics game: the player winds up a spatula ("whacker") and launches food off it, trying to land tosses on a diner table for points. The repo directory and main JS file are still named `hamhuckin` for historical reasons — the project was renamed but the filenames were not.
+Table Tossin' is a browser‑based physics game: the player winds up a spatula ("whacker") and launches food off it, trying to land tosses on a diner table for points. The repo directory and main JS file are still named `hamhuckin` for historical reasons — the project was renamed but the filenames were not.
 
 There is no build system — the game runs by opening `index.html` directly in a browser. The only npm dependency (`@neondatabase/serverless` in `package.json`) is for the Vercel serverless functions in `api/`, not the game itself.
 
@@ -28,9 +28,9 @@ Without the API running, the leaderboard silently falls back to localStorage —
 
 All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by `<body onload="gameStart()">`).
 
-**Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave-polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
+**Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave‑polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
 
-**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re-runs on resize / orientationchange).
+**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `#canvas-wrapper` now has an explicit `height: 602px` and its background uses the CSS variable `--diner-bg` (instead of a hard‑coded hex), ensuring the backdrop fully covers the canvas height. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
@@ -57,6 +57,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `whacker` — spatula‑sprited paddle, pivoted at its left end
 - `hammo` — the currently active projectile; `hammos[]` tracks every spawned shot for scoring/settling checks
 - `landingPad` — compound static body (`tableTop` + `leftLeg` + `rightLeg`) via `Matter.Body.create({ parts: [...] })`; geometry derives from `TABLE_CENTER_X` / `TABLETOP_WIDTH`. Its parts have `friction: 1` on purpose — Matter resolves contact friction as min(A, B), so the object's own friction always governs landings.
+- **No static ground body**; objects that fall below the visible canvas continue falling off the bottom. Once an object passes `y > 1500` it is automatically removed from the physics world (see `OFFSCREEN_REMOVE_Y` in the code) to keep the simulation bounded.
 - `throwables` — registry of objects (`burger`, `fish`, `rubberDuck`, `toyBoat`) with physics params, sprite, concave `vertices`, and per‑throwable whacker tuning (`restAnchorY`, applied by `applyThrowableTuning`). Commented‑out `ham` / `bowlingBall` entries are intentional dormant configs.
 - **Two‑phase friction**: each throwable has `friction` (launch feel — object vs. whacker) and `stackFriction` (grip on the table and on other pieces). `applyStackFriction` swaps a shot to `stackFriction` (all parts, plus a `frictionStatic` bump) the moment it leaves the launch area — nothing can reach the table without crossing that line, so the two are independently tunable.
 
@@ -64,7 +65,9 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 
 Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn` (damped spring to `whackerReturnAnchor`). While input is held (`pullHeld`), the game loop lerps `whackerReturnAnchor` toward `whackerPulledAnchor`; on release the anchor snaps back to `whackerRestAnchor` and the spring fires the whacker. No constraints are added/removed at runtime. The loop also clamps upward rotation (soft brake near `-0.21` rad, hard stop at it) so a strong fire can't strand the whacker angled up.
 
-**Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
+**Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
+
+**Numeric power readout**: a new HUD element `.hud-power-percent` shows the current pull strength as a percentage (0 %–100 %). It is an ARIA live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling (using `whackerPullProgress`) and continues to follow the drained fill after release. It is shown/hidden under the same conditions as the canvas POWER meter (visibility toggled via the `.active` class, hidden when the game is frozen). On level start or when a level is skipped the readout resets to `0 %`.
 
 ### Custom sprite rendering (concave bodies)
 
@@ -79,7 +82,7 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
   - non‑final level: `startRoundEndSequence` shows the `#round‑end-screen` overlay ("press any key"), which advances to the next level intro
   - **final level: skips the round summary and goes straight to the game‑complete screen**
 
-Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
+Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
 
 **Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
@@ -89,7 +92,7 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = −1200 s
 
 ### Bonus mode
 
-Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
+Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
 
 1. `Runner.stop`, `.frozen` class (flat backdrop), red circle drawn around the falling object, HUD hidden.
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
@@ -105,8 +108,10 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 
 Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right column of `.ending-columns`), also viewable from the title screen (`#title-leaderboard-btn` opens an overlay reusing the same `renderLeaderboard` with its own list element). Names are arcade‑style initials: letters/digits, uppercased, max 3 — normalized on submit client‑side and again in `api/scores.js`, which additionally replaces denylisted combos with `AAA` (keep the two normalizations in sync). `submitLeaderboardName` closes the form synchronously before the async submit so double‑clicks/held Enter can't create duplicate local rows. The UI only ever talks to two Promise‑returning functions — `leaderboardLoad()` and `leaderboardSubmit(entry)`:
 
-- **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry object into the returned rows (matched by the `you` id) so the UI's reference‑equality highlight works unchanged.
+- **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry into the returned rows (matched by the `you` id) so the UI's reference‑equality highlight works unchanged.
 - **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current. When the fetch fails, the UI adds a small `(offline)` label next to each `.leaderboard-title` (a span with class `leaderboard-offline-label`, `aria-live="polite"`, absolutely positioned to avoid layout shift). The label is removed automatically when a subsequent successful fetch restores the online leaderboard.
+
+**Leaderboard UI label update**: the name input label now reads "Enter your initials (up to 3 letters or digits)" and remains visually hidden but correctly associated via `for="leaderboard-name"`.
 
 ### Controls & input routing
 
@@ -114,19 +119,24 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
+### Audio & mute persistence
+
+- A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
+- On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
+- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
+- This persistence coexists with the older `AudioManager` internal key (`tableTossinMute`). The new key takes precedence on load; agents modifying mute behavior should be aware of both keys and the migration effect.
+
 ### Accessibility
 
 - The bonus‑mode countdown timer (`.bonus-timer` in `index.html`, both desktop and mobile variants) is marked with `aria-live="polite"` so screen readers announce updates. Agents must preserve this attribute when modifying the timer UI or HTML.
 - The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
-
-### Coordinate magic numbers
-
-- `400` / `500` — x/y cutoffs: hammo has left the launch area (counts the shot)
-- `1050` / `700` — x/y cutoffs: hammo is truly off‑screen
-- `TABLE_CENTER_X = 750`, `TABLETOP_WIDTH = 532` — table geometry; `scoreBounds` is the column above the tabletop, y from −1200 to 480
-- `530`–`602` (moving down) — "falling off the table" band for the bonus‑end trigger
-- `120/490` — `whackerPulledAnchor` (max pullback); `325/32x` — rest anchor (y is per‑throwable `restAnchorY`)
-- `2500` — ms settle wait after the last shot before scoring the round
+- The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
+- **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
+- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
+- **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
+- **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
+- **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 
 ## Files
 
@@ -161,6 +171,12 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
 - **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
+
+### Testing
+
+- Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
+- Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
+- Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
 
 ### Game rules decided by Adrian
 

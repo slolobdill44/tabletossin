@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Table Tossin'</title>
     <script src="lib/constants.js"></script>
-    <script src="lib/tutorial.js"></script>
   </head>
 
   <link href="https://fonts.googleapis.com/css?family=Dosis:700|Bungee+Inline" rel="stylesheet">
@@ -19,7 +18,7 @@
     <header id="info-nav">
       <p>
         <strong class="title-text">Table Tossin'</strong>
-        <a href="https://github.com/slolobdill44"><img class="github-img" src="assets/github.png" alt="GitHub" /></a>
+        <a href="https://github.com/slolobdill44" aria-label="GitHub profile (opens GitHub)"><img class="github-img" src="assets/github.png" alt="GitHub" /></a>
       </p>
     </header>
 
@@ -28,7 +27,7 @@
     <div class="canvas-bg canvas-bg-diner"></div>
     <div class="canvas-bg canvas-bg-flat"></div>
     <div class="shots-text">
-      <span class="shots-label">Tosses Left:</span><div class="shots-number">7</div>
+      <span class="shots-label">Tosses Left:</span><div class="shots-number hud-tosses-left-value" role="status" aria-live="polite" aria-label="Tosses left">7</div>
       <div class="bonus-text">
         <div class="bonus-label">Bonus!
           <div class="bonus-timer" aria-live="polite">Next shot in: <span class="bonus-timer-value">0.00</span></div>
@@ -37,10 +36,19 @@
       </div>
     </div>
     <div class="score-text" id="hud-score" aria-live="polite">
-      Score:<div class="score-number">0</div>
+      <div class="score-label">Score</div>
+      <div class="score-number hud-score-value" role="status" aria-live="polite" aria-label="Current score">0</div>
+      <div class="hud-high-score" role="group" aria-label="Best score"><span class="hud-high-score-label">Best</span><span class="hud-high-score-value">0</span></div>
     </div>
+    <div class="hud-power-percent" role="status" aria-live="polite" aria-label="Power level, redder = stronger">0%</div>
     <div id="hud">
-      <button class="mute-btn" type="button" aria-label="Mute sound" aria-pressed="false">&#128266;</button>
+      <button class="mute-btn" id="mute-btn" type="button" aria-label="Toggle sound" aria-pressed="false" aria-live="polite">
+        <svg class="mute-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <polygon class="mute-cone" points="3,9 7,9 12,5 12,19 7,15 3,15"/>
+          <g class="mute-waves"><path d="M15 9 Q17 12 15 15"/><path d="M18 6 Q22 12 18 18"/></g>
+          <path class="mute-slash" d="M15 9 L21 15 M21 9 L15 15"/>
+        </svg>
+      </button>
     </div>
 
     <div id="title-screen">
@@ -48,63 +56,26 @@
         Goal: land your tosses on the table!<br>
         Land 5 or more to earn bonus tosses!
       </div> -->
-      <button id="start-game-btn" type="button">Start Game</button>
+      <button id="start-game-btn" type="button" aria-label="Start game">Start Game</button>
       <!-- Leaderboard is disabled for now (server backend only works locally) —
            see the commented-out block in lib/hamhuckin.js. -->
       <!--
-      <button id="title-leaderboard-btn" type="button">Leaderboard</button>
+      <button id="title-leaderboard-btn" type="button" aria-label="Show leaderboard">Leaderboard</button>
       <div id="title-leaderboard">
         <div class="leaderboard-panel">
           <div class="leaderboard-title">Leaderboard</div>
           <ol class="leaderboard-list" id="title-leaderboard-list"></ol>
-          <button class="leaderboard-close" id="title-leaderboard-close" type="button">Close</button>
+          <button class="leaderboard-close" id="title-leaderboard-close" type="button" aria-label="Close leaderboard">Close</button>
         </div>
       </div>
       -->
-    </div>
-
-    <div id="tutorial-overlay" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-hidden="true">
-      <div class="tutorial-content">
-        <div class="tutorial-title" id="tutorial-title">How to Toss</div>
-        <div class="tutorial-panels">
-          <div class="tutorial-panel tutorial-panel-pull">
-            <div class="tutorial-img" data-art="tutorial-pull">
-              <img class="tutorial-spatula" src="assets/spatula.png" alt="">
-              <span class="tutorial-arrow" aria-hidden="true"></span>
-            </div>
-            <div class="tutorial-panel-text">
-              <div class="tutorial-panel-title">Pull</div>
-              <div class="tutorial-panel-desc" id="tutorial-pull-desc">Hold Space to pull back the whacker</div>
-            </div>
-          </div>
-          <div class="tutorial-panel tutorial-panel-power">
-            <div class="tutorial-img" data-art="tutorial-power">
-              <div class="tutorial-meter" aria-hidden="true"><div class="tutorial-meter-fill"></div></div>
-            </div>
-            <div class="tutorial-panel-text">
-              <div class="tutorial-panel-title">Power</div>
-              <div class="tutorial-panel-desc">Fill the bar &ndash; the greener, the stronger</div>
-            </div>
-          </div>
-          <div class="tutorial-panel tutorial-panel-launch">
-            <div class="tutorial-img" data-art="tutorial-launch">
-              <img class="tutorial-burger" src="assets/hamburger.png" alt="">
-            </div>
-            <div class="tutorial-panel-text">
-              <div class="tutorial-panel-title">Launch</div>
-              <div class="tutorial-panel-desc">Release (Space / tap) to fire</div>
-            </div>
-          </div>
-        </div>
-        <div class="tutorial-continue" id="tutorial-continue">Click or press any key to start</div>
-      </div>
     </div>
 
     <div id="level-intro">
       <div class="level-intro-content">
         <div class="level-intro-title">Level 1</div>
         <div class="level-intro-label">Hamburger</div>
-        <img class="level-intro-img" src="" alt="">
+        <img class="level-intro-img" src="" alt="Food for this level">
         <div class="level-intro-last-score"></div>
         <div class="level-intro-score"></div>
       </div>
@@ -130,6 +101,37 @@
       </div>
     </div>
 
+    <div id="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" tabindex="-1" hidden>
+      <div class="tutorial-content">
+        <div class="tutorial-title" id="tutorial-title">How to Toss</div>
+        <div class="tutorial-panels">
+          <div class="tutorial-panel">
+            <div class="tutorial-icon tutorial-icon-pull">
+              <img class="tutorial-spatula" src="assets/spatula.png" alt="">
+              <span class="tutorial-arrow-slot"><img src="assets/tutorial-arrow.png" alt="" class="tutorial-arrow"></span>
+            </div>
+            <div class="tutorial-panel-title">Pull</div>
+            <div class="tutorial-panel-desc" id="tutorial-pull-desc">Hold Space to pull back the whacker</div>
+          </div>
+          <div class="tutorial-panel">
+            <div class="tutorial-icon tutorial-icon-power">
+              <span class="tutorial-meter"><span class="tutorial-meter-fill"></span></span>
+            </div>
+            <div class="tutorial-panel-title">Power</div>
+            <div class="tutorial-panel-desc">Fill the bar &ndash; the greener, the stronger</div>
+          </div>
+          <div class="tutorial-panel">
+            <div class="tutorial-icon tutorial-icon-launch">
+              <img class="tutorial-burger" src="assets/hamburger.png" alt="">
+            </div>
+            <div class="tutorial-panel-title">Launch</div>
+            <div class="tutorial-panel-desc">Release (Space / tap) to fire</div>
+          </div>
+        </div>
+        <div class="tutorial-continue" id="tutorial-continue">Click or press any key to start</div>
+      </div>
+    </div>
+
     <div id="ending-screen">
       <div class="ending-screen-text">
         <div class="game-over-text">Game Complete!</div>
@@ -146,11 +148,11 @@
             <div class="leaderboard-title">Leaderboard</div>
             <div class="leaderboard-entry-form">
               <div class="leaderboard-entry-prompt">You made the top 10! Enter your initials:</div>
-              <label for="leaderboard-name" class="visually-hidden">Enter your name</label>
-              <input id="leaderboard-name" type="text" maxlength="3" placeholder="AAA" autocomplete="off">
+              <label for="leaderboard-name" class="visually-hidden">Enter your initials (up to 3 letters or digits)</label>
+              <input id="leaderboard-name" type="text" aria-label="Your initials" maxlength="3" placeholder="AAA" autocomplete="off">
               <div class="leaderboard-entry-buttons">
-                <button id="leaderboard-save" type="button">Save</button>
-                <button id="leaderboard-skip" type="button">Skip</button>
+                <button id="leaderboard-save" type="button" aria-label="Save score">Save</button>
+                <button id="leaderboard-skip" type="button" aria-label="Skip saving score">Skip</button>
               </div>
             </div>
             <ol class="leaderboard-list"></ol>
@@ -158,8 +160,8 @@
           -->
         </div>
         <div class="ending-buttons">
-          <button id="play-again-btn" type="button">Play Again</button>
-          <button id="main-menu-btn" type="button">Main Menu</button>
+          <button id="play-again-btn" type="button" aria-label="Play again">Play Again</button>
+          <button id="main-menu-btn" type="button" aria-label="Back to main menu">Main Menu</button>
         </div>
       </div>
     </div>
@@ -174,6 +176,65 @@
         document.getElementById('tutorial-pull-desc').textContent = 'Touch and hold to pull back the whacker';
         document.getElementById('tutorial-continue').textContent = 'Tap to start';
       }
+    </script>
+    <script>
+      // First-time tutorial: the first Start press opens #tutorial-overlay
+      // instead of the level-1 intro. Dismissing it (click / tap / any key)
+      // saves the flag, fades it out, removes it from the DOM and re-sends the
+      // Start click so the game's own handler runs the intro underneath.
+      (function () {
+        var SEEN_KEY = 'tableTossinTutorialSeen';
+        var FADE_MS = 400;
+        var overlay = document.getElementById('tutorial-overlay');
+        var startBtn = document.getElementById('start-game-btn');
+        var wrapper = document.getElementById('canvas-wrapper');
+        var seen = false;
+        try { seen = localStorage.getItem(SEEN_KEY) === 'true'; } catch (e) {}
+        if (seen) { overlay.remove(); return; }
+
+        // Until the Artist's tutorial-arrow.png exists, show a CSS arrow.
+        var arrow = overlay.querySelector('.tutorial-arrow');
+        function arrowMissing() { arrow.parentNode.classList.add('is-missing'); }
+        if (arrow.complete && !arrow.naturalWidth) arrowMissing();
+        else arrow.addEventListener('error', arrowMissing);
+
+        var state = 'idle'; // idle -> open -> done
+        function open(e) {
+          if (state === 'done') return; // let the re-sent click reach the game
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (state === 'open') return;
+          state = 'open';
+          document.getElementById('title-screen').style.display = 'none';
+          wrapper.classList.add('tutorial-open');
+          overlay.hidden = false;
+          overlay.classList.add('active');
+          overlay.focus();
+          document.addEventListener('keydown', onKey, true);
+        }
+        function dismiss(e) {
+          // Stop the event so it isn't also a whacker pull / launch.
+          e.preventDefault();
+          e.stopPropagation();
+          if (state !== 'open') return;
+          state = 'done';
+          try { localStorage.setItem(SEEN_KEY, 'true'); } catch (err) {}
+          document.removeEventListener('keydown', onKey, true);
+          overlay.classList.add('fading');
+          wrapper.classList.remove('tutorial-open');
+          setTimeout(function () { overlay.remove(); }, FADE_MS);
+          startBtn.click();
+        }
+        function onKey(e) {
+          if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+          dismiss(e);
+        }
+        startBtn.addEventListener('click', open);
+        startBtn.addEventListener('touchend', open, { passive: false });
+        overlay.addEventListener('click', dismiss);
+        overlay.addEventListener('touchend', dismiss, { passive: false });
+        overlay.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+      })();
     </script>
   </body>
 

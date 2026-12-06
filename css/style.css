@@ -33,6 +33,9 @@ body {
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
+  /* The canvas is 600px tall; the 602px chrome height keeps a strip of
+     wrapper color from showing under the backdrops. */
+  height: 602px;
   margin: 0 auto;
   position: relative;
   user-select: none;
@@ -40,7 +43,7 @@ body {
   -webkit-touch-callout: none;
   /* Normally invisible (the diner art covers the wrapper exactly); shows at
      the edges when the bonus zoom-out shrinks the backdrop. */
-  background: #9db4b6;
+  background: var(--diner-bg);
 }
 
 /* Hide HUD chrome during the bonus-end freeze so the bonus-end text reads
@@ -291,7 +294,7 @@ img  {
 .score-text{
   display: none;
   font-family: 'Bungee Inline', cursive;
-  top: 65px;
+  top: 46px;
   left: 526px;
   width: 390px;
   text-align: center;
@@ -300,9 +303,42 @@ img  {
   z-index: 10;
 }
 
+.score-label {
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 2px;
+}
+
 .score-number {
-  display: inline-block;
-  margin-left: 24px;
+  display: block;
+  font-size: 48px;
+  line-height: 1;
+  margin-top: 6px;
+}
+
+/* Secondary: a small pill tucked into the sign's lower slat so the
+   all-time best never reads as the score. */
+.hud-high-score {
+  position: absolute;
+  left: 50%;
+  top: 85px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 14px;
+  font-size: 17px;
+  line-height: 1;
+  color: #fff6e3;
+  background: #3b2416;
+  border-radius: 999px;
+}
+
+.hud-high-score-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #f2c866;
 }
 
 .shots-text {
@@ -820,22 +856,87 @@ img  {
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
   /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
-  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; }
+  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
+  #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
+  #hud { gap: 16px; }
 }
+
+/* Numeric readout under the canvas-drawn POWER meter (x 24-64, y 80-310). */
+.hud-power-percent {
+  position: absolute;
+  left: 14px;
+  top: 322px;
+  width: 60px;
+  text-align: center;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 20px;
+  line-height: 1;
+  color: #3b2416;
+  text-shadow: 0 0 4px #f3e7d3, 0 0 4px #f3e7d3;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 10;
+}
+.hud-power-percent.active { visibility: visible; }
+#canvas-wrapper.frozen .hud-power-percent { display: none; }
 
 #hud {
   position: absolute;
   top: 10px;
   right: 10px;
   z-index: 30; /* above the canvas (z-index 20) so the button stays clickable */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Touch-only (added by JS): sits under the mute button, clear of the score. */
+.quit-to-title-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+  color: #C8302C;
 }
 
 .mute-btn {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+  color: #C8302C;
+}
+.mute-icon { width: 60%; height: 60%; display: block; }
+.mute-cone { fill: currentColor; }
+.mute-waves path, .mute-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.mute-slash { display: none; }
+.mute-btn.is-muted .mute-waves { display: none; }
+.mute-btn.is-muted .mute-slash { display: inline; }
+@media (pointer: coarse) {
+  .mute-btn { min-width: 44px; min-height: 44px; }
 }
 
 /* Phone portrait: the canvas is scaled to ~0.34x here (JS scale x the 0.92
@@ -843,8 +944,23 @@ img  {
    to 360px wide. The score box is trimmed so its right edge stops short of the
    button's left edge (x = 900). */
 @media (max-width: 420px) {
-  #hud .mute-btn { width: 140px; height: 140px; font-size: 70px; }
+  #hud .mute-btn, #hud .quit-to-title-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
   .score-text { width: 370px; }
+}
+
+/* Small phones: the canvas is CSS-scaled to ~0.34-0.44x, so the 29px HUD
+   values render at ~10-13px. 48px canvas units render at >= 16px down to
+   390px wide. The labels stay as-is; nowrap keeps each panel on one line
+   inside its own box. (The combo label is canvas-drawn, not DOM.) */
+@media (max-width: 500px) {
+  .score-text, .shots-text { white-space: nowrap; }
+  .hud-score-value, .hud-tosses-left-value { line-height: 1; vertical-align: middle; }
+  .score-text { top: 44px; }
+  .hud-score-value { font-size: 56px; margin-left: 0; margin-top: 3px; }
+  .score-label { font-size: 22px; }
+  .hud-high-score { top: 85px; height: 28px; font-size: 27px; gap: 10px; padding: 0 20px; }
+  .hud-high-score-label { font-size: 22px; }
+  .hud-tosses-left-value { font-size: 38px; margin-left: 12px; }
 }
 
 .visually-hidden {
@@ -859,128 +975,189 @@ img  {
   border: 0;
 }
 
-/* First-time tutorial overlay (lib/tutorial.js). Sits above every other
-   overlay; .fading keeps it laid out while the opacity transition runs. */
+/* 44px minimum tap targets for every control. */
+button,
+input,
+a {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+a {
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Keyboard focus rings on the interactive controls. */
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+#start-btn:focus-visible,
+#start-game-btn:focus-visible,
+#mute-btn:focus-visible,
+.mute-btn:focus-visible,
+.quit-to-title-btn:focus-visible,
+#restart-btn:focus-visible,
+#play-again-btn:focus-visible,
+#quit-btn:focus-visible,
+#main-menu-btn:focus-visible,
+#title-leaderboard-btn:focus-visible,
+#leaderboard-name:focus-visible,
+#leaderboard-save:focus-visible,
+#leaderboard-skip:focus-visible,
+.leaderboard-close:focus-visible {
+  outline: 3px solid #1a6fd1;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fffbef;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud *, #title-screen *, #level-intro, #level-intro *,
+  #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
+  .leaderboard-panel, .leaderboard-panel *, .mute-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* First-time tutorial overlay (inline script in index.html). Same type and
+   colours as the round-end overlay; panels are opaque so the scene behind
+   (whacker, HUD) doesn't show through them. */
 #tutorial-overlay {
   position: absolute;
   left: 0;
   top: 0;
   width: 1050px;
   height: 602px;
-  background: rgba(0, 0, 0, 0.6);
+  box-sizing: border-box;
+  background: rgba(0,0,0,0.6);
   z-index: 400;
   display: none;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  outline: none;
-  opacity: 0;
+  opacity: 1;
   transition: opacity 0.4s ease-out;
-  color: #f5ecd9;
-  font-family: 'Dosis', sans-serif;
-  font-weight: 700;
-  text-align: center;
+  overflow: hidden;
+  outline: none;
 }
-#tutorial-overlay.active { display: flex; opacity: 1; }
-#tutorial-overlay.fading { display: flex; opacity: 0; pointer-events: none; }
+#tutorial-overlay.active { display: flex; }
+#tutorial-overlay.fading { opacity: 0; pointer-events: none; }
+/* Only the dimmed diner art shows behind the panels (no stray whacker/food). */
+#canvas-wrapper.tutorial-open #hud,
+#canvas-wrapper.tutorial-open canvas { visibility: hidden; }
 
 .tutorial-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0 40px;
+  text-align: center;
+  line-height: 1.1;
 }
 .tutorial-title {
   font-family: 'Bungee Inline', cursive;
   font-size: 56px;
-  color: #f2c14e;
-  line-height: 1.1;
+  color: #e1d4c0;
 }
 .tutorial-panels {
   display: flex;
-  flex-direction: row;
-  justify-content: center;
   gap: 28px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .tutorial-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 290px;
-  padding: 20px 16px;
+  width: 280px;
   box-sizing: border-box;
-  border: 3px solid #e1d4c0;
-  border-radius: 14px;
-  background: rgba(255, 252, 240, 0.08);
+  padding: 14px 16px 18px;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
 }
+.tutorial-icon {
+  position: relative;
+  width: 240px;
+  height: 140px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.tutorial-icon img { image-rendering: pixelated; }
 .tutorial-panel-title {
   font-family: 'Bungee Inline', cursive;
-  font-size: 36px;
-  color: #f2c14e;
-  line-height: 1.1;
+  font-size: 34px;
+  color: #C8302C;
+  margin-top: 8px;
 }
 .tutorial-panel-desc {
-  font-size: 24px;
-  line-height: 1.25;
-  margin-top: 10px;
+  font-family: 'Dosis', sans-serif;
+  font-size: 22px;
+  color: #333;
+  margin-top: 6px;
 }
 .tutorial-continue {
+  font-family: 'Dosis', sans-serif;
   font-size: 24px;
-  margin-top: 30px;
-  opacity: 0.85;
+  color: #333;
+  background: #e1d4c0;
+  border-radius: 8px;
+  padding: 6px 18px;
+  margin-top: 24px;
 }
 
-/* Image placeholders: existing sprites + CSS shapes until the Artist's
-   panel art lands (data-art names the intended image). */
-.tutorial-img {
-  position: relative;
-  width: 220px;
-  height: 150px;
-  flex-shrink: 0;
-  margin-bottom: 14px;
-}
-.tutorial-img img {
-  position: absolute;
-  margin: 0;
-  image-rendering: pixelated;
-}
+/* Pull: the spatula tilted the way it moves when pulled, with the arrow
+   starting at its blade and pointing down (the pull direction). */
 .tutorial-spatula {
-  left: 10px;
-  top: 70px;
+  position: absolute;
+  left: 8px;
+  top: 34px;
   width: 200px;
   height: 51px;
-  transform: rotate(12deg);
-  transform-origin: 0 50%;
+  transform: rotate(14deg);
+  transform-origin: 10px 25px;
 }
-.tutorial-arrow {
+.tutorial-arrow-slot {
   position: absolute;
-  left: 172px;
-  top: 4px;
-  width: 8px;
-  height: 52px;
-  background: #fff;
+  left: 170px;
+  top: 84px;
+  width: 24px;
+  height: 36px;
 }
-.tutorial-arrow::after {
+.tutorial-arrow { display: block; width: 24px; height: 36px; image-rendering: pixelated; }
+/* Placeholder while assets/tutorial-arrow.png is missing. */
+.tutorial-arrow-slot.is-missing .tutorial-arrow { visibility: hidden; }
+.tutorial-arrow-slot.is-missing::before {
   content: '';
   position: absolute;
-  left: -10px;
-  bottom: -14px;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 16px solid #fff;
+  left: 9px;
+  top: 0;
+  width: 6px;
+  height: 22px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #333;
 }
+.tutorial-arrow-slot.is-missing::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20px;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 16px solid #fff;
+  filter: drop-shadow(0 2px 0 #333);
+}
+
+/* Power: a mini copy of the canvas-drawn meter (green -> yellow -> red). */
 .tutorial-meter {
   position: absolute;
-  left: 88px;
-  top: 0;
-  width: 40px;
-  height: 140px;
-  border: 5px solid #3b2416;
-  background: #f5ecd9;
-  box-sizing: content-box;
+  left: 102px;
+  top: 6px;
+  width: 36px;
+  height: 128px;
+  box-sizing: border-box;
+  border: 3px solid #3b2416;
+  border-radius: 4px;
+  background: #f3e7d3;
   overflow: hidden;
 }
 .tutorial-meter-fill {
@@ -988,43 +1165,54 @@ img  {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 75%;
-  background: linear-gradient(to top, rgb(80,200,40), rgb(235,200,40) 66%, rgb(235,125,40));
+  height: 72%;
+  background: linear-gradient(to top, #3fae3a, #e8c22a 60%, #d2452f);
 }
+
 .tutorial-burger {
-  left: 75px;
-  top: 47px;
+  position: absolute;
+  left: 85px;
+  top: 42px;
   width: 70px;
   height: 55px;
 }
 
-/* Phones / small windows: the canvas is CSS-scaled to ~0.34x, so panels
-   stack vertically as rows and text is sized to stay >= 16px after scaling. */
-@media (pointer: coarse), (max-width: 700px) {
-  .tutorial-content { padding: 0 30px; }
-  .tutorial-title { display: none; }
+/* Phones: the 1050px canvas is CSS-scaled to ~0.34x, so the panels stack as
+   full-width rows (icon | title | text) and text is 50px canvas units,
+   which renders at >= 16px. The HUD is hidden while the overlay is open. */
+@media (pointer: coarse), (max-width: 480px) {
+  #tutorial-overlay { padding: 14px 24px; }
+  .tutorial-content { width: 100%; }
+  .tutorial-title { font-size: 56px; }
   .tutorial-panels {
     flex-direction: column;
-    gap: 10px;
-    margin-top: 0;
+    gap: 12px;
     width: 100%;
+    margin-top: 12px;
   }
   .tutorial-panel {
     flex-direction: row;
     width: 100%;
-    padding: 6px 20px;
+    padding: 8px 18px 8px 8px;
     text-align: left;
+    gap: 16px;
   }
-  .tutorial-img {
-    width: 220px;
-    height: 150px;
-    /* Scaled to 0.75 about its center; negative margins shrink the layout
-       box to the visible 165x112 so the art stays inside the panel. */
-    margin: -19px -27px -19px -27px;
-    transform: scale(0.75);
+  .tutorial-icon {
+    width: 165px;
+    height: 105px;
   }
-  .tutorial-panel-text { flex: 1; }
-  .tutorial-panel-title { font-size: 48px; }
-  .tutorial-panel-desc { font-size: 48px; line-height: 1.05; margin-top: 2px; }
-  .tutorial-continue { font-size: 48px; margin-top: 8px; }
+  .tutorial-icon > * { zoom: 0.75; }
+  .tutorial-panel-title {
+    font-size: 50px;
+    width: 230px;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+  .tutorial-panel-desc {
+    flex: 1;
+    font-size: 50px;
+    line-height: 1.05;
+    margin-top: 0;
+  }
+  .tutorial-continue { font-size: 50px; margin-top: 14px; padding: 4px 26px; }
 }
