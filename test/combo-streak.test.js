@@ -16,18 +16,58 @@ function grab(re, label) {
   return m[0];
 }
 
-function makeCombo(hammos) {
+function makeCombo(hammos, document) {
   var src = [
+    grab(/  var COMBO_MIN_STREAK = [^;]*;/, 'COMBO_MIN_STREAK'),
+    grab(/  function comboAnnounce\(\) \{\n[\s\S]*?\n  \}\n/, 'comboAnnounce'),
     grab(/  function comboRecordToss\(h, hit\) \{\n[\s\S]*?\n  \}\n/, 'comboRecordToss'),
     grab(/  function comboRecompute\(\) \{\n[\s\S]*?\n  \}\n/, 'comboRecompute'),
     grab(/  function comboCheckMiss\(h, scoring\) \{\n[\s\S]*?\n  \}\n/, 'comboCheckMiss'),
     grab(/  var SCORE_POP_SETTLE_TICKS = [^;]*;/, 'SCORE_POP_SETTLE_TICKS')
   ].join('\n');
-  var run = new Function('hammos', 'var comboStreak = 0; var comboPulseStart = null;\n' + src +
+  var run = new Function('hammos', 'document', 'var comboStreak = 0; var comboPulseStart = null;\n' + src +
     '\nreturn { recordToss: comboRecordToss, checkMiss: comboCheckMiss,' +
     ' streak: function() { return comboStreak; } };');
-  return run(hammos);
+  return run(hammos, document);
 }
+
+function fakeDoc() {
+  var attrs = {};
+  var el = {
+    textContent: '',
+    setAttribute: function(k, v) { attrs[k] = v; },
+    attrs: attrs
+  };
+  return { el: el, querySelector: function(sel) { return sel === '.hud-combo' ? el : null; } };
+}
+
+test('index.html has a visually-hidden .hud-combo live region', function() {
+  var html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  var m = /<div class="hud-combo[^"]*"[^>]*>/.exec(html);
+  assert.ok(m, '.hud-combo not found');
+  assert.ok(/visually-hidden/.test(m[0]));
+  assert.ok(/role="status"/.test(m[0]));
+  assert.ok(/aria-live="polite"/.test(m[0]));
+  assert.ok(/aria-label="Combo streak, 0"/.test(m[0]));
+});
+
+test('live region announces from streak 2, updates on increase, clears on reset', function() {
+  var hammos = [stub(), stub(), stub()];
+  var doc = fakeDoc();
+  var combo = makeCombo(hammos, doc);
+  combo.recordToss(hammos[0], true);
+  assert.strictEqual(doc.el.textContent, '');
+  assert.strictEqual(doc.el.attrs['aria-label'], 'Combo streak, 1');
+  combo.recordToss(hammos[1], true);
+  assert.strictEqual(doc.el.textContent, 'Combo 2');
+  assert.strictEqual(doc.el.attrs['aria-label'], 'Combo streak, 2');
+  combo.recordToss(hammos[2], true);
+  assert.strictEqual(doc.el.textContent, 'Combo 3');
+  hammos[2].position.y = 600;
+  combo.recordToss(hammos[2], false);
+  assert.strictEqual(doc.el.textContent, '');
+  assert.strictEqual(doc.el.attrs['aria-label'], 'Combo streak, 0');
+});
 
 function stub() {
   return { _counted: true, speed: 0, position: { x: 300, y: 400 } };
