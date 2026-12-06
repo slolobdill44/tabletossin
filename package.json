@@ -5,6 +5,7 @@
     "author": { "name": "AdrianLobdill" },
     "scripts": {
         "test:score": "node test/score.test.js",
+        "test:html-validate": "node --test test/html-validate.test.js",
         "test:combo": "node test/combo-streak.test.js",
         "test:score-pops": "node scripts/test-score-pops.js",
         "test:bonus-timer": "node test/bonus-timer.test.js",
