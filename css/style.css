@@ -924,7 +924,7 @@ img  {
   border-radius: 8px;
   color: #C8302C;
 }
-.mute-icon { width: 60%; height: 60%; display: block; }
+.mute-icon { width: 60%; height: 60%; max-width: 32px; max-height: 32px; display: block; }
 .mute-cone { fill: currentColor; }
 .mute-waves path, .mute-slash {
   fill: none;
