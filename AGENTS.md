@@ -142,7 +142,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -177,7 +177,8 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- **Run HTML validation test with `npm run test:html-validate`** to ensure `index.html` passes the `html-validate:recommended` ruleset (currently expected to have zero errors).
 
-### Game rules decided by Adrian
+## Game rules decided by Adrian
 
 - A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
