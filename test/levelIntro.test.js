@@ -25,7 +25,7 @@ function extract(name) {
 
 function el() {
   return {
-    innerText: '', src: '', alt: '', offsetWidth: 0,
+    innerText: '', textContent: '', src: '', alt: '', offsetWidth: 0,
     style: {},
     classList: { add: function() {}, remove: function() {} }
   };
@@ -37,8 +37,8 @@ function run(opts) {
     overlay: el(), hudHigh: el()
   };
   var document = {
-    querySelector: function(sel) {
-      return sel === '.hud-high-score-value' ? dom.hudHigh : null;
+    querySelectorAll: function(sel) {
+      return sel === '.hud-high-score-value' ? [dom.hudHigh] : [];
     }
   };
   var window = { localStorage: { setItem: function() {}, getItem: function() { return null; } } };
@@ -72,12 +72,12 @@ test('level intro shows last level score and running total', function() {
 
 test('HUD high score value shows the stored high score', function() {
   var dom = run({ lastLevelScore: 1200, totalScore: 3400, highScore: 5000 });
-  assert.strictEqual(String(dom.hudHigh.innerText), '5000');
+  assert.strictEqual(String(dom.hudHigh.textContent), '5000');
 });
 
 test('updateTotalHighScore pushes a new best into the HUD', function() {
   var dom = run({ lastLevelScore: 1200, totalScore: 5000, highScore: 3400, highScoreViaUpdate: true });
-  assert.strictEqual(String(dom.hudHigh.innerText), '5000');
+  assert.strictEqual(String(dom.hudHigh.textContent), '5000');
 });
 
 test('index.html has the level-intro and HUD elements the test relies on', function() {
