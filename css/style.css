@@ -1056,8 +1056,11 @@ a:focus-visible,
 }
 .tutorial-title {
   font-family: 'Bungee Inline', cursive;
-  font-size: 56px;
+  font-size: 52px;
   color: #e1d4c0;
+  background: #C8302C;
+  border-radius: 8px;
+  padding: 2px 26px;
 }
 .tutorial-panels {
   display: flex;
@@ -1082,7 +1085,8 @@ a:focus-visible,
   overflow: hidden;
   flex-shrink: 0;
 }
-.tutorial-icon img { image-rendering: pixelated; }
+/* Reset the global img rule (margin-left/top offsets). */
+.tutorial-icon img { image-rendering: pixelated; margin: 0; }
 .tutorial-panel-title {
   font-family: 'Bungee Inline', cursive;
   font-size: 34px;
@@ -1109,24 +1113,22 @@ a:focus-visible,
    starting at its blade and pointing down (the pull direction). */
 .tutorial-spatula {
   position: absolute;
-  left: 8px;
-  top: 34px;
+  left: 24px;
+  top: 41px;
   width: 200px;
   height: 51px;
   transform: rotate(14deg);
   transform-origin: 10px 25px;
 }
-.tutorial-arrow-slot {
+.tutorial-arrow {
   position: absolute;
-  left: 170px;
-  top: 84px;
+  left: 171px;
+  top: 88px;
   width: 24px;
   height: 36px;
 }
-.tutorial-arrow { display: block; width: 24px; height: 36px; image-rendering: pixelated; }
-/* Placeholder while assets/tutorial-arrow.png is missing. */
-.tutorial-arrow-slot.is-missing .tutorial-arrow { visibility: hidden; }
-.tutorial-arrow-slot.is-missing::before {
+/* Placeholder arrow until the Artist's tutorial-arrow sprite exists. */
+.tutorial-arrow::before {
   content: '';
   position: absolute;
   left: 9px;
@@ -1136,7 +1138,7 @@ a:focus-visible,
   background: #fff;
   box-shadow: 0 0 0 2px #333;
 }
-.tutorial-arrow-slot.is-missing::after {
+.tutorial-arrow::after {
   content: '';
   position: absolute;
   left: 0;
@@ -1181,38 +1183,39 @@ a:focus-visible,
    full-width rows (icon | title | text) and text is 50px canvas units,
    which renders at >= 16px. The HUD is hidden while the overlay is open. */
 @media (pointer: coarse), (max-width: 480px) {
-  #tutorial-overlay { padding: 14px 24px; }
+  #tutorial-overlay { padding: 18px 36px; }
   .tutorial-content { width: 100%; }
-  .tutorial-title { font-size: 56px; }
+  .tutorial-title { font-size: 48px; }
   .tutorial-panels {
     flex-direction: column;
-    gap: 12px;
+    gap: 26px;
     width: 100%;
-    margin-top: 12px;
+    margin-top: 20px;
   }
   .tutorial-panel {
     flex-direction: row;
+    align-items: center;
     width: 100%;
-    padding: 8px 18px 8px 8px;
+    padding: 5px 16px 5px 6px;
     text-align: left;
-    gap: 16px;
+    gap: 14px;
   }
   .tutorial-icon {
-    width: 165px;
-    height: 105px;
+    width: 160px;
+    height: 96px;
   }
-  .tutorial-icon > * { zoom: 0.75; }
+  .tutorial-icon > * { zoom: 0.68; }
   .tutorial-panel-title {
-    font-size: 50px;
-    width: 230px;
+    font-size: 47px;
+    width: 210px;
     flex-shrink: 0;
     margin-top: 0;
   }
   .tutorial-panel-desc {
     flex: 1;
-    font-size: 50px;
+    font-size: 47px;
     line-height: 1.05;
     margin-top: 0;
   }
-  .tutorial-continue { font-size: 50px; margin-top: 14px; padding: 4px 26px; }
+  .tutorial-continue { font-size: 47px; line-height: 1.1; margin-top: 26px; padding: 4px 26px; }
 }

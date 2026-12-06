@@ -109,7 +109,7 @@
           <div class="tutorial-panel">
             <div class="tutorial-icon tutorial-icon-pull">
               <img class="tutorial-spatula" src="assets/spatula.png" alt="">
-              <span class="tutorial-arrow-slot"><img src="assets/tutorial-arrow.png" alt="" class="tutorial-arrow"></span>
+              <span class="tutorial-arrow" data-art="tutorial-arrow"></span>
             </div>
             <div class="tutorial-panel-title">Pull</div>
             <div class="tutorial-panel-desc" id="tutorial-pull-desc">Hold Space to pull back the whacker</div>
@@ -193,12 +193,6 @@
         try { seen = localStorage.getItem(SEEN_KEY) === 'true'; } catch (e) {}
         if (seen) { overlay.remove(); return; }
 
-        // Until the Artist's tutorial-arrow.png exists, show a CSS arrow.
-        var arrow = overlay.querySelector('.tutorial-arrow');
-        function arrowMissing() { arrow.parentNode.classList.add('is-missing'); }
-        if (arrow.complete && !arrow.naturalWidth) arrowMissing();
-        else arrow.addEventListener('error', arrowMissing);
-
         var state = 'idle'; // idle -> open -> done
         function open(e) {
           if (state === 'done') return; // let the re-sent click reach the game
@@ -235,9 +229,22 @@
         }
         startBtn.addEventListener('click', open);
         startBtn.addEventListener('touchend', open, { passive: false });
-        overlay.addEventListener('click', dismiss);
-        overlay.addEventListener('touchend', dismiss, { passive: false });
-        overlay.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+        // Registered on the wrapper before gameStart() adds its touch-hold
+        // listeners there, so while the overlay is open these run first and
+        // keep the tap from also winding up the whacker.
+        function swallow(e) {
+          if (state !== 'open') return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        function dismissIfOpen(e) {
+          if (state !== 'open') return;
+          e.stopImmediatePropagation();
+          dismiss(e);
+        }
+        wrapper.addEventListener('touchstart', swallow, { passive: false });
+        wrapper.addEventListener('touchend', dismissIfOpen, { passive: false });
+        wrapper.addEventListener('click', dismissIfOpen);
       })();
     </script>
   </body>
