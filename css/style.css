@@ -556,7 +556,8 @@ img  {
   right: 0;
   bottom: 3px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8em;
+  margin-left: 0.4rem;
   line-height: 1;
   color: #4a3b2c;
 }
