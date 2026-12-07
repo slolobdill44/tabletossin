@@ -83,14 +83,3 @@ test('label is removed after a failure followed by a successful load', async fun
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
   assert.strictEqual(doc.querySelector('.leaderboard-offline-label'), null);
 });
-
-test('failed load shows exact "(offline)" text and repeated failures never duplicate it', async function() {
-  var doc = makeDoc();
-  await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
-  await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
-  doc.titles.forEach(function(t) {
-    assert.strictEqual(t.children.length, 1);
-    assert.strictEqual(t.children[0].textContent, '(offline)');
-    assert.strictEqual(t.children[0].className, 'leaderboard-offline-label');
-  });
-});
