@@ -158,7 +158,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
 | `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
 | `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
-| `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
+| `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (**POST handler now prunes session rows older than 24 h via `pruneSessions`**; `api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
 | `.vercelignore` | Keeps internal notes and `db/schema.sql` out of the deployment |
@@ -182,7 +182,8 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- Run the session‑prune test with `npm run test:prune-sessions` to confirm old session rows are removed before a new score is inserted.
 
-### Game rules decided by Adrian
+## Game rules decided by Adrian
 
 - A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
