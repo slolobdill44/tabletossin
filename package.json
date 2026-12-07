@@ -6,6 +6,7 @@
     "scripts": {
         "test:prune-sessions": "node test/prune-sessions.test.js",
         "test:score": "node test/score.test.js",
+        "test:leaderboard-best": "node --test test/leaderboard-best-per-name.test.js",
         "test:html-validate": "node --test test/html-validate.test.js",
         "test:combo": "node test/combo-streak.test.js",
         "test:score-pops": "node scripts/test-score-pops.js",
