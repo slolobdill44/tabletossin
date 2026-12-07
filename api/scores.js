@@ -11,7 +11,10 @@
 //    of elapsed play — bonus shots arrive on that fixed timer in the
 //    game, so a big score arriving quickly is physically impossible
 //  - name/score pass shape validation and the per-IP rate limit
-const { db, clientIp } = require('./_util');
+//
+// Every POST also prunes session rows older than 24 h (86_400_000 ms) before
+// the new score is inserted; the cleanup never blocks a submission.
+const { db, clientIp, pruneSessions } = require('./_util');
 
 const TOP_N = 10;
 // Gameplay numbers shared with the client live in lib/constants.js.
@@ -100,6 +103,13 @@ module.exports = async function handler(req, res) {
     const maxPlausible = BASE_MAX_SCORE + Math.floor(elapsed / BONUS_SECONDS_PER_POINT);
     if (score > maxPlausible) {
       return res.status(403).json({ error: 'Implausible score for game duration' });
+    }
+
+    // Opportunistic 24 h cleanup (see top of file); never blocks the score.
+    try {
+      await pruneSessions(sql, token);
+    } catch (pruneErr) {
+      console.error('session prune error:', pruneErr);
     }
 
     const inserted = await sql`
