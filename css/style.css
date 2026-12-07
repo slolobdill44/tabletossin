@@ -990,8 +990,8 @@ a {
 
 /* Keyboard focus rings on the interactive controls. */
 button:focus-visible,
-input:focus-visible,
 a:focus-visible,
+.hud-button:focus-visible,
 #start-btn:focus-visible,
 #start-game-btn:focus-visible,
 #mute-btn:focus-visible,
@@ -1002,10 +1002,15 @@ a:focus-visible,
 #quit-btn:focus-visible,
 #main-menu-btn:focus-visible,
 #title-leaderboard-btn:focus-visible,
-#leaderboard-name:focus-visible,
 #leaderboard-save:focus-visible,
 #leaderboard-skip:focus-visible,
 .leaderboard-close:focus-visible {
+  outline: 3px solid #ffeb3b; /* bright yellow */
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+#leaderboard-name:focus-visible {
   outline: 3px solid #1a6fd1;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #fffbef;
