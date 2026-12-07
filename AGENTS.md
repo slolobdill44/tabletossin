@@ -113,13 +113,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Online**: `leaderboardLoad` GETs `/api/scores`; `leaderboardSubmit` POSTs `{ token, name, score }` and swaps the caller's entry into the returned rows (matched by the `you` id) so the UI's reference‑equality highlight works unchanged.
 - **Fallback** (fetch missing/failed — offline, `file://` dev, backend down): the original localStorage list (`tableTossinLeaderboard`), which is also always written on submit so the fallback view stays current. When the fetch fails, the UI adds a small `(offline)` label next to each `.leaderboard-title` (a span with class `leaderboard-offline-label`, `aria-live="polite"`, absolutely positioned to avoid layout shift). The label is removed automatically when a subsequent successful fetch restores the online leaderboard.
 
-**Leaderboard UI label update**: the name input label now reads "Enter your initials (up to 3 letters or digits)" and remains visually hidden but correctly associated via `for="leaderboard-name"`.
-
-### Controls & input routing
-
-- **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
-- A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
-- The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
+**The leaderboard now deduplicates entries so each distinct player name appears only once, showing their highest score, which is rendered as “Best: X”. This deduplication is performed by the shared `bestScoreEntries` function used for both online and offline rendering.**
 
 ### Audio & mute persistence
 
@@ -137,10 +131,10 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
-- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
+- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive an high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
-- **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
+- **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
 
 ## Files
@@ -182,6 +176,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- Run leaderboard deduplication tests with `npm run test:leaderboard-best`.
 
 ### Game rules decided by Adrian
 
