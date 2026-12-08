@@ -51,6 +51,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `BONUS_THRESHOLD = 5` — scoring objects required at round end to enter bonus mode (a perfect round is NOT required)
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
+- `LEVEL_COUNT = 4` — number of levels; must match the length of the `levels[]` array in `lib/hamhuckin.js`. Defined in `lib/constants.js` and read by both client and API.
 
 ### Key game objects
 
@@ -169,7 +170,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labeled `agent`, and routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude` (code‑only work) goes to Claude Code.
 
-- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
+- **Branches and PRs:** all agent work happens on the dev branch `main‑lobsterdev`. Branch off `main‑lobsterdev` and open your PR into `main‑lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
 - **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
 - **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
