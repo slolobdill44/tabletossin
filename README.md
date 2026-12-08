@@ -44,6 +44,10 @@ The top 10 runs are kept on a leaderboard, shown on the game-complete screen and
 
 Scores are server-backed through the serverless functions in `api/`. If the server isn't reachable (offline, opened from `file://`, or the backend is down), the leaderboard silently falls back to a list in `localStorage` and everything else works as usual.
 
+## Gameplay constants
+
+Tunable gameplay numbers (shots per level, bonus delay, game speed and more) are documented in [docs/constants.md](docs/constants.md), including which file is authoritative for each and which ones must stay in sync with the server.
+
 ## Running locally
 
 Open `index.html` in a browser. To use a local server instead:

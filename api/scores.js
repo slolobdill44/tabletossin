@@ -20,12 +20,12 @@ const TOP_N = 10;
 // Gameplay numbers shared with the client live in lib/constants.js.
 // See the "Gameplay constants (source of truth)" block at the top of
 // lib/hamhuckin.js; any change there must be kept in sync here.
-const { SHOTS_PER_LEVEL, BONUS_DELAY_MS, LEVEL_COUNT } = require('../lib/constants');
+const { SHOTS_PER_LEVEL, BONUS_DELAY_MS, LEVEL_COUNT } = require('../lib/constants');  // See docs/constants.md
 const MAX_SCORE = 200;                 // absolute sanity cap
 const MIN_GAME_SECONDS = 16;           // floor for a physically possible 4-level run
-const BASE_MAX_SCORE = LEVEL_COUNT * SHOTS_PER_LEVEL;  // base tosses (28 today)
+const BASE_MAX_SCORE = LEVEL_COUNT * SHOTS_PER_LEVEL;  // base tosses (28 today). See docs/constants.md
 // Anti-cheat ceiling: one bonus point per bonus shot timer (2.5 s today).
-const BONUS_SECONDS_PER_POINT = BONUS_DELAY_MS / 1000;
+const BONUS_SECONDS_PER_POINT = BONUS_DELAY_MS / 1000;  // See docs/constants.md
 const SUBMITS_PER_IP_PER_MINUTE = 4;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
