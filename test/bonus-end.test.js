@@ -48,6 +48,6 @@ test('untagged floor debris does not trigger', function() {
 });
 
 test('previously-counted piece knocked off triggers', function() {
-  var p = { _countedInBonus: true, position: { y: 560 }, velocity: { y: 4 } };
+  var p = { _countedInBonus: true, position: { x: 750, y: 560 }, velocity: { y: 4 } };
   assert.strictEqual(isBonusFall(p), true);
 });

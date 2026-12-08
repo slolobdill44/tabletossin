@@ -15,11 +15,12 @@ var end = src.indexOf('\n  }\n', start) + 4;
 var lockSrc = src.slice(start, end);
 assert.ok(start > -1 && lockSrc.indexOf('_countedInBonus') > -1, 'found lockBonusBaseline');
 
-var scoreBounds = { min: { x: 500 }, max: { x: 700 } };
+var TABLE_CENTER_X = 750;
+var TABLETOP_WIDTH = 532;
 
 function makeWorld(hammos) {
-  var lock = new Function('hammos', 'scoreBounds',
-    'var bonusPeakOnScreen = null;\n' + lockSrc + '\nreturn lockBonusBaseline;')(hammos, scoreBounds);
+  var lock = new Function('hammos', 'TABLE_CENTER_X', 'TABLETOP_WIDTH',
+    'var bonusPeakOnScreen = null;\n' + lockSrc + '\nreturn lockBonusBaseline;')(hammos, TABLE_CENTER_X, TABLETOP_WIDTH);
   var endCalls = 0; // stands in for startBonusEndSequence
   return {
     lock: lock,
@@ -60,6 +61,26 @@ test('scoring piece in the column falling through the band ends the bonus', func
   scorer.velocity.y = 4;
   w.step();
   assert.strictEqual(w.calls(), 1);
+});
+
+test('falling body outside the column does not end the bonus; inside the column it does', function() {
+  var outside = hammo(100, 560, 4);
+  var w = makeWorld([outside]);
+  outside._countedInBonus = true; // even if tagged, the column check holds
+  w.step();
+  assert.strictEqual(w.calls(), 0);
+  var inside = hammo(750, 560, 4);
+  var w2 = makeWorld([inside]);
+  inside._countedInBonus = true;
+  w2.step();
+  assert.strictEqual(w2.calls(), 1);
+});
+
+test('static bodies never end the bonus', function() {
+  var p = hammo(750, 560, 4);
+  p._countedInBonus = true;
+  p.isStatic = true;
+  assert.strictEqual(isBonusFall(p), false);
 });
 
 test('bonus entry tags table pieces (y < 500) but not floor pieces (y >= 500)', function() {
