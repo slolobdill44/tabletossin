@@ -125,7 +125,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - This persistence coexists with the older `AudioManager` internal key (`tableTossinMute`). The new key takes precedence on load; agents modifying mute behavior should be aware of both keys and the migration effect.
@@ -164,6 +164,10 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `.vercelignore` | Keeps internal notes and `db/schema.sql` out of the deployment |
 | `package.json`, `pnpm-lock.yaml` | Deps for the `api/` functions only (`@neondatabase/serverless`) |
 | `todo/`, `docs/` | Author notes |
+
+## HTML markup
+
+- All `<img>` elements in `index.html` must include the attribute `loading="lazy"` to defer image loading until the element is near the viewport. When adding new images to the HTML, ensure this attribute is present.
 
 ## Working in this repo with lobster_dev
 
