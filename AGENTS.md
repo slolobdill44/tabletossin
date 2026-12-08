@@ -179,9 +179,10 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 
 ### Testing
 
-- Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
+- Run unit tests with `npm run test:score` to verify the scoring logic.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- Run the bonus‑mode guard test with `npm run test:bonus-mode` to verify bonus mode does not end early from floor debris and ends correctly on missed bonus shots.
 
 ### Game rules decided by Adrian
 
