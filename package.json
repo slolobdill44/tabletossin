@@ -15,6 +15,7 @@
         "test:level-intro": "node test/levelIntro.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
+        "test:bonus-miss": "node --test test/bonus-miss.test.js",
         "test:bonus-mode": "node --test test/bonusMode.test.js",
         "test:hud-highscore": "node --test test/hud-highscore.test.js",
         "test:hud-highscore-persistence": "node --test test/hud-highscore-persistence.test.js",
