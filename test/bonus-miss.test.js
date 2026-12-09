@@ -45,6 +45,11 @@ test('bonus shot that settles on the table does not end the bonus', function() {
   assert.strictEqual(r.bonusActive, true);
 });
 
+test('miss detection does not depend on velocity', function() {
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, position: { y: 580 }, velocity: { y: 0 } }), true);
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, position: { y: 1200 }, velocity: { y: 0.2 } }), true);
+});
+
 test('untagged and counted pieces are not miss triggers', function() {
   var pos = { y: 580 }, vel = { y: 5 };
   assert.strictEqual(detectMissedBonusShot({ position: pos, velocity: vel }), false);
