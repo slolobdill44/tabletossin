@@ -25,10 +25,7 @@ The game is a four-level run, one object per level, played in order:
 
 Each object has its own weight, friction, and bounciness, so they fly and settle differently. You get **7 tosses per level**, and your total score carries across all four levels.
 
-To launch, pull back the spatula-shaped whacker and release:
-
-- **Desktop:** hold the spacebar to wind the whacker back, then release to fire.
-- **Mobile:** tap and hold anywhere on the play area to pull back, then let go to fire.
+To launch, pull back the spatula-shaped whacker and release it. See [Controls](#controls) for the inputs.
 
 The whacker is a single damped spring pivoted at its left end. Holding input slides the spring's anchor back to build tension; releasing snaps the anchor to rest and the spring whips the whacker forward.
 
@@ -36,21 +33,36 @@ Your level score is the number of objects that come to rest on the table (in the
 
 ## Bonus mode
 
-If **5 or more objects are scoring** when a level's round ends, you enter bonus mode (a perfect round isn't required). The camera zooms out to keep your stack in frame and you get timed bonus shots — a new one every couple of seconds, with a countdown in the HUD. Keep tossing for as long as you can; the bonus ends the moment an object falls off the table, and your score is banked.
+If **5 or more objects are scoring** when a level's round ends (`BONUS_THRESHOLD`; a perfect round isn't required), you enter bonus mode. The camera zooms out to keep your stack in frame and bonus shots arrive on a timer — a new one every 2.5 seconds (`BONUS_DELAY_MS`), with a countdown in the HUD. Keep tossing for as long as you can; the bonus ends when a piece falls off the table or a bonus shot misses the table, and your score is banked.
+
+## Controls
+
+- **Desktop:** hold the **Space bar** to pull the whacker back, then release to fire.
+- **Mobile:** touch and hold anywhere on the play area to pull back, then let go to fire.
+- **Mute button:** toggles sound on desktop and mobile (a single HUD button shared by both, with a 44 px minimum tap target). Your choice is remembered between sessions.
+- **R:** restart the run from level 1 (ignored on the title screen).
+- **Q:** quit to the title screen (ignored on the title screen). Touch screens have no keyboard, so a ✕ quit button appears in the HUD instead.
+- Arrow keys are not used.
+
+On the round-end and bonus-end screens, any key (or a tap on touch devices) continues.
+
+## Score and high score
+
+Your total score carries across all four levels. The all-time high score persists across sessions in `localStorage` (key `tableTossinHighScore`), and the HUD shows both your current score and the all-time high score ("Best").
 
 ## Leaderboard
 
-The top 10 runs are kept on a leaderboard, shown on the game-complete screen and from the title screen. If your total makes the cut, enter arcade-style initials (letters and digits, up to 3 characters).
+The top 10 runs are kept on a leaderboard, with arcade-style initials (letters and digits, up to 3 characters). The leaderboard is currently switched off in the shipped build: its code in `lib/hamhuckin.js` is commented out and its markup in `index.html` is hidden, because the server backend only works locally via `vercel dev`.
 
-Scores are server-backed through the serverless functions in `api/`. If the server isn't reachable (offline, opened from `file://`, or the backend is down), the leaderboard silently falls back to a list in `localStorage` and everything else works as usual.
+When enabled, scores are server-backed through the serverless functions in `api/`. Without the API (offline, opened from `file://`, or the backend is down), the leaderboard falls back to a list in `localStorage` and everything else works as usual.
 
 ## Gameplay constants
 
 Tunable gameplay numbers (shots per level, bonus delay, game speed and more) are documented in [docs/constants.md](docs/constants.md), including which file is authoritative for each and which ones must stay in sync with the server.
 
-## Running locally
+## Build / Run
 
-Open `index.html` in a browser. To use a local server instead:
+There is no build step. Open `index.html` directly in a browser, or use a local server:
 
 ```
 npx serve .
@@ -66,4 +78,12 @@ vercel dev
 
 All game logic lives in `lib/hamhuckin.js`. The project was renamed to Table Tossin', but that file (and the repo directory) kept its historical `hamhuckin` name. See `CLAUDE.md` for architecture notes.
 
-The gameplay constants (speed, tosses per level, bonus and zoom tuning) are listed in [docs/constants.md](docs/constants.md).
+## Assets
+
+Current art in `assets/`:
+
+- `hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` — the four throwables, one per level
+- `spatula.png` — the whacker
+- `tabletop.png`, `tableleg.png` — the table (landing pad)
+- `dinerandscore.png` — in-game diner backdrop
+- `intro2.png` — title-screen artwork
