@@ -30,7 +30,10 @@ function makeButton() {
   var classes = {};
   var handlers = {};
   return {
-    classList: { toggle: function(c, on) { classes[c] = on === undefined ? !classes[c] : !!on; } },
+    classList: {
+      toggle: function(c, on) { classes[c] = on === undefined ? !classes[c] : !!on; },
+      contains: function(c) { return !!classes[c]; }
+    },
     setAttribute: function(k, v) { attrs[k] = String(v); },
     getAttribute: function(k) { return attrs[k]; },
     addEventListener: function(ev, fn) { handlers[ev] = fn; },
@@ -79,6 +82,20 @@ test('aria-label and aria-pressed follow the muted state', function() {
   assert.strictEqual(t.am.isMuted(), false);
   assert.strictEqual(t.btn.getAttribute('aria-label'), 'Mute');
   assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'false');
+});
+
+test('click toggles aria-pressed, .muted and tableTossinMuted both ways', function() {
+  var t = boot();
+  assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(t.btn.classList.contains('muted'), false);
+  t.btn.click();
+  assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(t.btn.classList.contains('muted'), true);
+  assert.strictEqual(t.store.tableTossinMuted, 'true');
+  t.btn.click();
+  assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'false');
+  assert.strictEqual(t.btn.classList.contains('muted'), false);
+  assert.strictEqual(t.store.tableTossinMuted, 'false');
 });
 
 test('hit area is at least 44x44 px', function() {
