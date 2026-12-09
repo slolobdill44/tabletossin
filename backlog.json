@@ -23,7 +23,7 @@
     "title": "Shrink multi-megabyte artwork and delete unused",
     "category": "performance",
     "priority": "high",
-    "description": "First load pulls dinerandscore.png (5.5MB) and intro2.png (0.9MB), and the repo ships ~8MB of assets nothing references (scoreboard.png 5MB, diner1/2/5.png). Recompress the two used backdrops to WebP/optimized PNG (should land under ~300KB total) and delete the unused files — likely the single biggest improvement to time-to-first-toss on mobile.",
+    "description": "First load pulls dinerandscore.png (5.5MB) and intro2.png (0.9MB), and the repo ships ~8MB of assets nothing references (the old scoreboard and diner sprites, since deleted). Recompress the two used backdrops to WebP/optimized PNG (should land under ~300KB total) and delete the unused files — likely the single biggest improvement to time-to-first-toss on mobile.",
     "effort": "small",
     "depends_on": [],
     "status": "pending"
