@@ -44,6 +44,12 @@ body {
   /* Normally invisible (the diner art covers the wrapper exactly); shows at
      the edges when the bonus zoom-out shrinks the backdrop. */
   background: var(--diner-bg);
+  /* Thin wood frame + soft shadow. content-box on purpose: the 1050x602
+     content box (canvas and backdrops) stays exact and the frame sits
+     outside it, so the border never overlaps or shrinks the playfield. */
+  box-sizing: content-box;
+  border: 2px solid #8b5e3c;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
 }
 
 /* Hide HUD chrome during the bonus-end freeze so the bonus-end text reads
