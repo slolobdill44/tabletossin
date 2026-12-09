@@ -67,6 +67,15 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 **Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
 
+**Caption beside the meter**: the gauge now includes a four‑line caption drawn in a column right of the bar. The lines are:
+
+- `Greener =`
+- `Weaker`
+- `Redder =`
+- `Stronger`
+
+The caption uses a 16 px "Bungee Inline" font, left‑aligned, positioned at `x = m.x + m.w + m.border + 8` and `y = m.y + 4`, with a small extra vertical gap before the "Redder =" lines. It clarifies that greener colors indicate weaker power and redder colors indicate stronger power.
+
 **Numeric power readout**: a new HUD element `.hud-power-percent` shows the current pull strength as a percentage (0 %–100 %). It is an ARIA live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling (using `whackerPullProgress`) and continues to follow the drained fill after release. It is shown/hidden under the same conditions as the canvas POWER meter (visibility toggled via the `.active` class, hidden when the game is frozen). On level start or when a level is skipped the readout resets to `0 %`.
 
 ### Custom sprite rendering (concave bodies)
@@ -125,7 +134,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - This persistence coexists with the older `AudioManager` internal key (`tableTossinMute`). The new key takes precedence on load; agents modifying mute behavior should be aware of both keys and the migration effect.
