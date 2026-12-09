@@ -63,6 +63,30 @@ body {
   display: none;
 }
 
+/* Idle cue: transparent, non-physics overlay that follows the whacker body. */
+#whacker {
+  position: absolute;
+  width: 190px;
+  height: 40px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 15;
+  visibility: hidden;
+}
+
+#whacker.whacker-idle {
+  visibility: visible;
+}
+
+.whacker-idle {
+  animation: whacker-idle-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes whacker-idle-pulse {
+  0%, 100% { transform: scale(1.02); box-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
+  50%      { transform: scale(0.98); box-shadow: 0 0 6px rgba(255, 255, 0, 0.4); }
+}
+
 #canvas-wrapper canvas {
   -webkit-tap-highlight-color: transparent;
   /* Block, not inline: no descender gap below it overflowing the wrapper. */
@@ -1025,6 +1049,7 @@ input:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   #hud *, #title-screen *, #level-intro, #level-intro *,
   #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
+  .whacker-idle,
   .leaderboard-panel, .leaderboard-panel *, .mute-btn {
     animation: none !important;
     transition: none !important;
