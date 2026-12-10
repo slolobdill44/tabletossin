@@ -45,6 +45,8 @@ Linear progression through `levels[]` — Level 1 Hamburger → Level 2 Fish →
 
 Cumulative `totalScore` is shown in the HUD and carried across levels. `window.sessionHighScore` tracks the best total ever, persisted to `localStorage` (`tableTossinHighScore`) via `updateHighScore()`. **The HUD now displays this all‑time high score in a `.hud-high-score` element (value inside `.hud-high-score-value`), rendered by `renderHudHighScore()` on game start and whenever a new high score is saved.** Level intros show the previous level's score and the running total (`showLevelIntro`'s `scoreLine`/`lastLevelScore` args).
 
+**New‑high‑score flash**: When `totalScore` exceeds the stored `window.sessionHighScore`, the overlay element `#new-high-score` receives the class `active`, making it visible. An internal timer (`newHighScoreTimer`) clears the class after exactly **2000 ms**, hiding the overlay. The flash is **not persisted**; only the numeric high‑score value is saved to `sessionHighScore`/localStorage. The overlay does **not** activate on equal or lower scores, and it never re‑appears after a simulated reload.
+
 ### Key constants (top of `gameStart`)
 
 - `SHOTS_PER_LEVEL = 7` — tosses per level
@@ -150,7 +152,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -158,9 +160,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
 | `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
-| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
+| `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
+| `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
@@ -185,6 +187,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- **New high‑score flash tests** are available via `npm run test:high-score-flash` (added in this PR). They verify the overlay lifecycle described above.
 
 ### Game rules decided by Adrian
 
