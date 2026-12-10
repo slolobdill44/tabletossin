@@ -59,3 +59,57 @@ test('successful fetch removes the label', async function() {
   assert.strictEqual(isLeaderboardOnline(), true);
   doc.titles.forEach(function(t) { assert.strictEqual(t.children.length, 0); });
 });
+
+// Drives the game's real leaderboardLoad() (extracted from lib/hamhuckin.js,
+// where it lives inside gameStart) against a fake panel DOM and mocked fetch.
+var fs = require('node:fs');
+var path = require('node:path');
+var js = fs.readFileSync(path.join(__dirname, '..', 'lib', 'hamhuckin.js'), 'utf8');
+
+function loadLeaderboardLoad(doc, fetchRef) {
+  var m = /  function leaderboardLoad\([^)]*\) \{\n[\s\S]*?\n  \}\n/.exec(js);
+  assert.ok(m, 'leaderboardLoad not found');
+  var body = 'var SCORES_API = "/api/scores", localEntries = [];\n' + m[0] + '\nreturn leaderboardLoad;';
+  var win = { fetch: function() { return fetchRef.current.apply(null, arguments); } };
+  return new Function('window', 'document', 'fetch', 'fetchLeaderboardEntries', body)(
+    win, doc, win.fetch, fetchLeaderboardEntries);
+}
+
+function countLabels(titles) {
+  return titles.map(function(t) {
+    return t.children.filter(function(c) { return c.className === 'leaderboard-offline-label'; });
+  });
+}
+
+test('leaderboardLoad shows one offline label per title, then clears it on success', async function() {
+  var titles = [makeEl(), makeEl()];
+  titles.forEach(function(t) { t.className = 'leaderboard-title'; });
+  var panel = { className: 'leaderboard-panel', titles: titles };
+  var doc = {
+    createElement: makeEl,
+    querySelector: function(sel) { return sel === '.leaderboard-panel' ? panel : null; },
+    querySelectorAll: function(sel) { return sel === '.leaderboard-title' ? titles : []; }
+  };
+  var fetchRef = { current: null };
+  var leaderboardLoad = loadLeaderboardLoad(doc, fetchRef);
+  var urls = [];
+
+  fetchRef.current = function(url) { urls.push(url); return Promise.reject(new Error('network')); };
+  await leaderboardLoad();
+  assert.deepStrictEqual(urls, ['/api/scores']);
+  countLabels(titles).forEach(function(labels) {
+    assert.strictEqual(labels.length, 1);
+    assert.match(labels[0].textContent, /offline/i);
+  });
+
+  fetchRef.current = function(url) {
+    urls.push(url);
+    return Promise.resolve({
+      ok: true,
+      json: function() { return Promise.resolve({ entries: [{ name: 'BBB', score: 9 }] }); }
+    });
+  };
+  var entries = await leaderboardLoad();
+  assert.strictEqual(entries[0].name, 'BBB');
+  countLabels(titles).forEach(function(labels) { assert.strictEqual(labels.length, 0); });
+});
