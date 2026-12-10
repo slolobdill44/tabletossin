@@ -95,3 +95,49 @@ test('does not throw when the element is missing', function() {
   var update = setup(100, null);
   assert.doesNotThrow(function() { update(150); });
 });
+
+test('equal or lower scores never activate the overlay, even after the timer would fire', function(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  var el = makeEl();
+  var update = setup(100, el);
+  update(100);
+  update(99);
+  t.mock.timers.tick(5000);
+  assert.ok(!el.classList.contains('active'));
+});
+
+test('the flash does not persist across a simulated reload', function(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  var stored = null;
+  var el = makeEl();
+  var window = {
+    sessionHighScore: 100,
+    localStorage: {
+      getItem: function() { return stored; },
+      setItem: function(k, v) { stored = v; }
+    }
+  };
+  var document = {
+    getElementById: function() { return el; },
+    querySelectorAll: function() { return []; }
+  };
+  var body = [
+    'var HIGH_SCORE_KEY = "k", totalScore = 0, newHighScoreTimer = null;',
+    'function renderHudHighScore() {}',
+    extract('announceHighScore'),
+    extract('flashNewHighScore'),
+    extract('updateHighScore'),
+    'return function(score) { totalScore = score; updateHighScore(); };'
+  ].join('\n');
+  new Function('document', 'window', body)(document, window)(150);
+  assert.ok(el.classList.contains('active'));
+  assert.strictEqual(stored, '150');
+
+  // Reload mid-flash: fresh DOM (overlay markup is inactive), record restored
+  // from storage, init re-run. Only the score is stored, never the flash.
+  var freshEl = makeEl();
+  var reloaded = setup(parseInt(stored, 10), freshEl);
+  assert.ok(!freshEl.classList.contains('active'));
+  reloaded(150);
+  assert.ok(!freshEl.classList.contains('active'));
+});
