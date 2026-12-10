@@ -950,11 +950,11 @@ img  {
   #hud .mute-btn { zoom: 3.1; }
 }
 
-/* Numeric readout under the canvas-drawn POWER meter (x 24-64, y 80-310). */
+/* Numeric readout above the POWER title at the top of the canvas-drawn meter (x 24-64, y 80-310), clear of the fill and whacker. */
 .hud-power-percent {
   position: absolute;
   left: 14px;
-  top: 322px;
+  top: 28px;
   width: 60px;
   text-align: center;
   font-family: 'Bungee Inline', cursive;
