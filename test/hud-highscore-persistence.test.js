@@ -28,7 +28,10 @@ function makeStorage() {
 // Runs the game's high score code as page load would, then returns its hooks.
 function loadPage(storage) {
   var value = { textContent: '0' };
-  var document = { querySelectorAll: function(sel) { return sel === '.hud-high-score-value' ? [value] : []; } };
+  var document = {
+    getElementById: function() { return null; },
+    querySelectorAll: function(sel) { return sel === '.hud-high-score-value' ? [value] : []; }
+  };
   var window = { localStorage: storage };
   var body = [
     'var totalScore = 0;',

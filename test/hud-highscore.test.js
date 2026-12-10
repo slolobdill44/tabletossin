@@ -19,7 +19,10 @@ function extract(name) {
 test('updateHighScore writes a higher score into the HUD live region', function() {
   var value = { textContent: '0' };
   var store = { tableTossinHighScore: '100' };
-  var document = { querySelectorAll: function(sel) { return sel === '.hud-high-score-value' ? [value] : []; } };
+  var document = {
+    getElementById: function() { return null; },
+    querySelectorAll: function(sel) { return sel === '.hud-high-score-value' ? [value] : []; }
+  };
   var window = {
     sessionHighScore: 100,
     localStorage: {
@@ -30,6 +33,9 @@ test('updateHighScore writes a higher score into the HUD live region', function(
   var body = [
     'var HIGH_SCORE_KEY = "tableTossinHighScore", totalHighScore = 0, totalScore = 750;',
     extract('renderHudHighScore'),
+    'var newHighScoreTimer = null;',
+    extract('announceHighScore'),
+    extract('flashNewHighScore'),
     extract('updateHighScore'),
     'updateHighScore();'
   ].join('\n');
