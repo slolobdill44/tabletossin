@@ -885,10 +885,30 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
-  /* canvas is scaled down ~0.35x on phones; keep the tap target >= 44px */
-  #hud .mute-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
+  /* computed 44x44 cream rounded square, icon centred at 24px */
+  #hud .mute-btn {
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+    box-sizing: border-box; flex: none; padding: 0;
+    font-size: 22px; border: none; border-radius: 8px;
+    background: #e1d4c0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #hud .mute-btn .mute-icon { width: 24px; height: 24px; max-width: 32px; max-height: 32px; flex: none; }
+  /* #hud lives inside the scaled #canvas-wrapper (~0.34x on phones), so a
+     44px button would render ~15px. zoom counters that scale per width tier
+     while the computed size stays 44px. */
+  #hud .mute-btn { zoom: 2.2; }
+  #hud .mute-btn.muted { color: #7a6a58; background: #cdbfa8; }
+  #hud .mute-btn.muted .mute-waves { display: none; }
+  #hud .mute-btn.muted .mute-slash { display: inline; }
   #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
   #hud { gap: 16px; }
+}
+@media (max-width: 520px) {
+  #hud .mute-btn { zoom: 2.6; }
+}
+@media (max-width: 420px) {
+  #hud .mute-btn { zoom: 3.1; }
 }
 
 /* Numeric readout under the canvas-drawn POWER meter (x 24-64, y 80-310). */
@@ -965,6 +985,8 @@ img  {
 .mute-slash { display: none; }
 .mute-btn.is-muted .mute-waves { display: none; }
 .mute-btn.is-muted .mute-slash { display: inline; }
+.mute-btn.muted .mute-waves { display: none; }
+.mute-btn.muted .mute-slash { display: inline; }
 @media (pointer: coarse) {
   .mute-btn { min-width: 44px; min-height: 44px; }
 }
@@ -974,7 +996,7 @@ img  {
    to 360px wide. The score box is trimmed so its right edge stops short of the
    button's left edge (x = 900). */
 @media (max-width: 420px) {
-  #hud .mute-btn, #hud .quit-to-title-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
+  #hud .quit-to-title-btn { width: 140px; height: 140px; font-size: 70px; border-width: 8px; border-radius: 20px; }
   .score-text { width: 370px; }
 }
 
