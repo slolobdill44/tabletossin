@@ -12,6 +12,7 @@
         "test:html-validate": "node --test test/html-validate.test.js",
         "test:combo": "node test/combo-streak.test.js",
         "test:score-pops": "node scripts/test-score-pops.js",
+        "test:miss-pop": "node test/missPop.test.js",
         "test:bonus-timer": "node test/bonus-timer.test.js",
         "test:level-intro": "node test/levelIntro.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
