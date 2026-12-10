@@ -88,7 +88,7 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 s
 
 **Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
-**Score pops**: a slightly‑transparent light green `+1` floats up when a piece first meets the scoring criteria for `SCORE_POP_SETTLE_TICKS` consecutive ticks (debounces landing bounces); a light red `-1` when a piece that scored drops below the tabletop (`_scored` + `position.y > 520` — position‑based so wobbles don't flicker). Pops are canvas‑drawn in world coordinates inside the view transform (they track the zoom) and aged by wall clock (they keep animating through the bonus‑end freeze, alongside the red circle). Cleared in `startLevel`.
+**Score pops**: a slightly‑transparent light green `+1` floats up when a piece first meets the scoring criteria for `SCORE_POP_SETTLE_TICKS` consecutive ticks (debounces landing bounces); a light red `-1` when a piece that scored drops below the tabletop (`_scored` + `position.y > 520` — position‑based so wobbles don't flicker). Additionally, a red “Miss!” pop appears when a toss falls off the table without scoring; it lasts 1.2 s and is anchored at the piece’s last position (clamped to stay on‑screen). Pops are canvas‑drawn in world coordinates inside the view transform (they track the zoom) and aged by wall clock (they keep animating through the bonus‑end freeze, alongside the red circle). Cleared in `startLevel`.
 
 **Combo streak**: display‑only HUD label `COMBO xN` shows the current run of consecutive tosses that earned their first `+1` pop. The streak resets to 0 at `startLevel` and is broken by any toss that registers a miss (off‑screen or fails to score after `SCORE_POP_SETTLE_TICKS`). Bonus shots count toward the streak. The label appears when the streak reaches `COMBO_MIN_STREAK` (2) and is drawn at world coordinates `{x: TABLE_CENTER_X, y: 215}` so it moves with the bonus‑zoom. It pulses for 150 ms whenever the streak increases, using a sine‑based scale up to `COMBO_PULSE_SCALE` (1.2). The label is hidden under the same conditions as the power meter (game over, picking new, falling hammo, any overlay‑continue flag, or level intro active). Implementation uses internal variables `comboStreak`, `comboPulseStart` and helper functions `comboRecordToss`, `comboCheckMiss`, `comboRecompute`.
 
@@ -186,6 +186,6 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
 
-### Game rules decided by Adrian
+## Game rules decided by Adrian
 
 - A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
