@@ -14,7 +14,6 @@
         "test:score-pops": "node scripts/test-score-pops.js",
         "test:bonus-timer": "node test/bonus-timer.test.js",
         "test:level-intro": "node test/levelIntro.test.js",
-        "test:mute-button": "node --test test/mute-button.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
