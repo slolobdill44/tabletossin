@@ -371,6 +371,25 @@ img  {
   color: #f2c866;
 }
 
+/* Level X / Y readout in the empty lower-left slat of the sign; hidden between runs. */
+.hud-level-progress {
+  position: absolute;
+  left: 138px;
+  top: 131px;
+  width: 390px;
+  text-align: center;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  z-index: 10;
+}
+.hud-level-progress.hidden,
+#canvas-wrapper.frozen .hud-level-progress {
+  display: none;
+}
+
 .shots-text {
   display: none;
   font-family: 'Bungee Inline', cursive;
@@ -1012,6 +1031,7 @@ img  {
   .score-label { font-size: 22px; }
   .hud-high-score { top: 85px; height: 28px; font-size: 27px; gap: 10px; padding: 0 20px; }
   .hud-high-score-label { font-size: 22px; }
+  .hud-level-progress { top: 131px; font-size: 22px; }
   .hud-tosses-left-value { font-size: 38px; margin-left: 12px; }
 }
 
@@ -1076,18 +1096,4 @@ input:focus-visible,
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* Phones: HUD text and icons sized in rem (1rem = 16px canvas units, which the
-   wrapper's scale then shrinks) so nothing drops below 16px computed. Values
-   match the tiers above so the layout inside #canvas-wrapper is unchanged. */
-@media (max-width: 600px) {
-  .hud-score-value { font-size: 3.5rem; }
-  .hud-tosses-left-value { font-size: 2.375rem; }
-  .hud-high-score-value { font-size: 1.6875rem; }
-  .hud-power-percent { font-size: 1.25rem; }
-  .hud-combo { font-size: 1rem; }
-  .hud-score-value, .hud-tosses-left-value, .hud-high-score-value { line-height: 1; vertical-align: middle; }
-  .hud-high-score { display: inline-flex; align-items: center; }
-  #hud .mute-btn .mute-icon { width: 1.5rem; height: 1.5rem; max-width: 2rem; max-height: 2rem; }
 }
