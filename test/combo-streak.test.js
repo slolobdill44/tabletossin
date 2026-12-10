@@ -18,6 +18,7 @@ function grab(re, label) {
 
 function makeCombo(hammos, document) {
   var src = [
+    grab(/function computeComboStreak\(events\) \{\n[\s\S]*?\n\}\n/, 'computeComboStreak'),
     grab(/  var COMBO_MIN_STREAK = [^;]*;/, 'COMBO_MIN_STREAK'),
     grab(/  function comboAnnounce\(\) \{\n[\s\S]*?\n  \}\n/, 'comboAnnounce'),
     grab(/  function comboRecordToss\(h, hit\) \{\n[\s\S]*?\n  \}\n/, 'comboRecordToss'),
@@ -25,7 +26,7 @@ function makeCombo(hammos, document) {
     grab(/  function comboCheckMiss\(h, scoring\) \{\n[\s\S]*?\n  \}\n/, 'comboCheckMiss'),
     grab(/  var SCORE_POP_SETTLE_TICKS = [^;]*;/, 'SCORE_POP_SETTLE_TICKS')
   ].join('\n');
-  var run = new Function('hammos', 'document', 'var comboStreak = 0; var comboPulseStart = null;\n' + src +
+  var run = new Function('hammos', 'document', 'var comboStreak = 0; var comboEvents = []; var comboPulseStart = null;\n' + src +
     '\nreturn { recordToss: comboRecordToss, checkMiss: comboCheckMiss,' +
     ' streak: function() { return comboStreak; } };');
   return run(hammos, document);
