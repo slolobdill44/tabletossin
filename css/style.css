@@ -271,6 +271,26 @@ img  {
 }
 #bonus-end-screen.active { display: flex; }
 
+/* New all-time record flash: shown for 2 s by updateHighScore(). */
+#new-high-score {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 14px 36px;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 56px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #f2c866;
+  background: rgba(59, 36, 22, 0.85);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 400;
+  display: none;
+}
+#new-high-score.active { display: block; }
+
 .bonus-end-content {
   text-align: center;
   font-family: 'Bungee Inline', cursive;

@@ -19,6 +19,7 @@
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
         "test:bonus-mode": "node --test test/bonusMode.test.js",
         "test:hud-highscore": "node --test test/hud-highscore.test.js",
+        "test:new-high-score": "node test/new-high-score.test.js",
         "test:hud-highscore-persistence": "node --test test/hud-highscore-persistence.test.js",
         "test:power-readout": "node --test test/power-readout-aria-live.test.js",
         "test:a11y-focus": "node --test test/a11y-focus.test.js",
