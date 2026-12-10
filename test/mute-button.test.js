@@ -42,12 +42,13 @@ function makeButton() {
   };
 }
 
-function boot() {
+function boot(seed) {
   var wiring = js.match(/  var muteBtn = document\.querySelector[\s\S]*?(?=  \/\/ Any first gesture unlocks audio)/);
   assert.ok(wiring, 'mute wiring found');
   var btn = makeButton();
   var muted = false;
   var store = {};
+  Object.keys(seed || {}).forEach(function(k) { store[k] = seed[k]; });
   var AudioManager = {
     isMuted: function() { return muted; },
     setMuted: function(m) { muted = !!m; },
@@ -56,7 +57,8 @@ function boot() {
   var document = { querySelector: function() { return btn; } };
   var localStorage = {
     getItem: function(k) { return k in store ? store[k] : null; },
-    setItem: function(k, v) { store[k] = String(v); }
+    setItem: function(k, v) { store[k] = String(v); },
+    removeItem: function(k) { delete store[k]; }
   };
   new Function('document', 'localStorage', 'AudioManager', 'MUTE_STATE_KEY', wiring[0])(
     document, localStorage, AudioManager, 'tableTossinMuted');
@@ -96,6 +98,27 @@ test('click toggles aria-pressed, .muted and tableTossinMuted both ways', functi
   assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'false');
   assert.strictEqual(t.btn.classList.contains('muted'), false);
   assert.strictEqual(t.store.tableTossinMuted, 'false');
+});
+
+test('click removes the legacy tableTossinMute key but keeps tableTossinMuted', function() {
+  var t = boot({ tableTossinMute: 'true' });
+  t.btn.click();
+  assert.strictEqual(t.store.tableTossinMute, undefined);
+  assert.strictEqual(t.store.tableTossinMuted, 'true');
+  t.btn.click();
+  assert.strictEqual(t.store.tableTossinMute, undefined);
+  assert.strictEqual(t.store.tableTossinMuted, 'false');
+});
+
+test('stored tableTossinMuted is applied on load', function() {
+  var t = boot({ tableTossinMuted: 'true' });
+  assert.strictEqual(t.am.isMuted(), true);
+  assert.strictEqual(t.btn.getAttribute('aria-label'), 'Unmute');
+  assert.strictEqual(t.btn.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(t.btn.classList.contains('muted'), true);
+  t.btn.click();
+  assert.strictEqual(t.am.isMuted(), false);
+  assert.strictEqual(t.btn.getAttribute('aria-label'), 'Mute');
 });
 
 test('hit area is at least 44x44 px', function() {
