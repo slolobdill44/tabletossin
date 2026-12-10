@@ -4,7 +4,7 @@
 var test = require('node:test');
 var assert = require('node:assert');
 var Matter = require('../lib/matter.js');
-var { detectMissedBonusShot } = require('../lib/hamhuckin.js');
+var { detectMissedBonusShot, isSettledBonusMiss } = require('../lib/hamhuckin.js');
 
 // Table top at y = 500 spanning x 500-700; floor far below the 530-602 band.
 function runShot(startX, vx) {
@@ -55,4 +55,31 @@ test('untagged and counted pieces are not miss triggers', function() {
   assert.strictEqual(detectMissedBonusShot({ position: pos, velocity: vel }), false);
   assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, _countedInBonus: true, position: pos, velocity: vel }), false);
   assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, position: { y: 545 }, velocity: vel }), false);
+});
+
+// Stand-in for the afterUpdate hook's settled-outside-bounds check.
+function testBonusMissEndsMode() {
+  var engine = Matter.Engine.create();
+  var bounds = Matter.Bounds.create([{ x: 484, y: -1200 }, { x: 1016, y: 480 }]);
+  var floor = Matter.Bodies.rectangle(525, 520, 1050, 40, { isStatic: true });
+  var shot = Matter.Bodies.rectangle(450, 300, 30, 30);
+  shot._bonusShot = true;
+  Matter.World.add(engine.world, [floor, shot]);
+  var bonusActive = true;
+  for (var i = 0; i < 600 && bonusActive; i++) {
+    Matter.Engine.update(engine, 1000 / 60);
+    var inside = Matter.Bounds.overlaps(shot.bounds, bounds);
+    if (isSettledBonusMiss(shot, inside)) bonusActive = false;
+  }
+  return bonusActive;
+}
+
+test('testBonusMissEndsMode: settled off-table bonus shot ends bonus mode', function() {
+  assert.strictEqual(testBonusMissEndsMode(), false);
+});
+
+test('shot still on the whacker never triggers the settled-miss check', function() {
+  assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 200, y: 300 }, speed: 0 }, false), false);
+  assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 450, y: 300 }, speed: 5 }, false), false);
+  assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 600, y: 300 }, speed: 0 }, true), false);
 });
