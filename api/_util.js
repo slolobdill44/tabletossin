@@ -29,14 +29,16 @@ function clientIp(req) {
 
 // Rows older than this are pruned. Must stay well above the 2 h token
 // validity in api/scores.js, so a still-usable token is never deleted.
-const PRUNE_AFTER = '1 day';
+const DEFAULT_PRUNE_MS = 86_400_000;
 
-// Deletes expired sessions, never the just-issued token (keepToken). Takes
-// the sql client so scripts/cleanup-test.js can point it at a test DB.
-async function pruneSessions(sql, keepToken) {
+// Deletes sessions older than maxAgeMs (measured from Date.now()), never the
+// just-issued token (keepToken). Takes the sql client so
+// scripts/cleanup-test.js can point it at a test DB.
+async function pruneSessions(sql, keepToken, maxAgeMs = DEFAULT_PRUNE_MS) {
+  const cutoff = new Date(Date.now() - maxAgeMs).toISOString();
   await sql`
     DELETE FROM sessions
-    WHERE created_at < now() - ${PRUNE_AFTER}::interval
+    WHERE created_at < ${cutoff}::timestamptz
       AND token <> ${keepToken}`;
 }
 

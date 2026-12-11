@@ -5,6 +5,7 @@
     "author": { "name": "AdrianLobdill" },
     "scripts": {
         "test:prune-sessions": "node test/prune-sessions.test.js",
+        "test:expire-sessions": "node test/api/expire-sessions.test.js",
         "test:floor": "node --test test/floor.test.js",
         "test:score": "node test/score.test.js",
         "test:leaderboard-best": "node --test test/leaderboard-best-per-name.test.js",

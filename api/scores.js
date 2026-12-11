@@ -17,6 +17,7 @@
 const { db, clientIp, pruneSessions } = require('./_util');
 
 const TOP_N = 10;
+const SESSION_PRUNE_MS = 86_400_000;   // sessions older than 24 h are pruned on submit
 // Gameplay numbers shared with the client live in lib/constants.js.
 // See the "Gameplay constants (source of truth)" block at the top of
 // lib/hamhuckin.js; any change there must be kept in sync here.
@@ -107,7 +108,7 @@ module.exports = async function handler(req, res) {
 
     // Opportunistic 24 h cleanup (see top of file); never blocks the score.
     try {
-      await pruneSessions(sql, token);
+      await pruneSessions(sql, token, SESSION_PRUNE_MS);
     } catch (pruneErr) {
       console.error('session prune error:', pruneErr);
     }
