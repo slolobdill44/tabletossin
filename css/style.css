@@ -942,12 +942,24 @@ img  {
   #hud .mute-btn.muted .mute-slash { display: inline; }
   #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
   #hud { gap: 16px; }
+  #hud .mute-hint {
+    top: 48px;
+    right: calc(100% + 20px);
+    font-size: 30px;
+    padding: 12px 20px;
+    border-radius: 12px;
+  }
+  #hud .mute-hint::after {
+    border-width: 12px;
+  }
 }
 @media (max-width: 520px) {
   #hud .mute-btn { zoom: 2.6; }
+  #hud .mute-hint { top: 57px; font-size: 34px; padding: 14px 22px; }
 }
 @media (max-width: 420px) {
   #hud .mute-btn { zoom: 3.1; }
+  #hud .mute-hint { top: 68px; font-size: 38px; padding: 16px 24px; }
 }
 
 /* Numeric readout above the POWER title at the top of the canvas-drawn meter (x 24-64, y 80-310), clear of the fill and whacker. */
@@ -1026,6 +1038,35 @@ img  {
 .mute-btn.is-muted .mute-slash { display: inline; }
 .mute-btn.muted .mute-waves { display: none; }
 .mute-btn.muted .mute-slash { display: inline; }
+
+.mute-hint {
+  position: absolute;
+  top: 22px;
+  right: calc(100% + 12px);
+  transform: translateY(-50%);
+  background: #000000;
+  color: #ffffff;
+  font-family: 'Dosis', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  z-index: 35;
+}
+.mute-hint::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent #000000;
+}
 @media (pointer: coarse) {
   .mute-btn { min-width: 44px; min-height: 44px; }
 }
