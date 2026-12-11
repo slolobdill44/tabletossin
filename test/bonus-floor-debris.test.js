@@ -76,6 +76,21 @@ test('falling body outside the column does not end the bonus; inside the column 
   assert.strictEqual(w2.calls(), 1);
 });
 
+test('debris resting just outside the column (y 545-565) stays quiet while bonus is active', function() {
+  var x = TABLE_CENTER_X + TABLETOP_WIDTH / 2 + 50;
+  var debris = [hammo(x, 545, 0), hammo(x + 20, 555, 0), hammo(x - 10, 565, 0)];
+  var table = hammo(TABLE_CENTER_X, 450, 0);
+  var w = makeWorld(debris.concat([table]));
+  w.lock();
+  assert.strictEqual(table._countedInBonus, true);
+  debris.forEach(function(d) { assert.ok(!d._countedInBonus); });
+  for (var n = 0; n < 60; n++) {
+    debris.forEach(function(d) { d.velocity.y = n % 2 ? 3 : -1; });
+    w.step();
+  }
+  assert.strictEqual(w.calls(), 0);
+});
+
 test('static bodies never end the bonus', function() {
   var p = hammo(750, 560, 4);
   p._countedInBonus = true;
