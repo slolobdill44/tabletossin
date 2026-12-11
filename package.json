@@ -27,6 +27,7 @@
         "test:power-readout": "node --test test/power-readout-aria-live.test.js",
         "test:a11y-focus": "node --test test/a11y-focus.test.js",
         "test:leaderboard-offline-label-clear": "node --test test/leaderboard-offline-label-clear.test.js",
+        "test:remaining-tosses": "node --test test/remaining-tosses.test.js",
         "check:no-console": "node scripts/check-no-console.js"
     },
     "dependencies": {
