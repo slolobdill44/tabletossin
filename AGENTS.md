@@ -34,6 +34,10 @@ All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by 
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
+### Pause/resume
+
+A new boolean `gamePaused` is introduced at the start of `gameStart()`. When `true`, the Matter `Runner` and the render loop are stopped, and **all wall‑clock timers are shifted forward on resume** so that the paused interval does not affect scoring, combo timing, power‑meter drain, or any other time‑based mechanic. The flag is checked in every `afterUpdate` and `afterRender` listener (physics steps, HUD animations, score‑pop handling, combo logic, red‑circle drawing, idle cue, power‑meter drawing, etc.) and in the space‑bar/touch input handler so that no game actions occur while paused. Pausing is ignored during the title screen, game‑over screen, level intros, and any overlay‑continue screens (the `canPause()` guard). Resuming restarts the same `Runner` and `Render` instances without clearing the world, preserving the exact game state.
+
 ### Game flow (levels)
 
 Linear progression through `levels[]` — Level 1 Hamburger → Level 2 Fish → Level 3 Duck → Level 4 Toy Boat. Adding a level is one `levels[]` entry plus a matching `throwables` entry. Flow:
@@ -65,7 +69,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 
 Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn` (damped spring to `whackerReturnAnchor`). While input is held (`pullHeld`), the game loop lerps `whackerReturnAnchor` toward `whackerPulledAnchor`; on release the anchor snaps back to `whackerRestAnchor` and the spring fires the whacker. No constraints are added/removed at runtime. The loop also clamps upward rotation (soft brake near `-0.21` rad, hard stop at it) so a strong fire can't strand the whacker angled up.
 
-**Idle cue**: a non‑physics DOM overlay (`#whacker`) is added as a sibling inside `#canvas-wrapper`. The element follows the whacker body’s position and angle each frame. When the player is not pulling (`!pullHeld`) and no overlay or end‑of‑round state is active (`!gameOver && !pickingNew && !awaitingRoundEndContinue && !awaitingBonusEndContinue`), the boolean `whackerIdle` becomes true and the class `whacker-idle` is toggled on the element, triggering a gentle pulse animation (scale 1.02↔0.98, 1.5 s, ease‑in‑out) and a faint glow. The animation respects `prefers-reduced-motion` and the element is marked `aria-hidden="true"` with `pointer-events:none` to stay out of the accessibility tree and not interfere with input.
+**Idle cue**: a non‑physics DOM overlay (`#whacker`) is added as a sibling inside `#canvas-wrapper`. The element follows the whacker body’s position and angle each frame. When the player is not pulling (`!pullHeld`) and no overlay or end‑of‑round state is active (`!gameOver && !pickingNew && !awaitingRoundEndContinue && !awaitingBonusEndContinue`), the boolean `whackerIdle` becomes true and the class `whacker-idle` is toggled on the element, triggering a gentle pulse animation (scale 1.02↔0.98, 1.5 s, ease‑in‑out) and a faint glow. The animation respects `prefers-reduced-motion` and the element is marked `aria-hidden="true"` and `pointer-events:none` to stay out of the accessibility tree and not interfere with input.
 
 **Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
 
@@ -121,6 +125,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
+- **Pause control**: a new HUD button (`.hud-pause-btn`) appears in `#hud` with an initial ARIA label **"Pause game"**. Clicking it (or tapping on mobile) or pressing the **P** key toggles the `gamePaused` flag. When paused, `Runner.stop` and `Render.stop` halt physics and rendering, a semi‑transparent `#pause-overlay` (ARIA live polite) is shown with the text "Paused – tap or press any key to resume", and CSS animations on the HUD are frozen via the `.paused` class on `#canvas-wrapper`. While paused, all game‑loop hooks (`afterUpdate`, `afterRender`, input handlers) early‑return, preventing time‑based effects (combo timers, power‑meter drain, score‑pop animation, etc.). The pause button’s role is set to "button" at runtime (mirroring the mute button) and its `aria-label` flips to **"Resume game"** when the game is paused. Pausing is disabled during title screen, game‑over, level intros, and any overlay‑continue screens via the `canPause()` guard.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
 ### Audio & mute persistence
@@ -145,12 +150,14 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
+- **Pause overlay**: the `#pause-overlay` element is a full‑screen, semi‑transparent overlay that appears when the game is paused. It has `aria-live="polite"` and contains the text "Paused – tap or press any key to resume" (or "Paused – tap to resume" on touch‑only devices). The overlay is hidden by default (`display:none`) and shown via the `.active` class. While active, the `.paused` class on `#canvas-wrapper` pauses all CSS‑driven HUD animations.
+- **Pause button**: the HUD pause button (`.hud-pause-btn`) is a `<button>` element; at runtime the script sets `role="button"` (mirroring the mute button) and toggles its `aria-label` between "Pause game" and "Resume game" to reflect the current state.
 
 ## Files
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -158,9 +165,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
 | `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
-| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
+| `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
+| `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
@@ -178,7 +185,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
-- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
+- **Keep this file current:** when a change alters architecture, mechanics, levels, HUD, layout, or any of the items described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
 
 ### Testing
 
