@@ -43,7 +43,7 @@ Linear progression through `levels[]` — Level 1 Hamburger → Level 2 Fish →
 3. Play the level: `SHOTS_PER_LEVEL` (**7**) tosses.
 4. Round end resolution (see below) → next level intro, or game‑complete screen after the last level.
 
-Cumulative `totalScore` is shown in the HUD and carried across levels. `window.sessionHighScore` tracks the best total ever, persisted to `localStorage` (`tableTossinHighScore`) via `updateHighScore()`. **The HUD now displays this all‑time high score in a `.hud-high-score` element (value inside `.hud-high-score-value`), rendered by `renderHudHighScore()` on game start and whenever a new high score is saved.** Level intros show the previous level's score and the running total (`showLevelIntro`'s `scoreLine`/`lastLevelScore` args).
+Cumulative `totalScore` is shown in the HUD and carried across levels. `window.sessionHighScore` tracks the best total ever, persisted to `localStorage` (`tableTossinHighScore`) via `updateHighScore()`. **The HUD now displays this all‑time high score in a `.hud-high-score` element (value inside `.hud-high-score-value`), rendered by `renderHudHighScore()` on game start and whenever a new high score is saved. The high‑score also updates live during a level: `updateHudScore()` calls `updateHighScore(levelScore)` so the HUD reflects the current total + live level score.** Level intros show the previous level's score and the running total (`showLevelIntro`'s `scoreLine`/`lastLevelScore` args).
 
 ### Key constants (top of `gameStart`)
 
@@ -81,7 +81,7 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
 
 - `calcScore() >= BONUS_THRESHOLD` → enter **bonus mode**
 - otherwise → `endLevel(score)`:
-  - non‑final level: `startRoundEndSequence` shows the `#round‑end-screen` overlay ("press any key"), which advances to the next level intro
+  - non‑final level: `startRoundEndSequence` shows the `#round‑end-screen` overlay ("press any key"), which now **displays the specific level result as `Level N: S/7` and also shows the cumulative total score** before advancing to the next level intro
   - **final level: skips the round summary and goes straight to the game‑complete screen**
 
 Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
@@ -127,7 +127,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
