@@ -131,6 +131,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
+- **Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned. Both sounds are generated with Web Audio oscillators, require no external assets, and automatically respect the mute state via `AudioManager.play`.**
 
 ### Accessibility
 
