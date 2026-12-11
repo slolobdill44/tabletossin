@@ -1127,3 +1127,90 @@ input:focus-visible,
     transition: none !important;
   }
 }
+
+/* Pause button (HUD) + pause overlay. Same cream/red chip as the mute button. */
+.hud-pause-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e1d4c0;
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+  color: #C8302C;
+}
+/* Two bars (pause); becomes a triangle (resume) while paused. Pure CSS. */
+.hud-pause-btn .pause-icon {
+  display: block;
+  width: 14px;
+  height: 18px;
+  border-left: 5px solid currentColor;
+  border-right: 5px solid currentColor;
+  box-sizing: border-box;
+}
+.hud-pause-btn.is-paused .pause-icon {
+  width: 0;
+  height: 0;
+  border-left: 16px solid currentColor;
+  border-right: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  margin-left: 3px;
+}
+#canvas-wrapper #hud .hud-pause-btn:focus-visible,
+.hud-pause-btn:focus-visible {
+  outline: 3px solid #1a6fd1;
+  outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  /* #hud sits in the scaled canvas-wrapper; zoom keeps the tap target >= 44px on screen. */
+  #hud .hud-pause-btn { zoom: 2.2; }
+}
+@media (max-width: 520px) {
+  #hud .hud-pause-btn { zoom: 2.6; }
+}
+@media (max-width: 420px) {
+  #hud .hud-pause-btn { zoom: 3.1; }
+}
+
+#pause-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1050px;
+  height: 602px;
+  z-index: 25; /* above the canvas (20), below the HUD (30) so the button still works */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 36, 22, 0.55);
+  cursor: pointer;
+}
+#pause-overlay.active { display: flex; }
+.pause-overlay-text {
+  max-width: 760px;
+  padding: 18px 36px;
+  text-align: center;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 40px;
+  line-height: 1.15;
+  color: #f2c866;
+  background: rgba(59, 36, 22, 0.9);
+  border-radius: 24px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .pause-overlay-text { font-size: 56px; padding: 24px 44px; }
+}
+
+/* Freeze CSS-driven HUD animations while paused. */
+#canvas-wrapper.paused,
+#canvas-wrapper.paused * {
+  animation-play-state: paused !important;
+}
