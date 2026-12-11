@@ -43,6 +43,7 @@
     <div class="hud-combo visually-hidden" role="status" aria-live="polite" aria-label="Combo streak, 0"></div>
     <div class="hud-power-percent" role="status" aria-live="polite" aria-label="Power level, redder = stronger">0%</div>
     <div id="hud">
+      <button class="hud-pause-btn" type="button" aria-label="Pause game"><span class="pause-icon" aria-hidden="true"></span></button>
       <button class="mute-btn" id="mute-btn" type="button" aria-label="Toggle sound" aria-pressed="false" aria-live="polite">
         <svg class="mute-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
           <polygon class="mute-cone" points="3,9 7,9 12,5 12,19 7,15 3,15"/>
@@ -136,6 +137,8 @@
       </div>
     </div>
 
+    <div id="pause-overlay" aria-live="polite"><div class="pause-overlay-text" id="pause-overlay-text">Paused – tap or press any key to resume</div></div>
+
     <div id="new-high-score" class="overlay" role="status" aria-live="polite">New High Score!</div>
 
     </div><!-- /canvas-wrapper -->
@@ -145,6 +148,7 @@
       if (window.matchMedia('(pointer: coarse)').matches) {
         document.getElementById('bonus-end-continue').textContent = 'Tap to continue';
         document.getElementById('round-end-continue').textContent = 'Tap to continue';
+        document.getElementById('pause-overlay-text').textContent = 'Paused – tap to resume';
       }
     </script>
   </body>
