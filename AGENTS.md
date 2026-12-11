@@ -73,7 +73,7 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 ### Custom sprite rendering (concave bodies)
 
-For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices`, which splits the body into parts. Matter would draw the sprite once per part, so per‑part rendering is suppressed and the parent is tagged with `customSprite`; an `Events.on(render, 'afterRender')` listener draws each tagged hammo once at the parent centroid using `spriteCache`. All gameplay art is preloaded through the same cache at boot (`preloadArt`) so nothing pops in on the first toss. **Sprite art must assume the body's natural width/height** — no scaling at draw time. All custom‑draw listeners (sprites, red circle, power meter) wrap their drawing in the local `startViewTransform`/`endViewTransform` helpers so they track the bonus zoom (Matter 0.11.1 resets the canvas transform before firing `afterRender`).
+For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices`, which splits the body into parts. Matter would draw the sprite once per part, so per‑part rendering is suppressed and the parent is tagged with `customSprite`; an `Events.on(render, 'afterRender')` listener draws each tagged hammo once at the parent centroid using `spriteCache`. All custom‑draw listeners (sprites, red circle, power meter) wrap their drawing in the local `startViewTransform`/`endViewTransform` helpers so they track the bonus zoom (Matter 0.11.1 resets the canvas transform before firing `afterRender`).
 
 ### Round‑end resolution (in the `afterUpdate` game loop)
 
@@ -96,7 +96,9 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 s
 
 ### Bonus mode
 
-Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
+Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column **AND** above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting.
+
+Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band **within the table column** (its center x within `TABLE_CENTER_X ± TABLETOP_WIDTH/2`) with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
 
 1. `Runner.stop`, `.frozen` class (flat backdrop), red circle drawn around the falling object, HUD hidden.
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
@@ -127,7 +129,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
