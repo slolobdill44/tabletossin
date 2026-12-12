@@ -57,7 +57,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `whacker` — spatula‑sprited paddle, pivoted at its left end
 - `hammo` — the currently active projectile; `hammos[]` tracks every spawned shot for scoring/settling checks
 - `landingPad` — compound static body (`tableTop` + `leftLeg` + `rightLeg`) via `Matter.Body.create({ parts: [...] })`; geometry derives from `TABLE_CENTER_X` / `TABLETOP_WIDTH`. Its parts have `friction: 1` on purpose — Matter resolves contact friction as min(A, B), so the object's own friction always governs landings.
-- **No static ground body**; objects that fall below the visible canvas continue falling off the bottom. Once an object passes `y > 1500` it is automatically removed from the physics world (see `OFFSCREEN_REMOVE_Y` in the code) to keep the simulation bounded.
+- `floor` — invisible static body spanning the full 1050 px canvas width (x = 0..1050) just below the table (y ≈ 538), with `friction: 1`. It catches objects that roll off the right side; objects that fall below `y > 1500` are still removed from the physics world (see `OFFSCREEN_REMOVE_Y` in the code) to keep the simulation bounded.
 - `throwables` — registry of objects (`burger`, `fish`, `rubberDuck`, `toyBoat`) with physics params, sprite, concave `vertices`, and per‑throwable whacker tuning (`restAnchorY`, applied by `applyThrowableTuning`). Commented‑out `ham` / `bowlingBall` entries are intentional dormant configs.
 - **Two‑phase friction**: each throwable has `friction` (launch feel — object vs. whacker) and `stackFriction` (grip on the table and on other pieces). `applyStackFriction` swaps a shot to `stackFriction` (all parts, plus a `frictionStatic` bump) the moment it leaves the launch area — nothing can reach the table without crossing that line, so the two are independently tunable.
 
@@ -127,7 +127,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/`.mute-btn`) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`).
 - The button's visual state is kept in sync by toggling a `.muted` CSS class on the element (`muteBtn.classList.toggle('muted', AudioManager.isMuted())`). The existing `renderMuteBtn()` function also updates the `aria-pressed` attribute and other accessibility markup.
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
