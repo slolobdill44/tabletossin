@@ -19,6 +19,7 @@
         "test:level-intro": "node test/levelIntro.test.js",
         "test:level-intro-display": "node --test test/level-intro-display.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
+        "test:mute-keyboard": "node --test test/mute-keyboard.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
         "test:bonus-mode": "node --test test/bonusMode.test.js",
