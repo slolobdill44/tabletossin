@@ -928,8 +928,8 @@ img  {
   #hud .mute-btn {
     width: 44px; height: 44px; min-width: 44px; min-height: 44px;
     box-sizing: border-box; flex: none; padding: 0;
-    font-size: 22px; border: none; border-radius: 8px;
-    background: #e1d4c0;
+    font-size: 22px; border: 3px solid #C8302C; border-radius: 8px;
+    background: #e1d4c0; color: #C8302C;
     display: flex; align-items: center; justify-content: center;
   }
   #hud .mute-btn .mute-icon { width: 24px; height: 24px; max-width: 32px; max-height: 32px; flex: none; }
@@ -937,7 +937,7 @@ img  {
      44px button would render ~15px. zoom counters that scale per width tier
      while the computed size stays 44px. */
   #hud .mute-btn { zoom: 2.2; }
-  #hud .mute-btn.muted { color: #7a6a58; background: #cdbfa8; }
+  #hud .mute-btn.muted { color: #7a6a58; background: #cdbfa8; border-color: #C8302C; }
   #hud .mute-btn.muted .mute-waves { display: none; }
   #hud .mute-btn.muted .mute-slash { display: inline; }
   #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
