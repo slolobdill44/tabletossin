@@ -25,9 +25,9 @@ test('floor is a static, invisible, friction-1 body just under the table', funct
   assert.strictEqual(floor.isStatic, true);
   assert.strictEqual(floor.friction, 1);
   assert.strictEqual(floor.render.visible, false);
-  assert.strictEqual(floor.position.x, 400);
+  assert.strictEqual(floor.position.x, 525);
   assert.strictEqual(floor.position.y, 538);
-  assert.strictEqual(floor.bounds.max.x - floor.bounds.min.x, 810);
+  assert.strictEqual(floor.bounds.max.x - floor.bounds.min.x, 1050);
 });
 
 test('floor is added to the world next to the landing pad', function() {
