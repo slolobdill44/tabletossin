@@ -54,3 +54,24 @@ test('index.html high score value is a polite status live region', function() {
     assert.ok(/aria-live="polite"/.test(vals[0]));
   });
 });
+
+test('index.html has a visually hidden high score live region', function() {
+  assert.ok(html.indexOf('<div class="hud-high-score-live visually-hidden" role="status" aria-live="polite"></div>') !== -1);
+});
+
+test('renderHudHighScore updates the hidden live region and tolerates its absence', function() {
+  var live = { textContent: '' };
+  var present = true;
+  var document = {
+    querySelectorAll: function(sel) {
+      return sel === '.hud-high-score-live' && present ? [live] : [];
+    }
+  };
+  var window = { sessionHighScore: 420 };
+  var fn = new Function('document', 'window',
+    'var totalHighScore = 0;\n' + extract('renderHudHighScore') + '\nreturn renderHudHighScore;')(document, window);
+  fn();
+  assert.strictEqual(String(live.textContent), '420');
+  present = false;
+  fn();
+});
