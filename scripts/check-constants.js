@@ -11,7 +11,8 @@ const client = read('lib/hamhuckin.js');
 const server = read('api/scores.js');
 
 // levels[] length: count the `throwableKey:` entries inside the array literal.
-const levelsBlock = (client.match(/var levels = \[([\s\S]*?)\n  \];/) || [])[1] || '';
+const levelData = read('src/levelData.js');
+const levelsBlock = (levelData.match(/export const LEVELS = \[([\s\S]*?)\n\];/) || [])[1] || '';
 const levelsLen = (levelsBlock.match(/throwableKey:/g) || []).length;
 if (levelsLen !== LEVEL_COUNT) {
   errors.push('LEVEL_COUNT is ' + LEVEL_COUNT + ' but levels[] has ' + levelsLen);
