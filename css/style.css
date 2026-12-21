@@ -1209,6 +1209,52 @@ input:focus-visible,
   .pause-overlay-text { font-size: 56px; padding: 24px 44px; }
 }
 
+/* Rotate-to-landscape prompt (coarse pointers in portrait). Fixed, full viewport,
+   above #canvas-wrapper and the header so the canvas gets no touches while shown. */
+#rotate-prompt {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: rgba(59, 36, 22, 0.85);
+  touch-action: none;
+}
+#rotate-prompt.active { display: flex; }
+.rotate-prompt-box {
+  max-width: 420px;
+  padding: 24px 28px;
+  text-align: center;
+  background: rgba(59, 36, 22, 0.9);
+  border: 3px solid #C8302C;
+  border-radius: 24px;
+}
+.rotate-prompt-text {
+  margin: 0 0 20px;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #f2c866;
+}
+#rotate-prompt-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 24px;
+  cursor: pointer;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 18px;
+  color: #C8302C;
+  background: var(--diner-bg);
+  border: 3px solid #C8302C;
+  border-radius: 8px;
+}
+
 /* Freeze CSS-driven HUD animations while paused. */
 #canvas-wrapper.paused,
 #canvas-wrapper.paused * {
