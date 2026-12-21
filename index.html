@@ -146,6 +146,13 @@
     </div><!-- /canvas-wrapper -->
     </div><!-- /canvas-frame -->
 
+    <div id="rotate-prompt" role="dialog" aria-label="Rotate your device">
+      <div class="rotate-prompt-box">
+        <p class="rotate-prompt-text">Rotate your device to landscape for the best gameplay experience.</p>
+        <button id="rotate-prompt-btn" type="button" aria-label="Continue playing in portrait">Continue Playing</button>
+      </div>
+    </div>
+
     <script>
       if (window.matchMedia('(pointer: coarse)').matches) {
         document.getElementById('bonus-end-continue').textContent = 'Tap to continue';
