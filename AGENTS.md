@@ -24,13 +24,17 @@ Without the API running, the leaderboard silently falls back to localStorage —
 
 `CHEAT_MODE` at the top of `lib/hamhuckin.js` widens the table (and turns on wireframes) so the bonus/game-over flows can be exercised quickly. Keep it `false` in commits.
 
+**Viewport meta tag**: `index.html` now contains a single `<meta name="viewport" content="width=device-width, initial-scale=1">` in the `<head>`. This tag is required for correct mobile scaling; duplicate or conflicting viewport tags must not be added.
+
 ## Architecture
 
 All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by `<body onload="gameStart()">`).
 
 **Physics engine**: Matter.js **0.11.1** (`lib/matter.js`, vendored) handles rendering, physics, and collision. `lib/decomp.min.js` provides concave‑polygon decomposition used by `Bodies.fromVertices`. Beware of using newer Matter APIs — e.g. `Render.startViewTransform` does not exist in 0.11.1 (the game rolls its own, see zoom below).
 
-**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `#canvas-wrapper` now has an explicit `height: 602px` and its background uses the CSS variable `--diner-bg` (instead of a hard‑coded hex), ensuring the backdrop fully covers the canvas height. A thin wood‑colored 2 px border and a soft drop‑shadow are applied to `#canvas-wrapper`; `box-sizing: content‑box` keeps the 1050×602 content area exact, so the frame sits outside without affecting gameplay layout. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
+**Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `#canvas-wrapper` now has an explicit `height: 602px` and its background uses the CSS variable `--diner-bg` (instead of a hard‑coded hex), ensuring the backdrop fully covers the canvas height. A thin wood‑colored 2 px border and a soft drop‑shadow are applied to `#canvas-wrapper`; `box-sizing: content-box` keeps the 1050×602 content area exact, so the frame sits outside without affecting gameplay layout. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
+
+**Layout constraints**: On screens at least 1050 px wide and 602 px tall, `#canvas-wrapper` is limited to `max-width: 100vw` and `max-height: 100vh`. This prevents layout shifts on desktop while leaving mobile scaling to `applyMobileScale()`.
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
@@ -131,7 +135,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`). The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
 - **On mobile (coarse‑pointer) the mute button now has a 3 px solid `#C8302C` red border and red text, matching the pause button; the border color stays red even when muted (`.muted` retains `border-color: #C8302C`).**
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
-- **Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned. Both sounds are generated with Web Audio oscillators, require no external assets, and automatically respect the mute state via `AudioManager.play`.**
+- **Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned. Both sounds are generated with Web Audio oscillators, require no external assets, and automatically respect the mute state via `AudioManager.play`.
 
 ### Accessibility
 
