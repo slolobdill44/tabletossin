@@ -122,6 +122,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
+- **Rotate‑to‑landscape prompt** (coarse‑pointer portrait devices): a `#rotate-prompt` overlay (role="dialog") appears on page load when the device is in portrait orientation; it blocks all canvas input while visible. The "Continue Playing" button dismisses it for the remainder of the page session (in‑memory only). The overlay automatically hides on orientation change or resize to landscape. It is hidden by default (`display:none`) and shown by adding the `.active` class via JavaScript; no storage APIs are used.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
 ### Audio & mute persistence
@@ -153,7 +154,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -161,9 +162,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
 | `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
-| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
+| `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
+| `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
