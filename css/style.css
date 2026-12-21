@@ -56,6 +56,16 @@ body {
    cleanly against the flat canvas background. The render-canvas itself swaps
    to a flat color in JS; these rules hide the score/shots overlays that sit
    on top of the canvas. */
+/* Only where the wrapper already fits: on smaller screens applyMobileScale()
+   shrinks it with a transform, and capping its layout box would shift the
+   right-anchored buttons. */
+@media (min-width: 1050px) and (min-height: 602px) {
+  #canvas-wrapper {
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+}
+
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
 #canvas-wrapper.frozen #hud,
