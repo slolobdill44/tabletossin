@@ -43,6 +43,15 @@ test('leaderboard name input has a label pointing at its id', function() {
   assert.ok(!/\.visually-hidden\s*\{[^}]*display:\s*none/.test(css));
 });
 
+test('#pause-btn and #mute-btn are labelled native buttons with focus-visible outlines', function() {
+  assert.ok(/<button [^>]*id="pause-btn"[^>]*aria-label="Pause game"/.test(html));
+  assert.ok(/<button [^>]*id="mute-btn"[^>]*aria-label="Toggle sound"/.test(html));
+  ['#pause-btn', '#mute-btn'].forEach(function(id) {
+    var m = css.match(new RegExp(id + ':focus-visible[^{]*\\{([^}]*)\\}'));
+    assert.ok(m && /outline:\s*[2-9]px solid/.test(m[1]), id);
+  });
+});
+
 test('controls get 44px targets and a visible :focus-visible outline', function() {
   assert.ok(/button,\s*input,\s*a\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/.test(css));
   var m = css.match(/button:focus-visible[^{]*\{([^}]*)\}/);
