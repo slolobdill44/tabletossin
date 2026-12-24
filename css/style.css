@@ -17,7 +17,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--diner-bg);
+  /* Diner-tablecloth checker: 20px cells, two cells (40px) per tile. */
+  background-color: #f6f0e4;
+  background-image:
+    linear-gradient(45deg, #fcf9f2 25%, transparent 25%, transparent 75%, #fcf9f2 75%),
+    linear-gradient(45deg, #fcf9f2 25%, transparent 25%, transparent 75%, #fcf9f2 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 20px 20px;
 }
 
 /* Flex item that clamps the game area to the viewport width. The wrapper
