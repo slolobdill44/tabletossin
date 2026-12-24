@@ -1181,6 +1181,7 @@ input:focus-visible,
   margin-left: 3px;
 }
 #canvas-wrapper #hud .hud-pause-btn:focus-visible,
+#pause-btn:focus-visible,
 .hud-pause-btn:focus-visible {
   outline: 3px solid #1a6fd1;
   outline-offset: 2px;
