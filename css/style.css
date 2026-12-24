@@ -1270,3 +1270,20 @@ input:focus-visible,
 #canvas-wrapper.paused * {
   animation-play-state: paused !important;
 }
+
+/* Touch HUD buttons: --hud-unit (set by applyMobileScale()) is canvas px per
+   screen px, so zooming the 44px buttons by it renders them at 44px on screen.
+   The edge inset and the gap between buttons are the same 12 screen px. */
+@media (pointer: coarse) {
+  #hud {
+    top: calc(12px * var(--hud-unit, 1));
+    right: calc(12px * var(--hud-unit, 1));
+    gap: calc(12px * var(--hud-unit, 1));
+  }
+  #hud .hud-pause-btn,
+  #hud .mute-btn {
+    zoom: var(--hud-unit, 1);
+    width: 44px;
+    height: 44px;
+  }
+}
