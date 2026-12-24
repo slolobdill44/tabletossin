@@ -137,6 +137,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **renderMuteBtn() now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.**
 - **Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned. Both sounds are generated with Web Audio oscillators, require no external assets, and automatically respect the mute state via `AudioManager.play`.**
 - **Two additional sound identifiers have been added to `AudioManager`: `slide` and `thud`. `slide` is played once per thrown object when it first touches the table, before any bounce sound. `thud` (already existing) continues to play alongside `ding` on each `+1` score pop, with its decay trimmed to 0.2 s.**
+- **A third sound identifier `scoreTally` has been added. It is a ~300 ms ascending C5‑E5‑G5 arpeggio played via `AudioManager.playScoreTallySound()`. The function is invoked at the start of both `startRoundEndSequence` and `startBonusEndSequence`, respects the global mute state, and includes a guard to prevent overlapping calls while the chime is still playing.**
 
 ### Accessibility
 
