@@ -152,7 +152,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
 - **Remaining tosses live region**: a hidden `.hud-remaining` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 throws remaining". The text is updated each shot and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
-- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
+- **Focus-visible outlines**: the main game buttons (`#pause-btn`, `#mute-btn`, `#start-game-btn`, `#restart-btn`, `.quit-to-title-btn`) use a 2 px solid amber (`#ffb400`) outline on keyboard focus (`:focus-visible`), while other interactive controls (e.g., `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) retain the high‑contrast 3 px solid #1a6fd1 outline with a 6 px halo.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **On coarse‑pointer devices the pause and mute HUD buttons are rendered at an exact 44 px screen size using the CSS `zoom` property tied to the `--hud-unit` custom property, which is set in `gameStart()` to the canvas‑to‑screen scale factor. The buttons are positioned with a 12 px inset from the canvas edge and a 12 px gap between them via the same `--hud-unit` scaling.
@@ -192,7 +192,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
-- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
+- **Keep this file current:** when a change alters architecture, mechanics, levels, HUD, layout, or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
 
 ### Testing
 
