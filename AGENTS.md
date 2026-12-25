@@ -55,6 +55,7 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 - `BONUS_THRESHOLD = 5` — scoring objects required at round end to enter bonus mode (a perfect round is NOT required)
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
+- `HAMMO_MAX_BLADE_U = 60` — maximum distance (in world units) a hammo may travel along the whacker blade while `pullHeld`; this guard caps the hammo’s centre to keep it attached and prevents false toss counting during long pulls.
 
 ### Key game objects
 
@@ -68,6 +69,8 @@ Cumulative `totalScore` is shown in the HUD and carried across levels. `window.s
 ### Whacker (single damped spring — NOT a constraint stack)
 
 Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn` (damped spring to `whackerReturnAnchor`). While input is held (`pullHeld`), the game loop lerps `whackerReturnAnchor` toward `whackerPulledAnchor`; on release the anchor snaps back to `whackerRestAnchor` and the spring fires the whacker. No constraints are added/removed at runtime. The loop also clamps upward rotation (soft brake near `-0.21` rad, hard stop at it) so a strong fire can't strand the whacker angled up.
+
+**Attachment guard**: while `pullHeld` the hammo’s position along the blade is capped to `HAMMO_MAX_BLADE_U` (well short of the tip) to keep it attached to the whacker surface. This prevents the hammo from sliding off during a long pull and being counted as a toss prematurely.
 
 **Idle cue**: a non‑physics DOM overlay (`#whacker`) is added as a sibling inside `#canvas-wrapper`. The element follows the whacker body’s position and angle each frame. When the player is not pulling (`!pullHeld`) and no overlay or end‑of‑round state is active (`!gameOver && !pickingNew && !awaitingRoundEndContinue && !awaitingBonusEndContinue`), the boolean `whackerIdle` becomes true and the class `whacker-idle` is toggled on the element, triggering a gentle pulse animation (scale 1.02↔0.98, 1.5 s, ease‑in‑out) and a faint glow. The animation respects `prefers-reduced-motion` and the element is marked `aria-hidden="true"` and `pointer-events:none` to stay out of the accessibility tree and not interfere with input.
 
@@ -201,6 +204,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
 - Run the accessibility control name test with `npm run test:a11y-controls` to verify every interactive control has an accessible name and that the whacker‑idle animation respects reduced‑motion.
+- **New:** `npm run test:whacker-pull` runs the automated unit test ensuring that during a full‑length pull the active hammo stays on the whacker for all throwables.
 
 ### Game rules decided by Adrian
 
