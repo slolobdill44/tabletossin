@@ -125,6 +125,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
+- **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers.
+- **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
+- **Quit button** (class `.quit-to-title-btn`, created dynamically in `lib/hamhuckin.js`) closes the current session and returns to the title screen; it now has `aria-label="Quit to title (Q)"`.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
@@ -154,6 +157,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **On coarse‑pointer devices the pause and mute HUD buttons are rendered at an exact 44 px screen size using the CSS `zoom` property tied to the `--hud-unit` custom property, which is set in `gameStart()` to the canvas‑to‑screen scale factor. The buttons are positioned with a 12 px inset from the canvas edge and a 12 px gap between them via the same `--hud-unit` scaling.
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
+- **Whacker‑idle reduced‑motion rule**: the `.whacker-idle` pulse animation is explicitly turned off under `prefers-reduced-motion: reduce` via a dedicated rule (`.whacker-idle { animation: none; }`). This ensures the idle cue does not animate for users who prefer reduced motion.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
 
 ## Files
@@ -195,6 +199,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
 - Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
 - Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- Run the accessibility control name test with `npm run test:a11y-controls` to verify every interactive control has an accessible name and that the whacker‑idle animation respects reduced‑motion.
 
 ### Game rules decided by Adrian
 
