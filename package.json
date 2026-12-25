@@ -8,6 +8,7 @@
         "test:expire-sessions": "node test/api/expire-sessions.test.js",
         "test:level-data": "node test/level-data.test.js",
         "test:floor": "node --test test/floor.test.js",
+        "test:whacker-pull": "node --test test/whacker-pull.test.js",
         "test:score": "node test/score.test.js",
         "test:leaderboard-best": "node --test test/leaderboard-best-per-name.test.js",
         "test:assets": "node --test test/no-unused-assets.test.js",
