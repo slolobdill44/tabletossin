@@ -1301,3 +1301,14 @@ input:focus-visible,
     height: 44px;
   }
 }
+
+/* Amber keyboard-only ring for the game buttons. Doubled ids/classes win over the earlier
+   focus-visible rules; outline never affects layout, and plain :focus is left alone. */
+:is(#canvas-wrapper, html) :is(#hud, body) #pause-btn:focus-visible,
+:is(#canvas-wrapper, html) :is(#hud, body) #mute-btn:focus-visible,
+:is(#canvas-wrapper, html) :is(#hud, body) #start-game-btn:focus-visible,
+:is(#canvas-wrapper, html) :is(#hud, body) #restart-btn:focus-visible,
+:is(#canvas-wrapper, html) :is(#hud, body) .quit-to-title-btn:focus-visible {
+  outline: 2px solid var(--accent, #ffb400);
+  outline-offset: 2px;
+}
