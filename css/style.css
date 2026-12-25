@@ -635,15 +635,16 @@ img  {
   color: #C8302C;
 }
 
-/* Absolutely positioned so rows never shift. #4a3b2c on #f2e7d3 is ~8:1. */
+/* Absolutely positioned so rows never shift. #4a3b2c at 0.7 opacity on #f2e7d3 is ~4.6:1. */
 .leaderboard-offline-label {
   position: absolute;
   right: 0;
   bottom: 3px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.75rem;
   line-height: 1;
   color: #4a3b2c;
+  opacity: 0.7;
 }
 
 .leaderboard-list {
