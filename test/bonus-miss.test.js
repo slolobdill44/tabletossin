@@ -4,7 +4,7 @@
 var test = require('node:test');
 var assert = require('node:assert');
 var Matter = require('../lib/matter.js');
-var { detectMissedBonusShot, isSettledBonusMiss } = require('../lib/hamhuckin.js');
+var { detectMissedBonusShot, isBonusMiss, isSettledBonusMiss } = require('../lib/hamhuckin.js');
 
 // Table top at y = 500 spanning x 500-700; floor far below the 530-602 band.
 function runShot(startX, vx) {
@@ -76,6 +76,19 @@ function testBonusMissEndsMode() {
 
 test('testBonusMissEndsMode: settled off-table bonus shot ends bonus mode', function() {
   assert.strictEqual(testBonusMissEndsMode(), false);
+});
+
+test('isBonusMiss: in-column bonus shot (tagged) is not a miss', function() {
+  assert.strictEqual(isBonusMiss({ _bonusShot: true, _countedInBonus: true }), false);
+});
+
+test('isBonusMiss: untagged settled bonus shot off the table is a miss', function() {
+  assert.strictEqual(isBonusMiss({ _bonusShot: true }), true);
+});
+
+test('isBonusMiss: normal shots are unaffected', function() {
+  assert.strictEqual(isBonusMiss({}), false);
+  assert.strictEqual(isBonusMiss({ _countedInBonus: true }), false);
 });
 
 test('shot still on the whacker never triggers the settled-miss check', function() {
