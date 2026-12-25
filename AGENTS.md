@@ -159,6 +159,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 - **Whacker‑idle reduced‑motion rule**: the `.whacker-idle` pulse animation is explicitly turned off under `prefers-reduced-motion: reduce` via a dedicated rule (`.whacker-idle { animation: none; }`). This ensures the idle cue does not animate for users who prefer reduced motion.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
+- **Image alt attributes**: Every `<img>` element must have an explicit `alt` attribute; decorative images use `alt=""` and informative images provide a concise description.
 
 ## Files
 
