@@ -550,6 +550,13 @@ img  {
 
 .shots-text.bonus .bonus-text {
   display: block;
+  transform-origin: left center;
+  animation: bonusEnter 0.2s ease-out;
+}
+
+@keyframes bonusEnter {
+  from { transform: scale(0.8); }
+  to   { transform: scale(1); }
 }
 
 #ending-screen {
@@ -1137,6 +1144,9 @@ input:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   .whacker-idle {
+    animation: none;
+  }
+  .shots-text.bonus .bonus-text {
     animation: none;
   }
 }
