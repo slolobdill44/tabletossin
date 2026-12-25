@@ -100,13 +100,15 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 s
 
 ### Bonus mode
 
-Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
+Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually **ON** the table — inside the score column **AND** above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
 
 1. `Runner.stop`, `.frozen` class (flat backdrop), red circle drawn around the falling object, HUD hidden.
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
 3. `advanceFromBonusEnd` clears the world, resets the zoom, banks the score, and routes to the next level intro or game complete.
 
 **Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
+
+**Bonus UI banner**: when bonus mode starts the UI shows a `BONUS!` banner (`.shots-text.bonus .bonus-text`). The banner animates in with a 0.2 s scale‑up (0.8 → 1) defined by the `bonusEnter` keyframes; the animation is disabled under `prefers-reduced-motion`. At the end of the bonus round `startBonusEndSequence` removes the `bonus` class from the banner element, clearing the animation state so the entrance animation will replay on any subsequent bonus entry.
 
 ### Per‑object score tracking
 
@@ -141,6 +143,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned. Both sounds are generated with Web Audio oscillators, require no external assets, and automatically respect the mute state via `AudioManager.play`.**
 - **Two additional sound identifiers have been added to `AudioManager`: `slide` and `thud`. `slide` is played once per thrown object when it first touches the table, before any bounce sound. `thud` (already existing) continues to play alongside `ding` on each `+1` score pop, with its decay trimmed to 0.2 s.**
 - **A third sound identifier `scoreTally` has been added. It is a ~300 ms ascending C5‑E5‑G5 arpeggio played via `AudioManager.playScoreTallySound()`. The function is invoked at the start of both `startRoundEndSequence` and `startBonusEndSequence`, respects the global mute state, and includes a guard to prevent overlapping calls while the chime is still playing.**
+- **A new sound identifier `bonusFanfare` has been added. It is a short synthesized ascending arpeggio (C5‑E5‑G5) that plays once when bonus mode is entered. The sound is triggered via `AudioManager.play('bonusFanfare')` inside the bonus‑entry branch and respects the mute setting.**
 
 ### Accessibility
 
@@ -192,7 +195,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
-- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
+- **Keep this file current:** when a change alters architecture, mechanics, levels, HUD, layout, or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
 
 ### Testing
 
