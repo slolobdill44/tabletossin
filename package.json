@@ -34,6 +34,7 @@
         "test:a11y-controls": "node --test test/a11y-controls.test.js",
         "test:leaderboard-offline-label-clear": "node --test test/leaderboard-offline-label-clear.test.js",
         "test:remaining-tosses": "node --test test/remaining-tosses.test.js",
+        "test:remaining-live": "node --test test/remaining-tosses-live.test.js",
         "check:no-console": "node scripts/check-no-console.js"
     },
     "dependencies": {
