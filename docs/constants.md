@@ -2,6 +2,10 @@
 
 Where each tunable gameplay number is defined. `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` and `LEVEL_COUNT` live in `lib/constants.js`, which both the client and `api/scores.js` read; change them there only. `node scripts/check-constants.js` verifies they stay in sync.
 
+Source of truth: lib/constants.js – both client and server import from this file.
+
+`test/constants-sync.test.js` (run by `npm test`) fails if the values in `lib/hamhuckin.js`, `api/scores.js`, `lib/constants.js` and the table below diverge.
+
 | Constant | Value | Description | Source (file + line) | Authoritative file |
 | --- | --- | --- | --- | --- |
 | `GAME_SPEED` | `1.6` | Master speed multiplier for physics and whacker pacing (1 = real time). Client only. | `lib/hamhuckin.js:29` | `lib/hamhuckin.js` |
