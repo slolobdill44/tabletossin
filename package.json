@@ -25,6 +25,7 @@
         "test:level-intro-display": "node --test test/level-intro-display.test.js",
         "test:launch-sound": "node --test test/launch-sound.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
+        "test:restart-quit": "node --test test/restart-quit.test.js",
         "test:mute-keyboard": "node --test test/mute-keyboard.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
