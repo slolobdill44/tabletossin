@@ -91,6 +91,33 @@ test('debris resting just outside the column (y 545-565) stays quiet while bonus
   assert.strictEqual(w.calls(), 0);
 });
 
+test('floor debris right of the table column stays quiet for a full bonus delay', function() {
+  var BONUS_DELAY_MS = 2500;
+  var FRAME_MS = 1000 / 60;
+  var state = { bonusActive: true, awaitingBonusEndContinue: false };
+  var debris = hammo(TABLE_CENTER_X + 250, 550, 0.4);
+  var table = hammo(TABLE_CENTER_X, 450, 0); // scoring piece that put us in bonus
+  var hammos = [table, debris];
+  var w = makeWorld(hammos);
+  w.lock();
+  assert.strictEqual(table._countedInBonus, true);
+  assert.ok(!debris._countedInBonus && !debris._bonusShot);
+  try {
+    // Step one bonus delay, jittering the debris like a resting body.
+    for (var t = 0, n = 0; t < BONUS_DELAY_MS + FRAME_MS; t += FRAME_MS, n++) {
+      debris.position.y = 550 + (n % 2 ? 1 : -1);
+      debris.velocity.y = n % 2 ? 1.5 : 0.4;
+      w.step();
+      if (w.calls() > 0) { state.bonusActive = false; state.awaitingBonusEndContinue = true; }
+    }
+    assert.strictEqual(w.calls(), 0);
+    assert.strictEqual(state.awaitingBonusEndContinue, false);
+    assert.strictEqual(state.bonusActive, true);
+  } finally {
+    hammos.splice(hammos.indexOf(debris), 1);
+  }
+});
+
 test('static bodies never end the bonus', function() {
   var p = hammo(750, 560, 4);
   p._countedInBonus = true;
