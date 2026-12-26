@@ -8,6 +8,7 @@
         "test:constants": "node test/constants-sync.test.js",
         "test:prune-sessions": "node test/prune-sessions.test.js",
         "test:expire-sessions": "node test/api/expire-sessions.test.js",
+        "test:session-prune": "node test/api/session-prune.test.js",
         "test:level-data": "node test/level-data.test.js",
         "test:floor": "node --test test/floor.test.js",
         "test:whacker-pull": "node --test test/whacker-pull.test.js",

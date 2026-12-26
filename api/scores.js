@@ -53,6 +53,11 @@ function topScores(sql) {
     LIMIT ${TOP_N}`;
 }
 
+// POST prunes once, right before the new score is inserted: a single
+// parameterized DELETE removes session rows created more than 24 h ago (the
+// cutoff is bound as a parameter; the window is fixed). It only touches the
+// server-side Neon DB; the localStorage fallback in lib/hamhuckin.js is never
+// pruned. Leaderboard scores are kept.
 module.exports = async function handler(req, res) {
   try {
     const sql = db();
