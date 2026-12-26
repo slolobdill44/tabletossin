@@ -194,18 +194,19 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
 - **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
-- **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, update the mirrored constants in `api/scores.js` in the same PR.
+- **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, edit the single source of truth in `lib/constants.js`; both client and server import from this file, so no manual mirroring is required.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
 - **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
 
 ### Testing
 
-- Run unit tests with `npm run test:score` to verify the scoring logic. The test extracts the real `calcScore()` implementation from the game code; it does not affect browser behavior.
-- Run the new floor regression test with `npm run test:floor` to ensure the floor extension prevents right‑edge fall‑through.
-- Run the score‑pop debounce test with `npm run test:score-pops` to verify the `SCORE_POP_SETTLE_TICKS` debounce logic.
-- Run the accessibility control name test with `npm run test:a11y-controls` to verify every interactive control has an accessible name and that the whacker‑idle animation respects reduced‑motion.
-- **New:** `npm run test:whacker-pull` runs the automated unit test ensuring that during a full‑length pull the active hammo stays on the whacker for all throwables.
+- `npm run test:score` – verifies scoring logic.
+- `npm run test:floor` – ensures the floor extension prevents right‑edge fall‑through.
+- `npm run test:score-pops` – checks the `SCORE_POP_SETTLE_TICKS` debounce logic.
+- `npm run test:a11y-controls` – verifies every interactive control has an accessible name and that the whacker‑idle animation respects reduced‑motion.
+- `npm run test:whacker-pull` – ensures the active hammo stays on the whacker for all throwables during a full‑length pull.
+- `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 
-### Game rules decided by Adrian
+## Game rules decided by Adrian
 
 - A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
