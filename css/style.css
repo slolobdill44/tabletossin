@@ -1309,7 +1309,30 @@ input:focus-visible,
     zoom: var(--hud-unit, 1);
     width: 44px;
     height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    position: relative;
+    isolation: isolate;
+    padding: 0;
+    background: transparent;
+    border: 0;
   }
+  /* Lighter, slimmer 34px chip drawn inside the 44px tap target. */
+  #hud .hud-pause-btn::before,
+  #hud .mute-btn::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    box-sizing: border-box;
+    border: 2px solid #C8302C;
+    border-radius: 7px;
+    background: rgba(225, 212, 192, 0.7);
+    z-index: -1;
+  }
+  #hud .mute-btn.muted { background: transparent; border: 0; padding: 0; }
+  #hud .mute-btn.muted::before { background: rgba(205, 191, 168, 0.7); }
+  #hud .mute-btn .mute-icon { width: 20px; height: 20px; }
+  #hud .hud-pause-btn .pause-icon { transform: scale(0.85); }
 }
 
 /* Amber keyboard-only ring for the game buttons. Doubled ids/classes win over the earlier
