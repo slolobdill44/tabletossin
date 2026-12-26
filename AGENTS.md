@@ -38,6 +38,16 @@ All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by 
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
 
+### Test hooks (exposed for JSDOM unit tests)
+
+The game now creates a `window.__TEST__` namespace (if not already present) and attaches the following members for test harnesses:
+
+- `restartGame` – a function that invokes the internal `restartFromGameComplete()` routine, resetting the run and showing the level‑intro screen.
+- `quitToTitle` – a function that invokes `returnToMainMenu()`, returning the player to the title screen.
+- Read‑only getters `totalScore` and `currentLevel` on `window` that expose the current run score and level index. These are defined via `Object.defineProperty` and are **read‑only**; tests can read them but must not assign to them directly.
+
+These hooks are only intended for automated tests (see `test/restart-quit.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
+
 ### Game flow (levels)
 
 Linear progression through `levels[]` — Level 1 Hamburger → Level 2 Fish → Level 3 Duck → Level 4 Toy Boat. Adding a level is one `levels[]` entry plus a matching `throwables` entry. Flow:
@@ -207,6 +217,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:a11y-controls` – verifies every interactive control has an accessible name and that the whacker‑idle animation respects reduced‑motion.
 - `npm run test:whacker-pull` – ensures the active hammo stays on the whacker for all throwables during a full‑length pull.
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
+- `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
 
 ## Game rules decided by Adrian
 
