@@ -10,6 +10,10 @@ Table Tossin' (page title "Table Toss") is a browser-based physics game built wi
 
 ![Table Tossin' gameplay: a hamburger mid-air above the spatula, with three burgers stacked on the table and the Tosses Left and Score counters at the top](assets/newhamhuckscreenshot.png)
 
+## Documentation
+
+- [Gameplay constants](docs/CONSTANTS.md): every tunable number, its value and where it lives
+
 ### Technologies
 
 This game utilizes vanilla JS for all game logic and Matter.js for rendering and physics. There is no build system — the game runs by opening `index.html` directly in a browser. The only npm dependency (`@neondatabase/serverless`) is for the leaderboard's Vercel serverless functions in `api/`, not the game itself.
