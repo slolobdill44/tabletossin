@@ -96,3 +96,110 @@ test('shot still on the whacker never triggers the settled-miss check', function
   assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 450, y: 300 }, speed: 5 }, false), false);
   assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 600, y: 300 }, speed: 0 }, true), false);
 });
+
+// --- Real game, in jsdom (issue #580) ---------------------------------------
+// Boots index.html + gameStart(), forces bonus mode through window.__TEST__,
+// then fires a real `_bonusShot` outside the table column and steps the game's
+// own engine, so the afterUpdate bonus-end branch is what flips isBonusActive.
+// No leaderboard scores are submitted; fetch is stubbed to reject.
+var fs = require('node:fs');
+var path = require('node:path');
+
+var JSDOM;
+try { JSDOM = require('jsdom').JSDOM; } catch (e) { JSDOM = null; }
+
+var root = path.join(__dirname, '..');
+
+function boot() {
+  var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+    .replace(/<script[\s\S]*?<\/script>/g, '');
+  var dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true });
+  var w = dom.window;
+
+  // Canvas is not implemented in jsdom: hand back a no-op 2d context.
+  var ctx = new Proxy({}, {
+    get: function(t, k) {
+      if (k === 'canvas') return w.document.createElement('canvas');
+      if (k === 'measureText') return function() { return { width: 0 }; };
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') {
+        return function() { return { addColorStop: function() {} }; };
+      }
+      return k in t ? t[k] : function() {};
+    },
+    set: function(t, k, v) { t[k] = v; return true; }
+  });
+  w.HTMLCanvasElement.prototype.getContext = function() { return ctx; };
+  w.matchMedia = w.matchMedia || function() {
+    return { matches: false, addEventListener: function() {}, addListener: function() {} };
+  };
+  w.fetch = function() { return Promise.reject(new Error('no network in tests')); };
+  w.scrollTo = function() {};
+
+  w.eval(fs.readFileSync(path.join(root, 'lib', 'constants.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, 'lib', 'matter.js'), 'utf8'));
+
+  // The game's engine is private: capture it as it is created.
+  var gameEngine = null;
+  var create = w.Matter.Engine.create;
+  w.Matter.Engine.create = function() {
+    gameEngine = create.apply(this, arguments);
+    return gameEngine;
+  };
+
+  // hamhuckin.js is an ES module: load it in Node with the jsdom globals in place.
+  var saved = {};
+  ['window', 'document', 'Matter', 'HAMHUCKIN_CONSTANTS', 'localStorage', 'navigator',
+   'Image', 'requestAnimationFrame', 'cancelAnimationFrame', 'HTMLElement'].forEach(function(k) {
+    saved[k] = Object.getOwnPropertyDescriptor(globalThis, k);
+    var v = k === 'window' ? w : w[k];
+    Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  });
+  require(path.join(root, 'lib', 'hamhuckin.js'));
+  w.gameStart();
+  return {
+    w: w,
+    engine: gameEngine,
+    close: function() {
+      w.close();
+      Object.keys(saved).forEach(function(k) {
+        if (saved[k]) Object.defineProperty(globalThis, k, saved[k]);
+        else delete globalThis[k];
+      });
+    }
+  };
+}
+
+test('real game: a bonus shot that misses the table flips isBonusActive true -> false', { skip: !JSDOM && 'jsdom not installed' }, function() {
+  var g = boot();
+  var w = g.w;
+  var M = w.Matter;
+  try {
+    var T = w.__TEST__;
+    assert.strictEqual(T.isBonusActive, false, 'not in bonus mode at boot');
+
+    T.restartGame();
+    var hammos = T.forceBonusMode();
+    assert.strictEqual(T.isBonusActive, true, 'forceBonusMode enters bonus mode');
+
+    // Read-only: assignment must not change the flag.
+    assert.throws(function() { 'use strict'; T.isBonusActive = false; }, TypeError);
+    assert.strictEqual(T.isBonusActive, true);
+
+    // A real bonus shot, well left of the table column (x 484-1016).
+    var shot = M.Bodies.rectangle(300, 440, 30, 30);
+    shot._bonusShot = true;
+    hammos.push(shot);
+    M.World.add(g.engine.world, shot);
+    M.Body.setVelocity(shot, { x: 0, y: 4 });
+
+    M.Engine.update(g.engine, 1000 / 60);
+    assert.strictEqual(T.isBonusActive, true, 'still active while the shot is in flight');
+
+    for (var i = 0; i < 300 && T.isBonusActive; i++) {
+      M.Engine.update(g.engine, 1000 / 60);
+    }
+    assert.strictEqual(T.isBonusActive, false, 'the miss ended the bonus');
+  } finally {
+    g.close();
+  }
+});
