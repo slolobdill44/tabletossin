@@ -93,6 +93,7 @@ test('leaderboardLoad shows one offline label per title, then clears it on succe
   var fetchRef = { current: null };
   var leaderboardLoad = loadLeaderboardLoad(doc, fetchRef);
   var urls = [];
+  var payload = [{ name: 'BBB', score: 9 }, { name: 'CCC', score: 7 }];
 
   fetchRef.current = function(url) { urls.push(url); return Promise.reject(new Error('network')); };
   await leaderboardLoad();
@@ -106,10 +107,10 @@ test('leaderboardLoad shows one offline label per title, then clears it on succe
     urls.push(url);
     return Promise.resolve({
       ok: true,
-      json: function() { return Promise.resolve({ entries: [{ name: 'BBB', score: 9 }] }); }
+      json: function() { return Promise.resolve({ entries: payload }); }
     });
   };
   var entries = await leaderboardLoad();
-  assert.strictEqual(entries[0].name, 'BBB');
+  assert.deepStrictEqual(entries, payload);
   countLabels(titles).forEach(function(labels) { assert.strictEqual(labels.length, 0); });
 });
