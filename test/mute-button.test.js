@@ -98,6 +98,14 @@ test('click toggles aria-pressed, .muted and tableTossinMuted both ways', functi
   assert.strictEqual(t.store.tableTossinMuted, 'false');
 });
 
+test('static markup has one aria-label matching the unmuted state, and a #mute-btn 44px rule', function() {
+  assert.strictEqual((btnTag[0].match(/\saria-label=/g) || []).length, 1);
+  assert.ok(/\saria-label="Mute"/.test(btnTag[0]));
+  var r = rule('#mute-btn');
+  assert.ok(px(r, 'min-width') >= 44, 'min-width >= 44');
+  assert.ok(px(r, 'min-height') >= 44, 'min-height >= 44');
+});
+
 test('hit area is at least 44x44 px', function() {
   var b = rule('.mute-btn');
   ['width', 'height', 'min-width', 'min-height'].forEach(function(p) {

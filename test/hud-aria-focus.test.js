@@ -45,7 +45,7 @@ test('leaderboard name input has a label pointing at its id', function() {
 
 test('#pause-btn and #mute-btn are labelled native buttons with focus-visible outlines', function() {
   assert.ok(/<button [^>]*id="pause-btn"[^>]*aria-label="Pause game"/.test(html));
-  assert.ok(/<button [^>]*id="mute-btn"[^>]*aria-label="Toggle sound"/.test(html));
+  assert.ok(/<button [^>]*id="mute-btn"[^>]*aria-label="Mute"/.test(html));
   ['#pause-btn', '#mute-btn'].forEach(function(id) {
     var m = css.match(new RegExp(id + ':focus-visible[^{]*\\{([^}]*)\\}'));
     assert.ok(m && /outline:\s*[2-9]px solid/.test(m[1]), id);
