@@ -1345,3 +1345,15 @@ input:focus-visible,
   outline: 2px solid var(--accent, #ffb400);
   outline-offset: 2px;
 }
+
+/* Phone-width HUD: readable text, 44px touch targets, and a small gutter so the
+   button column never touches the canvas edge. Desktop (>600px) is untouched. */
+@media (max-width: 600px) {
+  .hud, #hud { font-size: 12px; }
+  #pause-btn, #mute-btn, #restart-btn, #quit-btn,
+  .restart-btn, .quit-btn, .quit-to-title-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #hud { margin-right: 8px; }
+}
