@@ -1050,6 +1050,10 @@ img  {
 .mute-btn.is-muted .mute-slash { display: inline; }
 .mute-btn.muted .mute-waves { display: none; }
 .mute-btn.muted .mute-slash { display: inline; }
+#mute-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
 @media (pointer: coarse) {
   .mute-btn { min-width: 44px; min-height: 44px; }
 }
