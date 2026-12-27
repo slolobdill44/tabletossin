@@ -186,9 +186,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `css/style.css` | All styling; Dosis + Bungee Inline fonts; `(pointer: coarse)` media query for mobile |
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
-| `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas); **must remain ≤ 500 KB and retain dimensions 2736 × 1568** |
 | `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
@@ -201,7 +199,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labeled `agent`, and routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude` (code‑only work) goes to Claude Code.
 
-- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
+- **Branches and PRs:** all agent work happens on the dev branch `main‑lobsterdev`. Branch off `main‑lobsterdev` and open your PR into `main‑lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
 - **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
 - **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
@@ -218,6 +216,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:whacker-pull` – ensures the active hammo stays on the whacker for all throwables during a full‑length pull.
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 - `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
+- `npm run test:image-size` – verifies `assets/dinerandscore.png` is ≤ 500 KB and retains dimensions 2736 × 1568.
 
 ## Game rules decided by Adrian
 
