@@ -4,7 +4,7 @@
     "description": "Table Tossin' — static game plus Vercel serverless leaderboard API",
     "author": { "name": "AdrianLobdill" },
     "scripts": {
-        "test": "npm run test:constants",
+        "test": "npm run test:constants && npm run test:power-meter-clamp",
         "test:constants": "node test/constants-sync.test.js",
         "test:prune-sessions": "node test/prune-sessions.test.js",
         "test:expire-sessions": "node test/api/expire-sessions.test.js",
@@ -36,6 +36,7 @@
         "test:new-high-score": "node test/new-high-score.test.js",
         "test:hud-highscore-persistence": "node --test test/hud-highscore-persistence.test.js",
         "test:power-readout": "node --test test/power-readout-aria-live.test.js",
+        "test:power-meter-clamp": "node --test test/power-meter-clamp.test.js",
         "test:power-meter-contrast": "node --test test/power-meter-contrast.test.js",
         "test:a11y-focus": "node --test test/a11y-focus.test.js",
         "test:a11y-controls": "node --test test/a11y-controls.test.js",
