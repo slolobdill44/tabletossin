@@ -11,7 +11,7 @@ Every gameplay-affecting constant, with the value and file locations read from t
 | `GAME_SPEED` | `1.6` | Master speed multiplier for physics and whacker pacing (1 = real time). | `lib/hamhuckin.js` | none |
 | `ZOOM_START_Y` | `130` | Stack-top world y at which the bonus camera zoom-out begins. | `lib/hamhuckin.js` | none |
 | `ZOOM_MAX` | `2.2` | Maximum bonus camera zoom-out factor. | `lib/hamhuckin.js` | none |
-| `HAMMO_MAX_BLADE_U` | `60` | Maximum distance in world units a hammo may travel along the whacker blade while the pull is held. | `lib/hamhuckin.js` | none |
+| `HAMMO_MAX_BLADE_U` | `50` | Attachment guard: maximum distance in world units a hammo may travel along the whacker blade while the pull is held, so it stays on the blade during long pulls and is not counted as a toss early. | `lib/hamhuckin.js` | none |
 | `POWER_METER_DRAIN_MS` | `350` | Milliseconds for the POWER gauge to drain from full to empty after release. | `lib/hamhuckin.js` | none |
 | `BONUS_MODE_STATE` | not present | No constant by this name exists. Bonus mode is exposed to tests as the read-only getter `window.__TEST__.isBonusActive` (not `bonusMode`), which is true while the bonus peak is on screen and the game is not over. | `lib/hamhuckin.js` (`window.__TEST__.isBonusActive`) | none |
 | `BONUS_END_TIMEOUT_MS` | not present | No constant by this name exists in the code. | none | none |
