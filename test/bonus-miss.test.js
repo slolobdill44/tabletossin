@@ -97,6 +97,106 @@ test('shot still on the whacker never triggers the settled-miss check', function
   assert.strictEqual(isSettledBonusMiss({ _bonusShot: true, position: { x: 600, y: 300 }, speed: 0 }, true), false);
 });
 
+test('table-column bounding box exit triggers immediately without velocity threshold', function() {
+  // Right edge exit (TABLE_COLUMN_RIGHT = 750 + 532/2 = 1016)
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, position: { x: 1017, y: 200 }, velocity: { x: 0, y: 0 } }), true);
+  // Left edge exit after having entered the table column (TABLE_COLUMN_LEFT = 484)
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, _enteredTableColumn: true, position: { x: 483, y: 300 }, velocity: { x: 0, y: 0 } }), true);
+  // Still in flight left of the table before entering the column is NOT a miss
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, position: { x: 300, y: 300 }, velocity: { x: 0, y: 0 } }), false);
+  // Inside the table column above bottom is NOT a miss
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, _enteredTableColumn: true, position: { x: 750, y: 480 }, velocity: { x: 0, y: 0 } }), false);
+  // Counted bonus shot exiting or below never triggers detectMissedBonusShot
+  assert.strictEqual(detectMissedBonusShot({ _bonusShot: true, _countedInBonus: true, _enteredTableColumn: true, position: { x: 1100, y: 600 }, velocity: { x: 0, y: 0 } }), false);
+});
+
+// Exercises the real handleBonusFloorCollision + triggerMissedBonusEnd logic
+// from lib/hamhuckin.js on a live Matter 0.11.1 engine.
+function buildFloorCollisionHarness(inBonusMode) {
+  var src = fs.readFileSync(path.join(root, 'lib', 'hamhuckin.js'), 'utf8');
+  var trigStart = src.indexOf('function triggerMissedBonusEnd(fh)');
+  var trigEnd = src.indexOf('\n  }\n', trigStart) + 4;
+  var trigSrc = src.slice(trigStart, trigEnd);
+  var colStart = src.indexOf('function handleBonusFloorCollision(e)');
+  var colEnd = src.indexOf('\n  }\n', colStart) + 4;
+  var colSrc = src.slice(colStart, colEnd);
+  assert.ok(trigStart > -1 && colStart > -1, 'found floor collision handlers in lib/hamhuckin.js');
+
+  var engine = Matter.Engine.create();
+  var floor = Matter.Bodies.rectangle(525, 538, 1050, 40, { label: 'floor', isStatic: true });
+  Matter.World.add(engine.world, [floor]);
+
+  var calls = 0;
+  var endedBody = null;
+  var state = { gameOver: false };
+  var factory = new Function(
+    'floor', 'MISSED_BONUS_SHOT_ENDS', 'bonusPeakOnScreen', 'onEnd',
+    'var gameOver = false, fallingHammo = null;\n' +
+    'function startBonusEndSequence(fh) { gameOver = true; onEnd(fh); }\n' +
+    trigSrc + '\n' + colSrc + '\nreturn handleBonusFloorCollision;'
+  );
+  var handler = factory(floor, true, inBonusMode ? 5 : null, function(fh) {
+    calls++;
+    endedBody = fh;
+    state.gameOver = true;
+  });
+  Matter.Events.on(engine, 'collisionStart', handler);
+  return {
+    engine: engine,
+    floor: floor,
+    calls: function() { return calls; },
+    endedBody: function() { return endedBody; }
+  };
+}
+
+test('floor collision: missed _bonusShot triggers startBonusEndSequence exactly once on contact', function() {
+  var h = buildFloorCollisionHarness(true);
+  // Burger-height shot left of x=400; hits floor top (y=518) with center y < 500.
+  var shot = Matter.Bodies.rectangle(300, 460, 70, 55);
+  shot._bonusShot = true;
+  Matter.World.add(h.engine.world, shot);
+
+  for (var i = 0; i < 120; i++) {
+    Matter.Engine.update(h.engine, 1000 / 60);
+  }
+  assert.strictEqual(h.calls(), 1);
+  assert.strictEqual(h.endedBody(), shot);
+});
+
+test('floor collision: counted _bonusShot does not trigger early end', function() {
+  var h = buildFloorCollisionHarness(true);
+  var shot = Matter.Bodies.rectangle(300, 460, 30, 30);
+  shot._bonusShot = true;
+  shot._countedInBonus = true;
+  Matter.World.add(h.engine.world, shot);
+
+  for (var i = 0; i < 120; i++) {
+    Matter.Engine.update(h.engine, 1000 / 60);
+  }
+  assert.strictEqual(h.calls(), 0);
+});
+
+test('floor collision: non-bonus shots and non-bonus rounds are unaffected', function() {
+  // Normal round (bonusPeakOnScreen === null)
+  var normalRound = buildFloorCollisionHarness(false);
+  var normalShot = Matter.Bodies.rectangle(300, 460, 30, 30);
+  normalShot._bonusShot = true;
+  Matter.World.add(normalRound.engine.world, normalShot);
+  for (var i = 0; i < 120; i++) {
+    Matter.Engine.update(normalRound.engine, 1000 / 60);
+  }
+  assert.strictEqual(normalRound.calls(), 0);
+
+  // Bonus round, but untagged pre-bonus body
+  var bonusRound = buildFloorCollisionHarness(true);
+  var debris = Matter.Bodies.rectangle(300, 460, 30, 30);
+  Matter.World.add(bonusRound.engine.world, debris);
+  for (var j = 0; j < 120; j++) {
+    Matter.Engine.update(bonusRound.engine, 1000 / 60);
+  }
+  assert.strictEqual(bonusRound.calls(), 0);
+});
+
 // --- Real game, in jsdom (issue #580) ---------------------------------------
 // Boots index.html + gameStart(), forces bonus mode through window.__TEST__,
 // then fires a real `_bonusShot` outside the table column and steps the game's
