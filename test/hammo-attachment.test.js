@@ -41,7 +41,6 @@ function build(throwable) {
     'var pullHeld = false;',
     'var whackerPullProgress = 0;',
     'var shotCount = 7;',
-    'var AudioManager = { windProgress: function() {} };',
     'function getWhackerPullProgress() { return 0; }',
     spawnSrc,
     whackerSrc,

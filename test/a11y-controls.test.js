@@ -28,7 +28,6 @@ test('named controls carry their labels', { skip: !JSDOM && 'jsdom not installed
   var doc = new JSDOM(html).window.document;
   assert.strictEqual(doc.getElementById('pause-btn').getAttribute('aria-label'), 'Pause game');
   assert.strictEqual(doc.getElementById('start-game-btn').getAttribute('aria-label'), 'Start game');
-  assert.ok(doc.getElementById('mute-btn').getAttribute('aria-label'));
 });
 
 test('.whacker-idle animation is none under prefers-reduced-motion', function() {

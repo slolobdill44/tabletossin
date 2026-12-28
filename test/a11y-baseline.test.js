@@ -17,7 +17,7 @@ function tags(cls) {
 }
 
 test('focus-visible rule gives controls a solid outline of 2px or more', function() {
-  ['#start-btn', '#mute-btn', '#restart-btn', '#quit-btn',
+  ['#start-btn', '#restart-btn', '#quit-btn',
     '#leaderboard-name', '#leaderboard-save'].forEach(function(sel) {
     assert.ok(css.indexOf(sel + ':focus-visible') !== -1, sel);
   });

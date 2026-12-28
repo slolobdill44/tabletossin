@@ -1,7 +1,7 @@
 // Run with: node scripts/test-score-pops.js
 // Verifies the SCORE_POP_SETTLE_TICKS debounce for +1 score pops. The real
 // per-tick score-pop loop and constant are extracted from lib/hamhuckin.js
-// and run against stub bodies with a minimal Matter/audio/combo mock.
+// and run against stub bodies with a minimal Matter/combo mock.
 var assert = require('node:assert');
 var fs = require('node:fs');
 var path = require('node:path');
@@ -18,7 +18,7 @@ var settleSrc = grab(/  var SCORE_POP_SETTLE_TICKS = [^;]*;/, 'SCORE_POP_SETTLE_
 var loopSrc = grab(/    for \(var si = 0; si < hammos\.length; si\+\+\) \{\n[\s\S]*?\n    \}\n(?=\n    \/\/ Bonus-mode zoom-out)/, 'score pop loop');
 
 var pops = [];
-var tick = new Function('hammos', 'Matter', 'scoreBounds', 'spawnScorePop', 'AudioManager',
+var tick = new Function('hammos', 'Matter', 'scoreBounds', 'spawnScorePop',
   'comboRecordToss', 'comboCheckMiss',
   settleSrc + '\nreturn { ticks: SCORE_POP_SETTLE_TICKS, run: function() {\n' + loopSrc + '\n} };');
 
@@ -28,7 +28,6 @@ var game = tick(
   { Bounds: { overlaps: function() { return true; } } },
   {},
   function(x, y, text) { pops.push(text); },
-  { play: function() {} },
   function() {},
   function() {}
 );

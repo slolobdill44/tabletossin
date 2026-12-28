@@ -19,7 +19,7 @@ test('pause button lives in #hud with role, aria-label and type', function() {
   assert.ok(hud && /hud-pause-btn/.test(hud[0]));
   assert.ok(btnTag);
   // role="button" is redundant on <button> (html-validate no-redundant-role),
-  // so the runtime sets it, like #mute-btn.
+  // so the runtime sets it.
   assert.ok(!/role="button"/.test(btnTag[0]));
   assert.ok(/pauseBtn\.setAttribute\('role', 'button'\)/.test(js));
   assert.ok(/aria-label="Pause game"/.test(btnTag[0]));
@@ -84,7 +84,7 @@ test('game loops and input respect gamePaused', function() {
   assert.strictEqual(guarded.length, renders.length);
   assert.ok(/Events\.on\(engine, "afterUpdate", function\(\) \{\n\s*if \(gamePaused\) return;/.test(js));
   assert.ok(/gamePaused \|\| gameOver \|\| pickingNew/.test(js));  // Space can't wind
-  assert.ok(/if \(gamePaused\) return;\n\s*if \(!pullHeld\) AudioManager\.windUp/.test(js));  // touch
+  assert.ok(/if \(gamePaused\) return;\n\s*pullHeld = true;/.test(js));  // touch
 });
 
 test('any key / overlay tap resumes, with the usual key guards', function() {
