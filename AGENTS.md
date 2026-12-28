@@ -75,6 +75,10 @@ Agents must preserve the markup order, the `hidden` attribute handling, and the 
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
 - `HAMMO_MAX_BLADE_U = 60` — maximum distance (in world units) a hammo may travel along the whacker blade while `pullHeld`; this guard caps the hammo’s centre to keep it attached and prevents false toss counting during long pulls.
+- **Score‑pop timing constants**:
+  - `SCORE_POP_IN_MS = 150` – duration of the pop‑in scale‑up on first appearance.
+  - `SCORE_POP_IN_FROM = 0.8` – start scale factor for the pop‑in.
+  - `SCORE_POP_IN_TO = 1.2` – end scale factor for the pop‑in.
 
 ### Key game objects
 
@@ -95,7 +99,19 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 **Power meter**: a canvas‑drawn vertical POWER gauge left of the spatula (`POWER_METER = { x: 24, y: 80, w: 40, h: 230 }`, world coordinates). The game loop sets `whackerPullProgress` each engine step (0 at `whackerRestAnchor`, 1 at `whackerPulledAnchor`: the projection of `whackerReturnAnchor` onto that segment, clamped, and 0 when `pullHeld` is false; reset in `startLevel`). An `afterRender` listener draws it inside `startViewTransform`/`endViewTransform` (so it stays beside the whacker under bonus zoom): while `pullHeld` the displayed fill follows `whackerPullProgress` (green → yellow → red); after release it drains to empty over `POWER_METER_DRAIN_MS` (350 ms, wall clock) while the whacker itself still snaps back immediately. It is on screen and empty for the whole level, and skipped (fill reset to 0) when `gameOver`, `pickingNew`, `fallingHammo`, `awaitingBonusEndContinue` or `awaitingRoundEndContinue` is set or `#level-intro` is `.active`.
 
-**Numeric power readout**: a new HUD element `.hud-power-percent` shows the current pull strength as a percentage (0 %–100 %). It is an ARIA live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling (using `whackerPullProgress`) and continues to follow the drained fill after release. It is shown/hidden under the same conditions as the canvas POWER meter (visibility toggled via the `.active` class, hidden when the game is frozen). On level start or when a level is skipped the readout resets to `0 %`.
+**Numeric power readout**: a new HUD element `.hud-power-percent` shows the current pull strength as a percentage (0 %–100 %). The element is an ARIA live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling (using `whackerPullProgress`) and continues to follow the drained fill after release. It is shown/hidden under the same conditions as the canvas POWER meter (visibility toggled via the `.active` class, hidden when the game is frozen). On level start or when a level is skipped the readout resets to `0 %`.
+
+### Score pops
+
+- **Visual style**: drawn with `bold 36px "Bungee Inline"` font, `lineJoin = 'round'`, and a **7 px outline**.
+- **+1 pop**: now uses a **white fill (`#FFFFFF`)** with a **black outline (`#000000`)**; the outline width is the 7 px mentioned above.
+- **-1 and "Miss!" pops** retain their original red fill and outline colors.
+- **Animation**: on first appearance each pop performs a **pop‑in** scaling animation over `SCORE_POP_IN_MS` (150 ms), growing linearly from `SCORE_POP_IN_FROM` (0.8×) to `SCORE_POP_IN_TO` (1.2×). After this period the scale settles at 1× for the remainder of the pop’s life (`SCORE_POP_LIFE_MS` for `+1`, `SCORE_POP_MISS_LIFE_MS` for `Miss!`). The scaling is based on the pop’s real age (`now - p.born`) rather than its proportion of total lifetime, ensuring a consistent 150 ms pop‑in for all pop types.
+- **Reduced‑motion**: if the user prefers reduced motion, the pop‑in animation is skipped entirely; the pop appears at its final 1× scale.
+- **Lifetime**: `+1` pops live for `SCORE_POP_LIFE_MS` (1100 ms) and `Miss!`/`-1` pops for `SCORE_POP_MISS_LIFE_MS` (1200 ms) as before.
+- **Alpha fading**: the same fading curve (peak at 0.2 t, then fade) applies after the pop‑in phase.
+
+These details supersede the earlier description of a “slightly‑transparent light green `+1`” with a sine‑based squash‑pop.
 
 ### HUD plates
 
@@ -200,7 +216,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
-- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
+- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players.
 - **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
