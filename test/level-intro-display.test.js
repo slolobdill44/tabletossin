@@ -48,10 +48,9 @@ test('level intro shows the previous level score and the running total', { skip:
     extract('showLevelIntro'),
     'showLevelIntro(1, "Total Score: 340", null, 120);'
   ].join('\n');
-  var fn = new Function('intro', 'levels', 'AudioManager', 'setTimeout', body);
+  var fn = new Function('intro', 'levels', 'setTimeout', body);
   fn(intro,
     [{ name: 'Level 1', label: 'Hamburger', img: 'a.png' }, { name: 'Level 2', label: 'Fish', img: 'b.png' }],
-    { quiet: function() {}, play: function() {} },
     function(f) { timers.push(f); });
 
   // jsdom has no innerText layer, so the game's innerText writes read back as-is.

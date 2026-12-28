@@ -77,7 +77,7 @@ test('phone (innerWidth 500): HUD font and 44px touch targets', { skip: !JSDOM }
   var doc = w.document;
   var block = blocks[0].body;
   assert.ok(parseFloat(applied(block, doc.querySelector('#hud'), 'font-size')) >= 12);
-  ['#pause-btn', '#mute-btn'].forEach(function(sel) {
+  ['#pause-btn'].forEach(function(sel) {
     var el = doc.querySelector(sel);
     assert.ok(el, sel + ' exists');
     assert.ok(parseFloat(applied(block, el, 'min-width')) >= 44, sel + ' min-width');
@@ -109,7 +109,6 @@ test('desktop (innerWidth 1200): rules outside the media block are unchanged', {
   assert.ok(!/\.hud,\s*#hud\s*\{/.test(outside));
   assert.ok(!/#hud\s*\{[^}]*margin-right/.test(outside));
   assert.match(outside, /\.hud-pause-btn\s*\{\s*width:\s*44px;\s*height:\s*44px;/);
-  assert.match(outside, /\.mute-btn\s*\{\s*width:\s*44px;\s*height:\s*44px;/);
 });
 
 test('single viewport meta tag', function() {

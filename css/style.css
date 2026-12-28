@@ -1028,30 +1028,8 @@ img  {
   .leaderboard-entry-prompt { font-size: 20px; }
   #leaderboard-name { font-size: 26px; width: 120px; }
   .leaderboard-entry-buttons button { font-size: 17px; padding: 7px 18px; }
-  /* computed 44x44 cream rounded square, icon centred at 24px */
-  #hud .mute-btn {
-    width: 44px; height: 44px; min-width: 44px; min-height: 44px;
-    box-sizing: border-box; flex: none; padding: 0;
-    font-size: 22px; border: 3px solid #C8302C; border-radius: 8px;
-    background: #e1d4c0; color: #C8302C;
-    display: flex; align-items: center; justify-content: center;
-  }
-  #hud .mute-btn .mute-icon { width: 24px; height: 24px; max-width: 32px; max-height: 32px; flex: none; }
-  /* #hud lives inside the scaled #canvas-wrapper (~0.34x on phones), so a
-     44px button would render ~15px. zoom counters that scale per width tier
-     while the computed size stays 44px. */
-  #hud .mute-btn { zoom: 2.2; }
-  #hud .mute-btn.muted { color: #7a6a58; background: #cdbfa8; border-color: #C8302C; }
-  #hud .mute-btn.muted .mute-waves { display: none; }
-  #hud .mute-btn.muted .mute-slash { display: inline; }
   #hud .quit-to-title-btn { width: 128px; height: 128px; font-size: 64px; border-width: 8px; border-radius: 20px; }
   #hud { gap: 16px; }
-}
-@media (max-width: 520px) {
-  #hud .mute-btn { zoom: 2.6; }
-}
-@media (max-width: 420px) {
-  #hud .mute-btn { zoom: 3.1; }
 }
 
 /* Numeric readout above the POWER title at the top of the canvas-drawn meter (x 24-64, y 80-310), clear of the fill and whacker. */
@@ -1084,7 +1062,7 @@ img  {
   gap: 8px;
 }
 
-/* Touch-only (added by JS): sits under the mute button, clear of the score. */
+/* Touch-only (added by JS): sits under the pause button, clear of the score. */
 .quit-to-title-btn {
   width: 44px;
   height: 44px;
@@ -1098,44 +1076,6 @@ img  {
   border: 3px solid #C8302C;
   border-radius: 8px;
   color: #C8302C;
-}
-
-.mute-btn {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: #e1d4c0;
-  border: 3px solid #C8302C;
-  border-radius: 8px;
-  color: #C8302C;
-}
-.mute-icon { width: 60%; height: 60%; max-width: 32px; max-height: 32px; display: block; }
-.mute-cone { fill: currentColor; }
-.mute-waves path, .mute-slash {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.mute-slash { display: none; }
-.mute-btn.is-muted .mute-waves { display: none; }
-.mute-btn.is-muted .mute-slash { display: inline; }
-.mute-btn.muted .mute-waves { display: none; }
-.mute-btn.muted .mute-slash { display: inline; }
-#mute-btn {
-  min-width: 44px;
-  min-height: 44px;
-}
-@media (pointer: coarse) {
-  .mute-btn { min-width: 44px; min-height: 44px; }
 }
 
 /* Phone portrait: the canvas is scaled to ~0.34x here (JS scale x the 0.92
@@ -1214,8 +1154,6 @@ a:focus-visible,
 .hud-button:focus-visible,
 #start-btn:focus-visible,
 #start-game-btn:focus-visible,
-#mute-btn:focus-visible,
-.mute-btn:focus-visible,
 .quit-to-title-btn:focus-visible,
 #restart-btn:focus-visible,
 #play-again-btn:focus-visible,
@@ -1237,7 +1175,6 @@ input:focus-visible,
 }
 
 /* HUD controls: keyboard-only ring (no plain :focus, so mouse clicks stay clean). */
-#canvas-wrapper #mute-btn:focus-visible,
 #canvas-wrapper .restart-btn:focus-visible,
 #canvas-wrapper .quit-btn:focus-visible,
 #canvas-wrapper .hud-button:focus-visible,
@@ -1259,13 +1196,13 @@ input:focus-visible,
   #hud *, #title-screen *, #level-intro, #level-intro *,
   #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
   .whacker-idle,
-  .leaderboard-panel, .leaderboard-panel *, .mute-btn {
+  .leaderboard-panel, .leaderboard-panel * {
     animation: none !important;
     transition: none !important;
   }
 }
 
-/* Pause button (HUD) + pause overlay. Same cream/red chip as the mute button. */
+/* Pause button (HUD) + pause overlay. Cream/red chip. */
 .hud-pause-btn {
   width: 44px;
   height: 44px;
@@ -1408,8 +1345,7 @@ input:focus-visible,
     right: calc(12px * var(--hud-unit, 1));
     gap: calc(12px * var(--hud-unit, 1));
   }
-  #hud .hud-pause-btn,
-  #hud .mute-btn {
+  #hud .hud-pause-btn {
     zoom: var(--hud-unit, 1);
     width: 44px;
     height: 44px;
@@ -1422,8 +1358,7 @@ input:focus-visible,
     border: 0;
   }
   /* Lighter, slimmer 34px chip drawn inside the 44px tap target. */
-  #hud .hud-pause-btn::before,
-  #hud .mute-btn::before {
+  #hud .hud-pause-btn::before {
     content: "";
     position: absolute;
     inset: 5px;
@@ -1433,16 +1368,12 @@ input:focus-visible,
     background: rgba(225, 212, 192, 0.7);
     z-index: -1;
   }
-  #hud .mute-btn.muted { background: transparent; border: 0; padding: 0; }
-  #hud .mute-btn.muted::before { background: rgba(205, 191, 168, 0.7); }
-  #hud .mute-btn .mute-icon { width: 20px; height: 20px; }
   #hud .hud-pause-btn .pause-icon { transform: scale(0.85); }
 }
 
 /* Amber keyboard-only ring for the game buttons. Doubled ids/classes win over the earlier
    focus-visible rules; outline never affects layout, and plain :focus is left alone. */
 :is(#canvas-wrapper, html) :is(#hud, body) #pause-btn:focus-visible,
-:is(#canvas-wrapper, html) :is(#hud, body) #mute-btn:focus-visible,
 :is(#canvas-wrapper, html) :is(#hud, body) #start-game-btn:focus-visible,
 :is(#canvas-wrapper, html) :is(#hud, body) #restart-btn:focus-visible,
 :is(#canvas-wrapper, html) :is(#hud, body) .quit-to-title-btn:focus-visible {
@@ -1454,7 +1385,7 @@ input:focus-visible,
    button column never touches the canvas edge. Desktop (>600px) is untouched. */
 @media (max-width: 600px) {
   .hud, #hud { font-size: 12px; }
-  #pause-btn, #mute-btn, #restart-btn, #quit-btn,
+  #pause-btn, #restart-btn, #quit-btn,
   .restart-btn, .quit-btn, .quit-to-title-btn {
     min-width: 44px;
     min-height: 44px;

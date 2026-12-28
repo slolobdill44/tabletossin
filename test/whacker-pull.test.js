@@ -37,7 +37,6 @@ function build(throwable) {
     'var fallingHammo = null;',
     'var pullHeld = false;',
     'var whackerPullProgress = 0;',
-    'var AudioManager = { windProgress: function() {} };',
     'function getWhackerPullProgress() { return 0; }',
     spawnSrc,
     whackerSrc,

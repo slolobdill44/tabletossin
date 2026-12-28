@@ -47,15 +47,6 @@
     "status": "done"
   },
   {
-    "title": "Add sound effects with mute toggle",
-    "category": "gameplay",
-    "priority": "high",
-    "description": "The game is completely silent; a spatula thwack, landing thud, stack wobble, bonus fanfare, and fall-off sting would add more game-feel than any other single change. Needs a small audio helper (unlocked on first input for autoplay policies) and a visible mute button.",
-    "effort": "medium",
-    "depends_on": [],
-    "status": "pending"
-  },
-  {
     "title": "Extend the floor beneath the table",
     "category": "polish",
     "priority": "medium",

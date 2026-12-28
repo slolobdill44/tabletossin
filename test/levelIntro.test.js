@@ -55,10 +55,9 @@ function run(opts) {
     'showLevelIntro(1, "Total Score: " + totalScore, null, opts.lastLevelScore);',
     'if (opts.highScoreViaUpdate) updateTotalHighScore(); else renderHudHighScore();'
   ].join('\n');
-  var fn = new Function('dom', 'document', 'window', 'levels', 'AudioManager', 'setTimeout', 'opts', body);
+  var fn = new Function('dom', 'document', 'window', 'levels', 'setTimeout', 'opts', body);
   fn(dom, document, window,
     [{ name: 'Level 1', label: 'Hamburger', img: 'a.png' }, { name: 'Level 2', label: 'Fish', img: 'b.png' }],
-    { quiet: function() {}, play: function() {} },
     function(f) { timers.push(f); }, opts);
   return dom;
 }

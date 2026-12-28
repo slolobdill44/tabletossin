@@ -28,7 +28,6 @@ test('every button, link and input has a non-empty aria-label or aria-labelledby
       assert.ok(/aria-label(ledby)?="[^"]+"/.test(t), t);
     });
   });
-  assert.ok(/<button class="mute-btn" id="mute-btn"[^>]*aria-label="[^"]+"/.test(html));
 });
 
 test('controls created in lib/hamhuckin.js are labelled', function() {
@@ -43,10 +42,9 @@ test('leaderboard name input has a label pointing at its id', function() {
   assert.ok(!/\.visually-hidden\s*\{[^}]*display:\s*none/.test(css));
 });
 
-test('#pause-btn and #mute-btn are labelled native buttons with focus-visible outlines', function() {
+test('#pause-btn is a labelled native button with a focus-visible outline', function() {
   assert.ok(/<button [^>]*id="pause-btn"[^>]*aria-label="Pause game"/.test(html));
-  assert.ok(/<button [^>]*id="mute-btn"[^>]*aria-label="Mute"/.test(html));
-  ['#pause-btn', '#mute-btn'].forEach(function(id) {
+  ['#pause-btn'].forEach(function(id) {
     var m = css.match(new RegExp(id + ':focus-visible[^{]*\\{([^}]*)\\}'));
     assert.ok(m && /outline:\s*[2-9]px solid/.test(m[1]), id);
   });

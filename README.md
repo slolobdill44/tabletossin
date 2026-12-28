@@ -43,7 +43,6 @@ If **5 or more objects are scoring** when a level's round ends (`BONUS_THRESHOLD
 
 - **Desktop:** hold the **Space bar** to pull the whacker back, then release to fire.
 - **Mobile:** touch and hold anywhere on the play area to pull back, then let go to fire.
-- **Mute button:** toggles sound on desktop and mobile (a single HUD button shared by both, with a 44 px minimum tap target). Your choice is remembered between sessions.
 - **R:** restart the run from level 1 (ignored on the title screen).
 - **Q:** quit to the title screen (ignored on the title screen). Touch screens have no keyboard, so a ✕ quit button appears in the HUD instead.
 - Arrow keys are not used.

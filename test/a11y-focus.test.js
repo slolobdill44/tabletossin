@@ -14,14 +14,14 @@ var JSDOM = null;
 try { JSDOM = require('jsdom').JSDOM; } catch (e) { JSDOM = null; }
 
 function hudRule() {
-  var m = css.match(/#canvas-wrapper #mute-btn:focus-visible[^{]*\{([^}]*)\}/);
+  var m = css.match(/#canvas-wrapper \.restart-btn:focus-visible[^{]*\{([^}]*)\}/);
   assert.ok(m, 'HUD :focus-visible rule exists');
   return m;
 }
 
 test('HUD :focus-visible rule covers every HUD control with a 2px #ffcc00 outline', function() {
   var m = hudRule();
-  ['#mute-btn', '.restart-btn', '.quit-btn', '.hud-button', '[role="button"]'].forEach(function(sel) {
+  ['.restart-btn', '.quit-btn', '.hud-button', '[role="button"]'].forEach(function(sel) {
     assert.ok(m[0].indexOf(sel + ':focus-visible') !== -1, sel);
   });
   assert.ok(/outline:\s*2px solid #ffcc00/.test(m[1]));
@@ -29,7 +29,7 @@ test('HUD :focus-visible rule covers every HUD control with a 2px #ffcc00 outlin
 });
 
 test('no plain :focus outline is added for HUD controls', function() {
-  assert.ok(!/#(mute-btn|hud)[^{,]*:focus\s*[,{]/.test(css));
+  assert.ok(!/#hud[^{,]*:focus\s*[,{]/.test(css));
   assert.ok(!/\.(restart-btn|quit-btn|hud-button):focus\s*[,{]/.test(css));
 });
 
