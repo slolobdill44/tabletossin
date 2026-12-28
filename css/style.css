@@ -968,6 +968,10 @@ img  {
   #canvas-wrapper {
     zoom: 1;
   }
+
+  .canvas-bg-diner {
+    filter: contrast(1.12) saturate(1.25);
+  }
 }
 
 .rotate-hint {
@@ -1050,6 +1054,13 @@ img  {
 }
 .hud-power-percent.active { visibility: visible; }
 #canvas-wrapper.frozen .hud-power-percent { display: none; }
+
+@media (max-width: 499px) {
+  .hud-power-percent {
+    top: 22px;
+    font-size: 18px;
+  }
+}
 
 #hud {
   position: absolute;
