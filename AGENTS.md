@@ -155,6 +155,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned.
 - Two additional sound identifiers have been added to `AudioManager`: `slide` and `thud`. `slide` is played once per thrown object when it first touches the table, before any bounce sound. `thud` (already existing) continues to play alongside `ding` on each `+1` score pop, with its decay trimmed to 0.2 s.
 - A third sound identifier `scoreTally` has been added. It is a ~300 ms ascending C5‑E5‑G5 arpeggio played via `AudioManager.playScoreTallySound()`. The function is invoked at the start of both `startRoundEndSequence` and `startBonusEndSequence`, respects the global mute state, and includes a guard to prevent overlapping calls while the chime is still playing.
+- **A fourth sound identifier `missThud` has been added. It is a short low‑frequency thud/whoosh synthesized with a sine‑frequency sweep (140 → 45 Hz) and a low‑pass filtered noise burst. It plays once per missed toss (when a projectile hits the floor or goes off‑screen) and respects the mute state via `AudioManager.play('missThud')`.**
 
 ### Accessibility
 
@@ -173,7 +174,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
 - **Whacker‑idle reduced‑motion rule**: the `.whacker-idle` pulse animation is explicitly turned off under `prefers-reduced-motion: reduce` via a dedicated rule (`.whacker-idle { animation: none; }`). This ensures the idle cue does not animate for users who prefer reduced motion.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
-- **Image alt attributes**: Every `<img>` element must have an explicit `alt` attribute; decorative images use `alt=""` and informative images provide a concise description.
+- **Image alt attributes**: every `<img>` element must have an explicit `alt` attribute; decorative images use `alt=""` and informative images provide a concise description.
 
 ## Files
 
