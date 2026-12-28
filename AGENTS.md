@@ -75,6 +75,7 @@ Agents must preserve the markup order, the `hidden` attribute handling, and the 
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
 - `HAMMO_MAX_BLADE_U = 60` — maximum distance (in world units) a hammo may travel along the whacker blade while `pullHeld`; this guard caps the hammo’s centre to keep it attached and prevents false toss counting during long pulls.
+- `TABLE_COLUMN_LEFT`, `TABLE_COLUMN_RIGHT`, `TABLE_COLUMN_BOTTOM` — define the bounding box of the table column used to detect missed bonus shots (left/right edges and bottom limit).
 
 ### Key game objects
 
@@ -138,7 +139,7 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
   - non‑final level: `startRoundEndSequence` shows the `#round‑end-screen` overlay ("press any key"), which advances to the next level intro
   - **final level: skips the round summary and goes straight to the game‑complete screen**
 
-Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
+Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. Bodies flagged `_missEnded` are explicitly excluded from scoring. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
 
 **Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
@@ -146,15 +147,20 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 s
 
 **Combo streak**: display‑only HUD label `COMBO xN` shows the current run of consecutive tosses that earned their first `+1` pop. The streak resets to 0 at `startLevel` and is broken by any toss that registers a miss (off‑screen or fails to score after `SCORE_POP_SETTLE_TICKS`). Bonus shots count toward the streak. The label appears when the streak reaches `COMBO_MIN_STREAK` (2) and is drawn at world coordinates `{x: TABLE_CENTER_X, y: 215}` so it moves with the bonus‑zoom. It pulses for 150 ms whenever the streak increases, using a sine‑based scale up to `COMBO_PULSE_SCALE` (1.2). The label is hidden under the same conditions as the power meter (game over, picking new, falling hammo, any overlay‑continue flag, or level intro active). Implementation uses internal variables `comboStreak`, `comboPulseStart` and helper functions `comboRecordToss`, `comboCheckMiss`, `comboRecompute`.
 
-*For accessibility, the current combo streak is also mirrored to a visually‑hidden `.hud-combo` element (styled with the existing `.visually‑hidden` class). This element has `role="status"` and `aria-live="polite"`, and the `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players.*
+*For accessibility, the current combo streak is also mirrored to a visually‑hidden `.hud‑combo` element (styled with the existing `.visually‑hidden` class). This element has `role="status"` and `aria-live="polite"`, and the `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players.*
 
 ### Bonus mode
 
-Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column AND above the tabletop (`y < 500`). Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly). Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn, so **a bonus shot that misses the table also ends the bonus** — a miss can only reach the floor by falling through the detection band at speed, so it triggers on the way down rather than resting. Bonus shots are awarded on a `BONUS_DELAY_MS` timer (HUD countdown) — shoot fast, forever, until a `_countedInBonus` or `_bonusShot` piece crosses the 530–602 band with `velocity.y > 1` (not `> 0`; resting bodies jitter). That triggers `startBonusEndSequence`:
+Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBaseline()` tags `_countedInBonus` on pieces that are actually ON the table — inside the score column **and** above the tabletop (`y < 500`).
 
-1. `Runner.stop`, `.frozen` class (flat backdrop), red circle drawn around the falling object, HUD hidden.
-2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
-3. `advanceFromBonusEnd` clears the world, resets the zoom, banks the score, and routes to the next level intro or game complete.
+Floor debris from pre‑bonus missed shots stays untagged so it can't trip the fall detector (floor‑resting pieces sit at y ≈ 545–565, inside the falling band, with jittering velocity; tagging them ended the bonus instantly).
+
+Every bonus‑fired shot is additionally tagged `_bonusShot` at spawn. A missed bonus shot now ends bonus mode **as soon as** either:
+
+- it contacts the `floor` (any contact, regardless of velocity), or
+- it exits the defined table‑column bounding box (`TABLE_COLUMN_LEFT` / `TABLE_COLUMN_RIGHT`/`TABLE_COLUMN_BOTTOM`) without having been counted in the bonus (`_countedInBonus`). This includes exiting past the right edge, dropping below the bottom limit, or exiting left after having entered the column.
+
+These checks are performed by `detectMissedBonusShot` and the `handleBonusFloorCollision` listener, and they invoke `triggerMissedBonusEnd` which guards against multiple triggers. The detection no longer relies on velocity thresholds.
 
 **Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
 
@@ -200,7 +206,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
-- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
+- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" where N is the current `comboStreak`. The element's text content shows "Combo N" when the streak reaches the minimum display threshold.
 - **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
@@ -256,7 +262,8 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 - `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
+- `npm run test:bonus-miss` – verifies that missed bonus shots end bonus mode immediately via floor contact or table‑column exit, and that they are excluded from scoring.
 
 ## Game rules decided by Adrian
 
-- A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
+- A bonus shot that misses the table ends the bonus (floor detection or column exit) instantly, without relying on velocity thresholds (2026‑10‑23).
