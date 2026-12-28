@@ -125,6 +125,8 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 - **Synchronization logic**: `lib/hamhuckin.js` creates a `MutationObserver` on the existing `.hud-tosses-left-value` element. Whenever that value changes, the observer updates `.hud-toss-plate-text` to match, using the same singular/plural wording. This keeps the plate in step with the live tosses‑left counter.
 
+- **High score display** `.hud-high-score-value` shows the current session high score. It is updated by the internal `updateHighScore(newScore)` function (exposed only for tests) and persisted to `localStorage` under the key `tableTossinHighScore`. On game start the value is read from this key (default `0`) and reflected in `window.sessionHighScore`. The visible element is refreshed whenever the high score changes. Agents must not remove, rename, or alter the update mechanism for this element.
+
 ### Custom sprite rendering (concave bodies)
 
 For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices`, which splits the body into parts. Matter would draw the sprite once per part, so per‑part rendering is suppressed and the parent is tagged with `customSprite`; an `Events.on(render, 'afterRender')` listener draws each tagged hammo once at the parent centroid using `spriteCache`. All gameplay art is preloaded through the same cache at boot (`preloadArt`) so nothing pops in on the first toss. **Sprite art must assume the body's natural width/height** — no scaling at draw time. All custom‑draw listeners (sprites, red circle, power meter) wrap their drawing in the local `startViewTransform`/`endViewTransform` helpers so they track the bonus zoom (Matter 0.11.1 resets the canvas transform before firing `afterRender`).
@@ -256,6 +258,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 - `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
+- `npm run test:high-score.test.js` – verifies the HUD high‑score display (`.hud-high-score-value`) updates via `updateHighScore` and persists under `tableTossinHighScore`.
 
 ## Game rules decided by Adrian
 
