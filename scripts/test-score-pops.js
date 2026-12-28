@@ -15,12 +15,13 @@ function grab(re, label) {
 }
 
 var settleSrc = grab(/  var SCORE_POP_SETTLE_TICKS = [^;]*;/, 'SCORE_POP_SETTLE_TICKS');
+var offscreenSrc = grab(/  var OFFSCREEN_REMOVE_Y = [^;]*;/, 'OFFSCREEN_REMOVE_Y');
 var loopSrc = grab(/    for \(var si = 0; si < hammos\.length; si\+\+\) \{\n[\s\S]*?\n    \}\n(?=\n    \/\/ Bonus-mode zoom-out)/, 'score pop loop');
 
 var pops = [];
 var tick = new Function('hammos', 'Matter', 'scoreBounds', 'spawnScorePop',
   'comboRecordToss', 'comboCheckMiss',
-  settleSrc + '\nreturn { ticks: SCORE_POP_SETTLE_TICKS, run: function() {\n' + loopSrc + '\n} };');
+  settleSrc + '\n' + offscreenSrc + '\nreturn { ticks: SCORE_POP_SETTLE_TICKS, run: function() {\n' + loopSrc + '\n} };');
 
 var hammos = [];
 var game = tick(
