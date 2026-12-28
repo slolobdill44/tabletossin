@@ -8,7 +8,8 @@ var fs = require('node:fs');
 var path = require('node:path');
 
 var htmlPath = path.join(__dirname, '..', 'index.html');
-var removed = ['scoreboard.png', 'diner1.png', 'diner2.png', 'diner5.png'];
+var removed = ['scoreboard.png', 'diner1.png', 'diner2.png', 'diner5.png',
+  'bowling-ball.png', 'ham.png', 'newhamhuckscreenshot.png'];
 
 test('no img element points at the removed sprites', function() {
   var html = fs.readFileSync(htmlPath, 'utf8');

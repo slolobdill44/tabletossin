@@ -10,7 +10,7 @@ export const THROWABLES = {
   //   density: 0.001,
   //   friction: 0.1,
   //   restitution: 0.1,
-  //   sprite: 'assets/ham.png'
+  //   sprite: needs art (ham sprite was removed as unused)
   // },
   burger: {
     label: 'Burger',
@@ -54,7 +54,7 @@ export const THROWABLES = {
   //   density: 0.01,
   //   friction: 0.05,
   //   restitution: 0.2,
-  //   sprite: 'assets/bowling-ball.png'
+  //   sprite: needs art (bowling ball sprite was removed as unused)
   // },
   fish: {
     label: 'Fish',

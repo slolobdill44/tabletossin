@@ -8,8 +8,6 @@ Table Tossin' (page title "Table Toss") is a browser-based physics game built wi
 
 [matter]: http://brm.io/matter-js/
 
-![Table Tossin' gameplay: a hamburger mid-air above the spatula, with three burgers stacked on the table and the Tosses Left and Score counters at the top](assets/newhamhuckscreenshot.png)
-
 ## Documentation
 
 - [Gameplay constants](docs/CONSTANTS.md): every tunable number, its value and where it lives
