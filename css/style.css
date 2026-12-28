@@ -920,6 +920,52 @@ img  {
   }
 }
 
+/* Phones (<500px): the canvas spans the full viewport width, so drop the
+   side padding and the zoom-out above. The canvas sits right under the
+   header (top-aligned) and the rotate hint fills the space beneath it. */
+@media (max-width: 499px) {
+  body {
+    padding-left: 0;
+    padding-right: 0;
+    overflow-x: hidden;
+    align-items: flex-start;
+  }
+
+  #canvas-wrapper {
+    zoom: 1;
+  }
+}
+
+.rotate-hint {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 320px;
+  margin: 16px auto 0;
+  padding: 14px 18px;
+  border: 2px solid #8b5e3c;
+  border-radius: 12px;
+  background: rgba(40, 28, 20, 0.82);
+  color: #fff8e8;
+  text-align: center;
+  font-family: 'Dosis', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.rotate-hint::before {
+  content: "\21BB";
+  display: block;
+  font-size: 32px;
+  line-height: 1;
+  margin-bottom: 6px;
+  color: #ffae3d;
+}
+
+.rotate-hint[hidden] { display: none; }
+
 /* Ending-screen readability at phone scale: the fixed 1050px layout gets
    CSS-scaled to ~0.35x on portrait phones, so text set for desktop becomes
    unreadably small. Bump relative sizes and tighten gaps on touch devices

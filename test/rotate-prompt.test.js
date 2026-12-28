@@ -40,3 +40,55 @@ test('js: shown only for coarse pointer + portrait + not dismissed; no storage',
   assert.ok(/dismissed = true/.test(src));
   assert.ok(!/localStorage|sessionStorage/.test(src));
 });
+
+test('rotate-hint: markup and css', function() {
+  assert.ok(html.indexOf('<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidden>Rotate your device to landscape for the best experience</div>') !== -1);
+  assert.ok(html.indexOf('</div><!-- /canvas-wrapper -->') < html.indexOf('id="rotate-hint"'));
+  assert.ok(/\.rotate-hint\s*\{[^}]*pointer-events:\s*none/.test(css));
+  assert.ok(/\.rotate-hint\[hidden\]\s*\{[^}]*display:\s*none/.test(css));
+});
+
+test('rotate-hint: hidden state follows innerWidth/innerHeight on resize', function() {
+  var vm = require('node:vm');
+  var m = js.match(/\(function applyMobileScale\(\) \{[\s\S]*?\n  \}\)\(\);/);
+  assert.ok(m);
+  var listeners = {};
+  var hint = {
+    hidden: true,
+    removeAttribute: function() { this.hidden = false; },
+    setAttribute: function() { this.hidden = true; }
+  };
+  var wrapper = {
+    style: { setProperty: function() {} },
+    appendChild: function() {},
+    addEventListener: function() {}
+  };
+  var win = {
+    innerWidth: 390, innerHeight: 844,
+    addEventListener: function(n, f) { listeners[n] = f; },
+    getComputedStyle: function() { return { zoom: '1' }; },
+    matchMedia: function() { return { matches: false }; }
+  };
+  var doc = { getElementById: function(id) {
+    return id === 'canvas-wrapper' ? wrapper : id === 'rotate-hint' ? hint : null;
+  } };
+  vm.runInNewContext('var fallingHammo = null, pullHeld, gamePaused, render = { canvas: {} };' + m[0],
+    { window: win, document: doc, parseFloat: parseFloat });
+  assert.strictEqual(hint.hidden, false);
+  assert.strictEqual(wrapper.style.transform, 'scale(' + (390 / 1050) + ')');
+  win.innerWidth = 844; win.innerHeight = 390; listeners.resize();
+  assert.strictEqual(hint.hidden, true);
+  win.innerWidth = 499; win.innerHeight = 300; listeners.resize();
+  assert.strictEqual(hint.hidden, true);
+  win.innerWidth = 600; win.innerHeight = 900; listeners.orientationchange();
+  assert.strictEqual(hint.hidden, true);
+  win.innerWidth = 390; win.innerHeight = 844; listeners.resize();
+  assert.strictEqual(hint.hidden, false);
+});
+
+test('rotate-hint: card styled with UI font, balanced text, clear of canvas', function() {
+  var rule = css.match(/\.rotate-hint\s*\{([^}]*)\}/)[1];
+  assert.ok(/font-family:\s*'Dosis'/.test(rule));
+  assert.ok(/text-wrap:\s*balance/.test(rule));
+  assert.ok(!/position:\s*(absolute|fixed)/.test(rule));
+});
