@@ -34,6 +34,8 @@ All game logic lives in `lib/hamhuckin.js`, wrapped in `gameStart()` (called by 
 
 **Canvas**: Fixed render size 1050×600 (CSS chrome assumes 602). The canvas background is transparent; the diner artwork (`.canvas-bg-diner`) and a flat freeze color (`.canvas-bg-flat`) are sibling DOM elements behind it, toggled via the `.frozen` class on `#canvas-wrapper`. `#canvas-wrapper` now has an explicit `height: 602px` and its background uses the CSS variable `--diner-bg` (instead of a hard‑coded hex), ensuring the backdrop fully covers the canvas height. A thin wood‑colored 2 px border and a soft drop‑shadow are applied to `#canvas-wrapper`; `box-sizing: content-box` keeps the 1050×602 content area exact, so the frame sits outside without affecting gameplay layout. `applyMobileScale()` scales `#canvas-wrapper` via CSS transform to fit the viewport (re‑runs on resize / orientationchange).
 
+**Mobile scaling update**: For viewports narrower than **500 px**, the canvas now fills the full viewport width. The body side padding is removed, `align-items` is set to `flex-start`, and `#canvas-wrapper` has `zoom: 1` to avoid the previous zoom‑out effect. In `applyMobileScale()` the scale factor `s` is forced to `innerWidth/1050` when `innerWidth < 500`, overriding the previous `Math.min(sW, sH, 1)` calculation. This eliminates empty side margins on narrow phones and places the new rotate‑hint directly beneath the canvas.
+
 **Layout constraints**: On screens at least 1050 px wide and 602 px tall, `#canvas-wrapper` is limited to `max-width: 100vw` and `max-height: 100vh`. This prevents layout shifts on desktop while leaving mobile scaling to `applyMobileScale()`.
 
 **Engine speed**: `GAME_SPEED` (top of the file, next to `CHEAT_MODE`) is the master speed multiplier — 1 = real time, 2 = the classic shipped feel, fractional values fine, minimum 1. A `Runner` `afterUpdate` hook steps the engine the extra `runner.delta × (GAME_SPEED − 1)` per frame, chunked into steps no larger than `runner.delta` (keeps integration accuracy speed‑independent, and refresh‑rate independent — fixed 16.67ms steps would run iOS slow). The hook early‑returns while `fallingHammo` is set.
@@ -48,16 +50,23 @@ The game now creates a `window.__TEST__` namespace (if not already present) and 
 
 These hooks are only intended for automated tests (see `test/restart-quit.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
 
-### Game flow (levels)
+### Rotate hint (mobile portrait)
 
-Linear progression through `levels[]` — Level 1 Hamburger → Level 2 Fish → Level 3 Duck → Level 4 Toy Boat. Adding a level is one `levels[]` entry plus a matching `throwables` entry. Flow:
+A new UI element `<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidden>Rotate your device to landscape for the best experience</div>` is injected **after** `#canvas-wrapper` in `index.html`. It is a semi‑transparent card that:
 
-1. Title screen (`#title-screen`, artwork + Start button + `#title-goal-text` overlay copy).
-2. `showLevelIntro(idx, …)` splash → `startLevel(idx)` (spawns state during the splash's `preReveal` so nothing flashes).
-3. Play the level: `SHOTS_PER_LEVEL` (**7**) tosses.
-4. Round end resolution (see below) → next level intro, or game‑complete screen after the last level.
+- Appears only on narrow portrait screens (height > width **and** `innerWidth < 500`).
+- Is hidden by default (`hidden` attribute) and toggled each time `applyMobileScale()` runs (on load, resize, and orientationchange).
+- Uses `pointer-events: none` so it does not interfere with game controls.
+- Is styled via `.rotate-hint` in `css/style.css`:
+  - `width: calc(100% - 32px); max-width: 320px; margin: 16px auto 0;`
+  - `padding: 14px 18px; border: 2px solid #8b5e3c; border-radius: 12px;`
+  - `background: rgba(40, 28, 20, 0.82); color: #fff8e8;`
+  - Font: `'Dosis', sans-serif`, size 18 px, weight 600, line‑height 1.3, `text-wrap: balance`.
+  - A rotating arrow added via `::before` with content "\21BB" (unicode clockwise open circle arrow), sized 32 px and colored `#ffae3d`.
+  - `[hidden]` selector sets `display: none`.
+- The element has `aria-live="polite"` so screen readers announce its appearance.
 
-Cumulative `totalScore` is shown in the HUD and carried across levels. `window.sessionHighScore` tracks the best total ever, persisted to `localStorage` (`tableTossinHighScore`) via `updateHighScore()`. **The HUD now displays this all‑time high score in a `.hud-high-score` element (value inside `.hud-high-score-value`), rendered by `renderHudHighScore()` on game start and whenever a new high score is saved.** Level intros show the previous level's score and the running total (`showLevelIntro`'s `scoreLine`/`lastLevelScore` args).
+Agents must preserve the markup order, the `hidden` attribute handling, and the CSS class names when modifying layout or adding new elements.
 
 ### Key constants (top of `gameStart`)
 
@@ -150,7 +159,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
 - The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`). The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
 - **On mobile (coarse‑pointer) the mute and pause HUD buttons are rendered as a 34 px chip inside the 44 px tap target, with a 2 px solid `#C8302C` border and a translucent beige background (`rgba(225,212,192,0.7)`). The muted state uses a slightly darker beige (`rgba(205,191,168,0.7)`). The border color stays red even when muted. The visible chip is drawn via `::before` with `inset: 5px`; the actual button element remains transparent and retains the full 44 px hit area.
-- The mute button's icon size is constrained to 20 px (`.mute-btn .mute-icon { width: 20px; height: 20px; }`). The pause icon is scaled to 85 % of its original size (`transform: scale(0.85)`).
+- The mute button's icon size is constrained to `20 px` (`.mute-btn .mute-icon { width: 20px; height: 20px; }`). The pause icon is scaled to 85 % of its original size (`transform: scale(0.85)`).
 - `renderMuteBtn()` now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.
 - Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned.
 - Two additional sound identifiers have been added to `AudioManager`: `slide` and `thud`. `slide` is played once per thrown object when it first touches the table, before any bounce sound. `thud` (already existing) continues to play alongside `ding` on each `+1` score pop, with its decay trimmed to 0.2 s.
@@ -163,8 +172,8 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
-- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
-- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
+- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
+- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
@@ -218,6 +227,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:whacker-pull` – ensures the active hammo stays on the whacker for all throwables during a full‑length pull.
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 - `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
+- `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
 
 ## Game rules decided by Adrian
 
