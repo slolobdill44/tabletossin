@@ -197,6 +197,41 @@ test('floor collision: non-bonus shots and non-bonus rounds are unaffected', fun
   assert.strictEqual(bonusRound.calls(), 0);
 });
 
+test('floor collision: missed _bonusShot grazing scoreBounds is excluded from calcScore', function() {
+  var src = fs.readFileSync(path.join(root, 'lib', 'hamhuckin.js'), 'utf8');
+  var calcStart = src.indexOf('function calcScore()');
+  var calcEnd = src.indexOf('\n  }\n', calcStart) + 4;
+  var calcSrc = src.slice(calcStart, calcEnd);
+  assert.ok(calcStart > -1, 'found calcScore in lib/hamhuckin.js');
+
+  var h = buildFloorCollisionHarness(true);
+  var scoreBounds = Matter.Bounds.create([{ x: 484, y: -1200 }, { x: 1016, y: 480 }]);
+  // Burger-sized missed shot at x=460: right edge (495) grazes scoreBounds.min.x (484),
+  // and top edge on floor (y~466) overlaps scoreBounds.max.y (480).
+  var shot = Matter.Bodies.rectangle(460, 460, 70, 55);
+  shot._bonusShot = true;
+  var hammos = [shot];
+  Matter.World.add(h.engine.world, shot);
+
+  // Mirror settleOnFloor zeroing velocity on contact.
+  Matter.Events.on(h.engine, 'collisionStart', function(e) {
+    e.pairs.forEach(function(pair) {
+      var other = pair.bodyA === h.floor ? pair.bodyB : (pair.bodyB === h.floor ? pair.bodyA : null);
+      if (!other || other.isStatic) return;
+      Matter.Body.setVelocity(other.parent || other, { x: 0, y: 0 });
+    });
+  });
+
+  var calcScore = new Function('Matter', 'hammos', 'scoreBounds', calcSrc + '\nreturn calcScore;')(Matter, hammos, scoreBounds);
+
+  for (var i = 0; i < 120; i++) {
+    Matter.Engine.update(h.engine, 1000 / 60);
+  }
+  assert.strictEqual(h.calls(), 1);
+  assert.strictEqual(shot._missEnded, true);
+  assert.strictEqual(calcScore(), 0, 'missed floor shot must not score a point');
+});
+
 // --- Real game, in jsdom (issue #580) ---------------------------------------
 // Boots index.html + gameStart(), forces bonus mode through window.__TEST__,
 // then fires a real `_bonusShot` outside the table column and steps the game's
