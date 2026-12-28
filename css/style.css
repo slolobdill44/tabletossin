@@ -1154,6 +1154,26 @@ a {
   vertical-align: top;
 }
 
+/* Baseline focus ring for every interactive control. :where() keeps specificity at zero, so the
+   named-control rules below (and the HUD/amber ones) still win; this only fills the gaps. */
+:where(button, a, input, [role="button"]):focus-visible {
+  outline: 2px solid var(--focus-color, #ffcc00);
+}
+
+@supports not selector(:focus-visible) {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, a, input, [role="button"]):focus {
+      outline: 2px solid var(--focus-color, #ffcc00);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, input, [role="button"]):focus-visible {
+    outline: none;
+  }
+}
+
 /* Keyboard focus rings on the interactive controls. */
 button:focus-visible,
 a:focus-visible,

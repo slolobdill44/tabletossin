@@ -43,6 +43,7 @@
         "test:power-meter-contrast": "node --test test/power-meter-contrast.test.js",
         "test:a11y-focus": "node --test test/a11y-focus.test.js",
         "test:hud-responsive": "node --test test/hud-responsive.test.js",
+        "test:focus-outline": "node --test test/focus-outline.test.js",
         "test:a11y-controls":"node --test test/a11y-controls.test.js",
         "test:leaderboard-offline-label-clear": "node --test test/leaderboard-offline-label-clear.test.js",
         "test:remaining-tosses": "node --test test/remaining-tosses.test.js",
