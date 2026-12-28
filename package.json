@@ -27,6 +27,7 @@
         "test:launch-sound": "node --test test/launch-sound.test.js",
         "test:mute-button": "node --test test/mute-button.test.js",
         "test:mute-persistence": "node test/mute-persistence.test.js",
+        "test:accessibility": "node --test test/accessibility.test.js",
         "test:restart-quit": "node --test test/restart-quit.test.js",
         "test:level-intro-score": "node --test test/level-intro-score.test.js",
         "test:mute-keyboard": "node --test test/mute-keyboard.test.js",
