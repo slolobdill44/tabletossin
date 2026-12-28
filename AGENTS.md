@@ -140,7 +140,7 @@ Each toss is counted the moment its hammo leaves the launch area (`x > 400 || y 
 
 Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 so over‑canvas stacks count) filtered to `position.y <= 700 && speed < 2`. `areAllHammosDone()` deliberately uses the same `speed < 2` threshold so the two agree (stacked bodies micro‑jitter; tighter thresholds never settle).
 
-**Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
+**Safety timeout**: after the **last shot** of a level or bonus round, the variable `stuckTimerStart` is set to the timestamp of that shot. If more than **3000 ms** elapse without all hammos being settled, any hammo still moving at `speed >= 2` **that is currently colliding with the landing pad, the floor, or another hammo** is forcibly settled: its velocity and angular velocity are zeroed, and it receives the flag `_forcedSettled = true`. These forced‑settled bodies are then considered settled by `areAllHammosDone()` and are counted as scored by `calcScore()` (they also satisfy the `_forcedSettled` clause). `stuckTimerStart` is cleared when a new level starts.
 
 **Score pops**: a slightly‑transparent light green `+1` floats up when a piece first meets the scoring criteria for `SCORE_POP_SETTLE_TICKS` consecutive ticks (debounces landing bounces); a light red `-1` when a piece that scored drops below the tabletop (`_scored` + `position.y > 520` — position‑based so wobbles don't flicker). Pops are canvas‑drawn in world coordinates inside the view transform (they track the zoom) and aged by wall clock (they keep animating through the bonus‑end freeze, alongside the red circle). Cleared in `startLevel`.
 
@@ -227,7 +227,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
 | `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
 | `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
-| `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
+| `api/session.js`, `api/scores.js` | Vercel serverless functions for the leaderboard |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
 | `.vercelignore` | Keeps internal notes and `db/schema.sql` out of the deployment |
@@ -240,11 +240,11 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 
 - **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
 - **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
-- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
+- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background). Claude does this through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, edit the single source of truth in `lib/constants.js`; both client and server import from this file, so no manual mirroring is required.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
-- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions described here, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
+- **Keep this file current:** when a change alters architecture, mechanics, levels, constants or conventions, say so in the PR. lobster_dev updates AGENTS.md after merges (those AGENTS.md‑only PRs are reviewed and merged automatically).
 
 ### Testing
 
