@@ -45,8 +45,10 @@ The game now creates a `window.__TEST__` namespace (if not already present) and 
 - `restartGame` – a function that invokes the internal `restartFromGameComplete()` routine, resetting the run and showing the level‑intro screen.
 - `quitToTitle` – a function that invokes `returnToMainMenu()`, returning the player to the title screen.
 - Read‑only getters `totalScore` and `currentLevel` on `window` that expose the current run score and level index. These are defined via `Object.defineProperty` and are **read‑only**; tests can read them but must not assign to them directly.
+- `playTossSound` – a test‑only function that triggers the internal `playTossSound()` helper, which synthesizes a short square‑wave tone using the shared `AudioManager` context and respects the mute state.
+- `playLandSound` – a test‑only function that triggers the internal `playLandSound()` helper, which synthesizes a short sine‑wave tone using the shared `AudioManager` context and respects the mute state.
 
-These hooks are only intended for automated tests (see `test/restart-quit.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
+These hooks are only intended for automated tests (see `test/restart-quit.test.js` and the new `test/sound-effects.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
 
 ### Game flow (levels)
 
@@ -155,6 +157,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - Two new sound identifiers have been added to `AudioManager`: `levelComplete` and `ding`. `levelComplete` is played once when a non‑final level ends (in `startRoundEndSequence`) as a short synthesized fanfare. `ding` is played each time a `+1` score pop is spawned.
 - Two additional sound identifiers have been added to `AudioManager`: `slide` and `thud`. `slide` is played once per thrown object when it first touches the table, before any bounce sound. `thud` (already existing) continues to play alongside `ding` on each `+1` score pop, with its decay trimmed to 0.2 s.
 - A third sound identifier `scoreTally` has been added. It is a ~300 ms ascending C5‑E5‑G5 arpeggio played via `AudioManager.playScoreTallySound()`. The function is invoked at the start of both `startRoundEndSequence` and `startBonusEndSequence`, respects the global mute state, and includes a guard to prevent overlapping calls while the chime is still playing.
+- **Synthesized sound helpers** `playTossSound()` and `playLandSound()` were introduced in `lib/hamhuckin.js`. They generate short square‑wave and sine‑wave tones respectively using the shared `AudioManager` audio context, respect the mute state, and safely handle suspended contexts. These helpers are exposed via `window.__TEST__` for unit‑test verification but are **not wired into gameplay** to avoid duplicating existing launch and scoring sounds.
 
 ### Accessibility
 
@@ -179,7 +182,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -187,9 +190,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
 | `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
-| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
+| `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
+| `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
@@ -201,9 +204,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labeled `agent`, and routes each one: `route:devin` (anything that has to be seen or played) goes to Devin, `route:claude` (code‑only work) goes to Claude Code.
 
-- **Branches and PRs:** all agent work happens on the dev branch `main-lobsterdev`. Branch off `main-lobsterdev` and open your PR into `main-lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
+- **Branches and PRs:** all agent work happens on the dev branch `main‑lobsterdev`. Branch off `main‑lobsterdev` and open your PR into `main‑lobsterdev`; lobster_dev reviews it and merges it automatically, and the dev build deploys at a fixed preview URL. Never push to `main` or open PRs into it: `main` is the live game, and Adrian promotes changes from the dev branch himself.
 - **Leaderboard data:** Vercel previews and the dev build use the live leaderboard database, so never submit scores while testing. Run the game as static files (the leaderboard falls back to localStorage), or skip the name entry if you play a preview.
-- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑art style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
+- **Art:** coding agents don't draw new sprites or SVG illustrations. New art comes from lobster_dev's Artist (Gemini, pixel‑style matching `assets/`). Existing images may be edited (crop, resize, clean up a region, recolor, remove a background): Claude through the pipeline's image‑edit manifest, Devin with scripts. Keep pixel‑art crisp (nearest‑neighbour scaling). Sprites must match the body's natural width/height (see Custom sprite rendering).
 - **Playtests:** only when a change affects how the game plays or looks (physics, controls, scoring, levels, HUD, layout, art). Play the affected parts plus one normal level, on desktop (1366×768) and, for layout or controls, a touch phone viewport (390×844). Docs, server‑only code and invisible refactors don't need one.
 - **Mirrored constants:** if `SHOTS_PER_LEVEL`, `BONUS_DELAY_MS` or the level count change, edit the single source of truth in `lib/constants.js`; both client and server import from this file, so no manual mirroring is required.
 - **Don't change** `.github/`, `vercel.json` or `db/schema.sql` in agent PRs; schema or dashboard changes are written up as step‑by‑step instructions for Adrian instead.
