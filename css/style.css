@@ -427,6 +427,40 @@ img  {
   display: none;
 }
 
+/* Small plate in the slot under the center sign plate; text mirrors the tosses-left value. */
+.hud-toss-plate {
+  position: absolute;
+  left: 472px;
+  top: 139px;
+  width: 108px;
+  height: 17px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #000000c2;
+  background: #fff6e3;
+  border: 2px solid #a3242b;
+  border-radius: 4px;
+  z-index: 10;
+}
+/* Overrides the global img rule (absolute, margins) so the icon stays in flex flow. */
+.hud-toss-plate .hud-toss-plate-icon {
+  position: static;
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  flex: none;
+  image-rendering: pixelated;
+}
+#canvas-wrapper.frozen .hud-toss-plate { display: none; }
+
 .shots-text {
   display: none;
   font-family: 'Bungee Inline', cursive;
