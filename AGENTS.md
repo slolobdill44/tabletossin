@@ -97,6 +97,34 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 **Numeric power readout**: a new HUD element `.hud-power-percent` shows the current pull strength as a percentage (0 %–100 %). It is an ARIA live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling (using `whackerPullProgress`) and continues to follow the drained fill after release. It is shown/hidden under the same conditions as the canvas POWER meter (visibility toggled via the `.active` class, hidden when the game is frozen). On level start or when a level is skipped the readout resets to `0 %`.
 
+### HUD plates
+
+- **Center title plate** (part of the background image `assets/dinerandscore.png`) now displays the text **"Table Tossin'"**. Agents must not replace this asset with an older version that shows "Table Tosser".
+
+- **Small tosses plate** `.hud-toss-plate` occupies the empty slot beneath the center sign. It is an absolutely‑positioned flex container (`108 × 17 px`) with:
+  - background `#fff6e3`
+  - border `2px solid #a3242b`
+  - border‑radius `4px`
+  - font `Bungee Inline`, size `10px`, colour `#000000c2`
+  - contains an icon `.hud-toss-plate-icon` and a text span `.hud-toss-plate-text`.
+  - The icon is a 13 × 13 px pixelated sprite (`assets/hud‑toss‑icon.png`).
+  - The text shows the remaining tosses, e.g. `7 Tosses` (singular "Toss" when the count is 1).
+  - The plate is hidden when `#canvas-wrapper` has the `.frozen` class (`#canvas-wrapper.frozen .hud-toss-plate { display: none; }`).
+
+- **CSS override** for the icon (to counter the global `img` rule):
+  ```css
+  .hud-toss-plate .hud-toss-plate-icon {
+    position: static;
+    margin: 0;
+    width: 13px;
+    height: 13px;
+    flex: none;
+    image-rendering: pixelated;
+  }
+  ```
+
+- **Synchronization logic**: `lib/hamhuckin.js` creates a `MutationObserver` on the existing `.hud-tosses-left-value` element. Whenever that value changes, the observer updates `.hud-toss-plate-text` to match, using the same singular/plural wording. This keeps the plate in step with the live tosses‑left counter.
+
 ### Custom sprite rendering (concave bodies)
 
 For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices`, which splits the body into parts. Matter would draw the sprite once per part, so per‑part rendering is suppressed and the parent is tagged with `customSprite`; an `Events.on(render, 'afterRender')` listener draws each tagged hammo once at the parent centroid using `spriteCache`. All gameplay art is preloaded through the same cache at boot (`preloadArt`) so nothing pops in on the first toss. **Sprite art must assume the body's natural width/height** — no scaling at draw time. All custom‑draw listeners (sprites, red circle, power meter) wrap their drawing in the local `startViewTransform`/`endViewTransform` helpers so they track the bonus zoom (Matter 0.11.1 resets the canvas transform before firing `afterRender`).
@@ -157,7 +185,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - A new constant `MUTE_STATE_KEY = "tableTossinMuted"` is defined at the top of `lib/hamhuckin.js`. It is the key used to store the user's mute preference in `localStorage`.
 - On game start (`gameStart()`), the code reads this key (wrapped in a `try/catch` to avoid errors if storage is unavailable). The stored boolean defaults to `false` (unmuted) and is applied via `AudioManager.setMuted(storedMuted)`.
-- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside a `try/catch`). The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
+- The mute button in the HUD (`#mute-btn`/.mute-btn) toggles the mute flag. After each toggle the new mute state is written back to `localStorage` under `MUTE_STATE_KEY` (also inside `try/catch`). The legacy `AudioManager` internal key (`tableTossinMute`) is removed from `localStorage` whenever the mute button is toggled, leaving only the new `MUTE_STATE_KEY` (`tableTossinMuted`). The new key takes precedence on load; agents modifying mute behavior should be aware of this migration.
 - **On mobile (coarse‑pointer) the mute and pause HUD buttons are rendered as a 34 px chip inside the 44 px tap target, with a 2 px solid `#C8302C` border and a translucent beige background (`rgba(225,212,192,0.7)`). The muted state uses a slightly darker beige (`rgba(205,191,168,0.7)`). The border color stays red even when muted. The visible chip is drawn via `::before` with `inset: 5px`; the actual button element remains transparent and retains the full 44 px hit area.
 - The mute button's icon size is constrained to `20 px` (`.mute-btn .mute-icon { width: 20px; height: 20px; }`). The pause icon is scaled to 85 % of its original size (`transform: scale(0.85)`).
 - `renderMuteBtn()` now also sets `role="button"` and a dynamic `aria-label` (`"Mute"` when unmuted, `"Unmute"` when muted) so screen readers receive a clear description of the button's purpose.
@@ -188,7 +216,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Entry point; HUD, title screen, level-intro, bonus-end, round-end, ending screens |
+| `index.html` | Entry point; HUD, title screen, level‑intro, bonus‑end, round‑end, ending screens |
 | `lib/hamhuckin.js` | All game logic |
 | `lib/matter.js` | Matter.js 0.11.1 physics/rendering (vendored) |
 | `lib/decomp.min.js` | Polygon decomposition for `Bodies.fromVertices` (vendored) |
@@ -196,9 +224,9 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 | `assets/hamburger.png`, `fish.png`, `rubber-duck.png`, `toy-boat.png` | Throwable sprites (one per level) |
 | `assets/spatula.png` | Whacker sprite |
 | `assets/tabletop.png`, `tableleg.png` | Landing pad parts |
-| `assets/dinerandscore.png` | In-game diner backdrop (DOM element behind the canvas) |
-| `assets/intro2.png` | Title-screen artwork (instructions baked in; goal copy is an HTML overlay) |
-| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented-out `throwables` entries |
+| `assets/dinerandscore.png` | In‑game diner backdrop (DOM element behind the canvas) |
+| `assets/intro2.png` | Title‑screen artwork (instructions baked in; goal copy is an HTML overlay) |
+| `assets/ham.png`, `bowling-ball.png` | Dormant — referenced only by commented‑out `throwables` entries |
 | `api/session.js`, `api/scores.js` | Vercel serverless leaderboard endpoints (`api/_util.js` is shared, not exposed) |
 | `db/schema.sql` | Postgres schema for the leaderboard (run once against the Neon DB) |
 | `vercel.json` | Response headers (`nosniff`, `Referrer-Policy`, `no-store` on `/api`) |
