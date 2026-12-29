@@ -688,6 +688,10 @@ img  {
   color: #4a3b2c;
 }
 
+.leaderboard-offline-label[hidden] {
+  display: none;
+}
+
 .leaderboard-list {
   list-style: none;
   margin: 10px 0 0;
