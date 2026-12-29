@@ -30,23 +30,65 @@ body {
    scaled, sets an inline margin-left that centers it against this full-width
    frame. Unscaled, the auto margins center it. */
 #canvas-frame {
+  position: relative;
   width: 100%;
   min-width: 0;
 }
 
 /* Pixel-art diner awning strip directly above #canvas-wrapper. Overrides the
    global img rule (position: absolute, margins) so it stays in document flow
-   and scales cleanly with the canvas across desktop and mobile viewports. */
+   and scales proportionally with the canvas across desktop and mobile viewports. */
 .header-strip {
   display: block;
   position: relative;
   z-index: 2;
   width: 1050px;
-  max-width: min(100%, calc((100vh - 30px) * 1050 / 602));
-  max-width: min(100%, calc((100dvh - 30px) * 1050 / 602));
-  height: 30px;
+  max-width: min(100%, calc(100vh * 1050 / 632));
+  max-width: min(100%, calc(100dvh * 1050 / 632));
+  height: auto;
+  aspect-ratio: 1050 / 30;
   margin: 0 auto;
+  background: #3b2416;
   image-rendering: pixelated;
+}
+
+/* Subtle diner credit footer inside #canvas-frame (keeps title & GitHub link
+   accessible without affecting #canvas-frame centering or short viewports). */
+.diner-credit {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: 'Dosis', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #3b2416;
+}
+
+.diner-credit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.diner-credit .github-img {
+  position: static;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+@media (max-height: 689px) {
+  .diner-credit {
+    display: none;
+  }
 }
 
 #canvas-wrapper {
@@ -74,9 +116,9 @@ body {
   content: "";
   position: absolute;
   left: 0;
-  top: 0;
+  top: -30px;
   width: 1050px;
-  height: 602px;
+  height: 632px;
   pointer-events: none;
   z-index: 500;
   image-rendering: pixelated;
@@ -977,14 +1019,13 @@ img  {
   }
 }
 
-/* Phones (<500px): the canvas spans the full viewport width, so drop the
-   side padding and the zoom-out above. The canvas is vertically centred in
-   the viewport (bottom padding mirrors the header); the rotate hint hangs
-   just below it without affecting the centring. */
+/* Phones (<500px): leave a small side margin so all four edges of the pixel
+   diner frame stay visible. The canvas is vertically centred in the viewport;
+   the rotate hint hangs just below it without affecting the centring. */
 @media (max-width: 499px) {
   body {
-    padding-left: 0;
-    padding-right: 0;
+    padding-left: 3vw;
+    padding-right: 3vw;
     padding-bottom: var(--header-h);
     overflow-x: hidden;
     align-items: center;
@@ -1001,9 +1042,17 @@ img  {
     right: 0;
   }
 
+  .diner-credit {
+    position: fixed;
+    top: auto;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+  }
+
   .header-strip,
   #canvas-wrapper {
-    zoom: 1;
+    zoom: 0.94;
   }
 }
 
