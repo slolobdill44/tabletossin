@@ -4,10 +4,8 @@
 // stubbed DOM, then checks the text the level-intro and HUD elements receive.
 //
 // Formatting applied by the real code (asserted exactly below):
-//   .level-intro-last-score  -> 'Level score: ' + lastLevelScore
-//   .level-intro-score       -> the scoreLine argument ('Total Score: ' + totalScore);
-//                               the real class is .level-intro-score, not
-//                               .level-intro-total-score
+//   .level-intro-last-score  -> 'Score this level: ' + lastLevelScore
+//   .level-intro-score       -> 'Total score: ' + totalScore + ' | All-time high: ' + sessionHighScore
 //   .hud-high-score-value    -> the bare number, filled by renderHudHighScore()
 var test = require('node:test');
 var assert = require('node:assert');
@@ -41,7 +39,10 @@ function run(opts) {
       return sel === '.hud-high-score-value' ? [dom.hudHigh] : [];
     }
   };
-  var window = { localStorage: { setItem: function() {}, getItem: function() { return null; } } };
+  var window = {
+    sessionHighScore: opts.highScore,
+    localStorage: { setItem: function() {}, getItem: function() { return null; } }
+  };
   var timers = [];
   var body = [
     'var levelIntroElement = dom.overlay, levelIntroTitle = dom.title, levelIntroLabel = dom.label,',
@@ -62,10 +63,10 @@ function run(opts) {
   return dom;
 }
 
-test('level intro shows last level score and running total', function() {
+test('level intro shows last level score, running total, and all-time high', function() {
   var dom = run({ lastLevelScore: 1200, totalScore: 3400, highScore: 5000 });
-  assert.strictEqual(dom.lastScore.innerText, 'Level score: 1200');
-  assert.strictEqual(dom.score.innerText, 'Total Score: 3400');
+  assert.strictEqual(dom.lastScore.innerText, 'Score this level: 1200');
+  assert.strictEqual(dom.score.innerText, 'Total score: 3400 | All-time high: 5000');
   assert.strictEqual(dom.title.innerText, 'Level 2');
 });
 

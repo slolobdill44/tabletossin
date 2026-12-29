@@ -4,10 +4,10 @@
 // elements receive.
 //
 // The real signature is showLevelIntro(levelIdx, scoreLine, preReveal, lastLevelScore),
-// so the previous level's score (120) and the running total (340) are passed as:
-//   .level-intro-last-score  -> 'Level score: 120'  (from lastLevelScore)
-//   .level-intro-score       -> 'Total Score: 340'  (the scoreLine argument)
-// There is no .level-intro-total element; the total lives in .level-intro-score.
+// so the previous level's score (120), running total (340), and all-time high (500) render as:
+//   .level-intro-last-score  -> 'Score this level: 120'
+//   .level-intro-score       -> 'Total score: 340 | All-time high: 500'
+// There is no .level-intro-total element; the total and high score live in .level-intro-score.
 var test = require('node:test');
 var assert = require('node:assert');
 var fs = require('node:fs');
@@ -45,6 +45,8 @@ test('level intro shows the previous level score and the running total', { skip:
     'var levelIntroLastScore = intro.querySelector(".level-intro-last-score");',
     'var levelIntroScore = intro.querySelector(".level-intro-score");',
     'var runEpoch = 0;',
+    'var totalScore = 340;',
+    'var window = { totalScore: 340, sessionHighScore: 500 };',
     extract('showLevelIntro'),
     'showLevelIntro(1, "Total Score: 340", null, 120);'
   ].join('\n');
@@ -54,8 +56,8 @@ test('level intro shows the previous level score and the running total', { skip:
     function(f) { timers.push(f); });
 
   // jsdom has no innerText layer, so the game's innerText writes read back as-is.
-  assert.strictEqual(intro.querySelector('.level-intro-last-score').innerText, 'Level score: 120');
-  assert.strictEqual(intro.querySelector('.level-intro-score').innerText, 'Total Score: 340');
+  assert.strictEqual(intro.querySelector('.level-intro-last-score').innerText, 'Score this level: 120');
+  assert.strictEqual(intro.querySelector('.level-intro-score').innerText, 'Total score: 340 | All-time high: 500');
   assert.ok(intro.classList.contains('active'));
   dom.window.close();
 });

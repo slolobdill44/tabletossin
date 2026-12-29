@@ -71,13 +71,15 @@
       -->
     </div>
 
-    <div id="level-intro">
+    <div id="level-intro" role="dialog" aria-modal="true" aria-labelledby="level-intro-title">
+      <div class="canvas-bg-diner" aria-hidden="true"></div>
       <div class="level-intro-content">
-        <div class="level-intro-title">Level 1</div>
+        <div class="level-intro-title" id="level-intro-title">Level 1</div>
         <div class="level-intro-label">Hamburger</div>
         <img loading="lazy" class="level-intro-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Food for this level">
         <div class="level-intro-last-score" id="level-intro-prev-score"></div>
         <div class="level-intro-score" id="level-intro-total-score"></div>
+        <button id="level-start-btn" type="button" aria-label="Start level">Start</button>
       </div>
     </div>
 
