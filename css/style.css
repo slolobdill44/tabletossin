@@ -42,8 +42,8 @@ body {
   position: relative;
   z-index: 2;
   width: 1050px;
-  max-width: min(100%, calc(100vh * 1050 / 602));
-  max-width: min(100%, calc(100dvh * 1050 / 602));
+  max-width: min(100%, calc((100vh - 30px) * 1050 / 602));
+  max-width: min(100%, calc((100dvh - 30px) * 1050 / 602));
   height: 30px;
   margin: 0 auto;
   image-rendering: pixelated;
@@ -170,17 +170,6 @@ body {
 }
 #canvas-wrapper.frozen .canvas-bg-diner { display: none; }
 #canvas-wrapper.frozen .canvas-bg-flat  { display: block; }
-
-#info-nav {
-  position: absolute;
-  top: 0;
-  left: 20px;
-  padding-top: 20px;
-  height: var(--header-h);
-  box-sizing: border-box;
-  margin: 0;
-  z-index: 50;
-}
 
 p {
   margin: 0;
