@@ -36,6 +36,7 @@
         "test:hud-highscore-update": "node --test test/hud-highscore-update.test.js",
         "test:new-high-score": "node test/new-high-score.test.js",
         "test:hud-highscore-persistence": "node --test test/hud-highscore-persistence.test.js",
+        "test:total-high-score": "node --test test/total-high-score.test.js",
         "test:power-readout": "node --test test/power-readout-aria-live.test.js",
         "test:power-meter-clamp": "node --test test/power-meter-clamp.test.js",
         "test:power-meter-contrast": "node --test test/power-meter-contrast.test.js",
