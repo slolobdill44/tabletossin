@@ -76,6 +76,8 @@ Agents must preserve the markup order, the `hidden` attribute handling, and the 
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
 - `HAMMO_MAX_BLADE_U = 60` — maximum distance (in world units) a hammo may travel along the whacker blade while `pullHeld`; this guard caps the hammo’s centre to keep it attached and prevents false toss counting during long pulls.
 
+These gameplay constants are defined in `lib/constants.js` and imported into `lib/hamhuckin.js` as `HAMHUCKIN_CONSTANTS`. The server (`api/scores.js`) mirrors `SHOTS_PER_LEVEL` and `BONUS_DELAY_MS` from the same source; `BONUS_THRESHOLD` is client‑only. **Do not diverge – source of truth is the client file.**
+
 ### Key game objects
 
 - `whacker` — spatula‑sprited paddle, pivoted at its left end
