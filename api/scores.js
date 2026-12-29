@@ -21,6 +21,12 @@ const SESSION_PRUNE_MS = 86_400_000;   // sessions older than 24 h are pruned on
 // Gameplay numbers shared with the client live in lib/constants.js.
 // See the "Gameplay constants (source of truth)" block at the top of
 // lib/hamhuckin.js; any change there must be kept in sync here.
+// Mirrored gameplay constants (See lib/hamhuckin.js – source of truth is the client file.):
+// - SHOTS_PER_LEVEL: Number of tosses allowed per level (used by api/scores.js for BASE_MAX_SCORE).
+// - BONUS_THRESHOLD: Minimum scoring objects on the table at round end required to enter bonus mode (enforced client-side).
+// - BONUS_DELAY_MS: Milliseconds between bonus shots (used by api/scores.js for BONUS_SECONDS_PER_POINT).
+// - LEVEL_COUNT: Total number of levels in a run, matching LEVELS.length (used by api/scores.js for BASE_MAX_SCORE).
+// Do not diverge – source of truth is the client file.
 const { SHOTS_PER_LEVEL, BONUS_DELAY_MS, LEVEL_COUNT } = require('../lib/constants');  // See docs/constants.md
 const MAX_SCORE = 200;                 // absolute sanity cap
 const MIN_GAME_SECONDS = 16;           // floor for a physically possible 4-level run
