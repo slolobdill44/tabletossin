@@ -236,7 +236,7 @@ img  {
   justify-content: center;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 24px 32px;
+  padding: 174px 32px 20px;
 }
 
 #level-intro.active { display: flex; }
@@ -271,53 +271,54 @@ img  {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
   line-height: 1.15;
   color: #fff;
 }
 .level-intro-title {
-  font-size: 64px;
+  font-size: 52px;
+  line-height: 1.05;
   color: #fff;
   text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
 }
 .level-intro-label {
-  font-size: 34px;
+  font-size: 26px;
   color: #fff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 .level-intro-img {
   width: auto;
-  max-width: 140px;
-  max-height: 105px;
+  max-width: 112px;
+  max-height: 76px;
   height: auto;
-  margin: 4px 0;
+  margin: 2px 0;
   position: static;
   image-rendering: pixelated;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
 }
 .level-intro-last-score {
-  font-size: 30px;
+  font-size: 26px;
   color: #fff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
   min-height: 1em;
 }
 .level-intro-score {
-  font-size: 30px;
+  font-size: 26px;
   color: #fff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
   min-height: 1em;
 }
 
 #level-start-btn {
-  margin-top: 8px;
+  margin-top: 6px;
   font-family: 'Bungee Inline', cursive;
-  font-size: 30px;
+  font-size: 28px;
   line-height: 1;
   color: #fff;
   background: #C8302C;
   border: 4px solid #fffbef;
   border-radius: 14px;
-  padding: 12px 44px;
+  padding: 10px 44px;
   min-width: calc(44px * var(--hud-unit, 1));
   min-height: calc(44px * var(--hud-unit, 1));
   cursor: pointer;
@@ -334,35 +335,35 @@ img  {
 
 @media (max-width: 599px) {
   #level-intro {
-    padding: 16px 24px;
+    padding: 174px 28px 18px;
   }
   .level-intro-content {
-    gap: 10px;
+    gap: 12px;
     width: 100%;
   }
   .level-intro-title {
-    font-size: 56px;
+    font-size: 52px;
     color: #fff;
   }
   .level-intro-label {
-    font-size: 32px;
-    color: #fff;
+    display: none;
   }
   .level-intro-img {
-    max-height: 76px;
-    max-width: 108px;
-    margin: 2px 0;
+    max-height: 54px;
+    max-width: 84px;
+    margin: 0;
   }
   .level-intro-last-score,
   .level-intro-score {
     font-size: 44px;
     color: #fff;
-    line-height: 1.15;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
   }
   #level-start-btn {
-    margin-top: 6px;
-    font-size: 44px;
-    padding: 20px 64px;
+    margin-top: 4px;
+    font-size: 38px;
+    padding: 12px 52px;
   }
 }
 

@@ -140,9 +140,16 @@ test('#level-start-btn activates level on click, Enter, and Space and renders sc
     // Restart -> test Space key on #level-start-btn
     w.__TEST__.restartGame();
     assert.ok(intro.classList.contains('active'), 'restart shows level intro again');
-    btn.focus();
+    assert.strictEqual(doc.activeElement, btn, 'button receives focus synchronously on showLevelIntro');
     btn.dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
     assert.ok(!intro.classList.contains('active'), 'Space dismisses level intro');
+
+    // Restart -> test Enter key even if focus moved off #level-start-btn
+    w.__TEST__.restartGame();
+    assert.ok(intro.classList.contains('active'), 'restart shows level intro for document-level Enter');
+    btn.blur();
+    doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+    assert.ok(!intro.classList.contains('active'), 'document-level Enter dismisses level intro');
   } finally {
     w.__TEST__.quitToTitle();
     w.localStorage.clear();
