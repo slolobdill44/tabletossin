@@ -46,18 +46,18 @@ test('failed fetch falls back to local entries and shows one label per title', a
   assert.strictEqual(isLeaderboardOnline(), false);
   doc.titles.forEach(function(t) {
     assert.strictEqual(t.children.length, 1);
-    assert.strictEqual(t.children[0].textContent, '(offline)');
+    assert.strictEqual(t.children[0].textContent, 'Offline');
     assert.strictEqual(t.children[0].attrs['aria-live'], 'polite');
   });
 });
 
-test('successful fetch removes the label', async function() {
+test('successful fetch hides the label', async function() {
   var doc = makeDoc(2);
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   var entries = await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
   assert.strictEqual(entries[0].name, 'BBB');
   assert.strictEqual(isLeaderboardOnline(), true);
-  doc.titles.forEach(function(t) { assert.strictEqual(t.children.length, 0); });
+  doc.titles.forEach(function(t) { assert.strictEqual(t.children[0].hidden, true); });
 });
 
 // Drives the game's real leaderboardLoad() (extracted from lib/hamhuckin.js,
@@ -100,7 +100,8 @@ test('leaderboardLoad shows one offline label per title, then clears it on succe
   assert.deepStrictEqual(urls, ['/api/scores']);
   countLabels(titles).forEach(function(labels) {
     assert.strictEqual(labels.length, 1);
-    assert.match(labels[0].textContent, /offline/i);
+    assert.strictEqual(labels[0].textContent, 'Offline');
+    assert.strictEqual(labels[0].hidden, false);
   });
 
   fetchRef.current = function(url) {
@@ -112,5 +113,8 @@ test('leaderboardLoad shows one offline label per title, then clears it on succe
   };
   var entries = await leaderboardLoad();
   assert.deepStrictEqual(entries, payload);
-  countLabels(titles).forEach(function(labels) { assert.strictEqual(labels.length, 0); });
+  countLabels(titles).forEach(function(labels) {
+    assert.strictEqual(labels.length, 1);
+    assert.strictEqual(labels[0].hidden, true);
+  });
 });

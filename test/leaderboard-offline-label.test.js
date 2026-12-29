@@ -50,10 +50,13 @@ var ok = function() {
   });
 };
 
-test('successful load leaves no .leaderboard-offline-label', async function() {
+test('successful load leaves no visible .leaderboard-offline-label', async function() {
   var doc = makeDoc();
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
-  assert.strictEqual(doc.querySelector('.leaderboard-offline-label'), null);
+  doc.titles.forEach(function(t) {
+    var label = t.querySelector('.leaderboard-offline-label');
+    assert.ok(!label || label.hidden === true);
+  });
 });
 
 test('rejected load adds a span label next to each .leaderboard-title', async function() {
@@ -64,6 +67,8 @@ test('rejected load adds a span label next to each .leaderboard-title', async fu
     var label = t.querySelector('.leaderboard-offline-label');
     assert.ok(label);
     assert.strictEqual(label.tagName, 'SPAN');
+    assert.strictEqual(label.hidden, false);
+    assert.strictEqual(label.textContent, 'Offline');
     assert.notStrictEqual(t.children.indexOf(label), -1);
   });
 });
@@ -76,10 +81,12 @@ test('offline label has aria-live="polite"', async function() {
   });
 });
 
-test('label is removed after a failure followed by a successful load', async function() {
+test('label is hidden after a failure followed by a successful load', async function() {
   var doc = makeDoc();
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   assert.ok(doc.querySelector('.leaderboard-offline-label'));
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
-  assert.strictEqual(doc.querySelector('.leaderboard-offline-label'), null);
+  doc.titles.forEach(function(t) {
+    assert.strictEqual(t.querySelector('.leaderboard-offline-label').hidden, true);
+  });
 });

@@ -43,8 +43,10 @@ function makeDoc() {
 function labels(title) {
   return title.children.filter(function(c) { return c.className === 'leaderboard-offline-label'; });
 }
-function totalLabels(doc) {
-  return doc.titles.reduce(function(n, t) { return n + labels(t).length; }, 0);
+function visibleLabels(doc) {
+  return doc.titles.reduce(function(n, t) {
+    return n + labels(t).filter(function(l) { return !l.hidden; }).length;
+  }, 0);
 }
 function assertOneLabelEach(doc) {
   doc.titles.forEach(function(t) {
@@ -52,7 +54,8 @@ function assertOneLabelEach(doc) {
     assert.strictEqual(found.length, 1);
     assert.strictEqual(found[0].tagName, 'SPAN');
     assert.strictEqual(found[0].attrs['aria-live'], 'polite');
-    assert.strictEqual(found[0].textContent.trim(), '(offline)');
+    assert.strictEqual(found[0].hidden, false);
+    assert.strictEqual(found[0].textContent.trim(), 'Offline');
   });
 }
 
@@ -72,7 +75,7 @@ test('one label per title after a failure, none after a following success', asyn
   await fetchLeaderboardEntries(mock, '/api/scores', local, doc);
   assertOneLabelEach(doc);
   await fetchLeaderboardEntries(mock, '/api/scores', local, doc);
-  assert.strictEqual(totalLabels(doc), 0);
+  assert.strictEqual(visibleLabels(doc), 0);
 });
 
 test('repeated failures never duplicate the label', async function() {
@@ -82,5 +85,5 @@ test('repeated failures never duplicate the label', async function() {
     assertOneLabelEach(doc);
   }
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
-  assert.strictEqual(totalLabels(doc), 0);
+  assert.strictEqual(visibleLabels(doc), 0);
 });
