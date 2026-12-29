@@ -112,11 +112,19 @@ test('#level-start-btn activates level on click, Enter, and Space and renders sc
     btn.click();
     assert.ok(!intro.classList.contains('active'), 'click dismisses level intro');
 
-    // Restart -> test Enter key on #level-start-btn
+    // Restart -> test Tab/Shift+Tab focus trap and Enter key on #level-start-btn
     w.__TEST__.restartGame();
     assert.ok(intro.classList.contains('active'), 'restart shows level intro');
     btn.focus();
     assert.strictEqual(doc.activeElement, btn, 'button is keyboard-focusable');
+    var shiftTab = new w.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    btn.dispatchEvent(shiftTab);
+    assert.strictEqual(shiftTab.defaultPrevented, true, 'Shift+Tab is trapped inside #level-intro');
+    assert.strictEqual(doc.activeElement, btn, 'focus remains on #level-start-btn after Shift+Tab');
+    var tabEv = new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    btn.dispatchEvent(tabEv);
+    assert.strictEqual(tabEv.defaultPrevented, true, 'Tab is trapped inside #level-intro');
+    assert.strictEqual(doc.activeElement, btn, 'focus remains on #level-start-btn after Tab');
     btn.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
     assert.ok(!intro.classList.contains('active'), 'Enter dismisses level intro');
 
