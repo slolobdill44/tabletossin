@@ -27,6 +27,7 @@
         "test:level-intro-display": "node --test test/level-intro-display.test.js",
         "test:accessibility": "node --test test/accessibility.test.js",
         "test:restart-quit": "node --test test/restart-quit.test.js",
+        "test:keyboard-shortcuts": "node --test test/keyboard-shortcuts.test.js",
         "test:level-intro-score": "node --test test/level-intro-score.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
