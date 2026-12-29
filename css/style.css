@@ -50,11 +50,9 @@ body {
   /* Normally invisible (the diner art covers the wrapper exactly); shows at
      the edges when the bonus zoom-out shrinks the backdrop. */
   background: var(--diner-bg);
-  /* Thin wood frame + soft shadow. content-box on purpose: the 1050x602
-     content box (canvas and backdrops) stays exact and the frame sits
-     outside it, so the border never overlaps or shrinks the playfield. */
+  /* Soft shadow only (no border, so no wood line shows beside the canvas).
+     content-box keeps the 1050x602 content area exact. */
   box-sizing: content-box;
-  border: 2px solid #8b5e3c;
   box-shadow: 0 4px 8px rgba(0,0,0,0.3);
 }
 
@@ -959,14 +957,27 @@ img  {
 }
 
 /* Phones (<500px): the canvas spans the full viewport width, so drop the
-   side padding and the zoom-out above. The canvas sits right under the
-   header (top-aligned) and the rotate hint fills the space beneath it. */
+   side padding and the zoom-out above. The canvas is vertically centred in
+   the viewport (bottom padding mirrors the header); the rotate hint hangs
+   just below it without affecting the centring. */
 @media (max-width: 499px) {
   body {
     padding-left: 0;
     padding-right: 0;
+    padding-bottom: var(--header-h);
     overflow-x: hidden;
-    align-items: flex-start;
+    align-items: center;
+  }
+
+  #canvas-frame {
+    position: relative;
+  }
+
+  #canvas-frame .rotate-hint {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
   }
 
   #canvas-wrapper {
