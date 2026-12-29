@@ -126,6 +126,14 @@ test('#level-start-btn activates level on click, Enter, and Space and renders sc
     btn.dispatchEvent(tabEv);
     assert.strictEqual(tabEv.defaultPrevented, true, 'Tab is trapped inside #level-intro');
     assert.strictEqual(doc.activeElement, btn, 'focus remains on #level-start-btn after Tab');
+    var rotatePrompt = doc.getElementById('rotate-prompt');
+    if (rotatePrompt) {
+      rotatePrompt.classList.add('active');
+      var rotateTab = new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      btn.dispatchEvent(rotateTab);
+      assert.strictEqual(rotateTab.defaultPrevented, false, 'Tab is not trapped when #rotate-prompt covers #level-intro');
+      rotatePrompt.classList.remove('active');
+    }
     btn.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
     assert.ok(!intro.classList.contains('active'), 'Enter dismisses level intro');
 
