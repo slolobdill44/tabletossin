@@ -76,6 +76,7 @@ test('markup keeps single viewport meta, diner backdrop child, and accessible St
 
 test('css styles dark overlay, white mobile text >=16px, focus-visible outline, and no entrance animation', function() {
   assert.ok(/#level-intro::before\s*\{[^}]*rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.45\s*\)/.test(css), 'dark 0.45 overlay present');
+  assert.ok(/#level-start-btn\s*\{[^}]*min-height:\s*calc\(44px\s*\*\s*var\(--hud-unit,\s*1\)\)/.test(css), 'tap target scales with --hud-unit');
   assert.ok(/#level-start-btn:focus-visible\s*\{[^}]*outline:\s*3px solid #1a6fd1/.test(css), 'focus-visible #1a6fd1 outline present');
   assert.ok(!/#level-intro\.active\s+\.level-intro-content/.test(css), 'no entrance animation on #level-intro');
   assert.ok(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*#level-intro[\s\S]*animation:\s*none/.test(css), 'reduced-motion rule covers #level-intro');
