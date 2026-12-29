@@ -52,45 +52,6 @@ body {
   image-rendering: pixelated;
 }
 
-/* Subtle diner credit footer inside #canvas-frame (keeps title & GitHub link
-   accessible without affecting #canvas-frame centering or short viewports). */
-.diner-credit {
-  position: absolute;
-  top: calc(100% + 16px);
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-family: 'Dosis', sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #3b2416;
-}
-
-.diner-credit-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-}
-
-.diner-credit .github-img {
-  position: static;
-  margin: 0;
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-@media (max-height: 689px) {
-  .diner-credit {
-    display: none;
-  }
-}
-
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
@@ -1019,13 +980,14 @@ img  {
   }
 }
 
-/* Phones (<500px): leave a small side margin so all four edges of the pixel
-   diner frame stay visible. The canvas is vertically centred in the viewport;
-   the rotate hint hangs just below it without affecting the centring. */
+/* Phones (<500px): full-bleed width, vertically centred in the viewport; the
+   rotate hint hangs just below it without affecting the centring. The pixel
+   diner frame switches to an inset border so all four edges stay visible at
+   zoom: 1 without shrinking touch targets. */
 @media (max-width: 499px) {
   body {
-    padding-left: 3vw;
-    padding-right: 3vw;
+    padding-left: 0;
+    padding-right: 0;
     padding-bottom: var(--header-h);
     overflow-x: hidden;
     align-items: center;
@@ -1042,17 +1004,21 @@ img  {
     right: 0;
   }
 
-  .diner-credit {
-    position: fixed;
-    top: auto;
-    bottom: 6px;
-    left: 0;
-    right: 0;
+  .header-strip {
+    max-width: 100%;
+    zoom: 1;
   }
 
-  .header-strip,
   #canvas-wrapper {
-    zoom: 0.94;
+    zoom: 1;
+  }
+
+  #canvas-wrapper::after {
+    box-shadow:
+      inset 0 0 0 4px #3b2416,
+      inset 0 0 0 11px #C8302C,
+      inset 0 0 0 14px #f2e7d3,
+      inset 0 0 0 18px #3b2416;
   }
 }
 
