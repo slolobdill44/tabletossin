@@ -72,6 +72,7 @@ body {
 
 #canvas-wrapper.frozen .shots-text,
 #canvas-wrapper.frozen .score-text,
+#canvas-wrapper.frozen .hud-total-high-score,
 #canvas-wrapper.frozen #hud,
 #canvas-wrapper.frozen .welcome-badge {
   display: none;
@@ -367,6 +368,20 @@ img  {
   position: absolute;
   z-index: 10;
 }
+
+/* Shown only while the score plate is (JS sets its inline display). */
+.hud-total-high-score {
+  display: none;
+  position: absolute;
+  top: 56px;
+  left: 920px;
+  z-index: 10;
+  font-family: 'Bungee Inline', cursive;
+  font-size: 22px;
+  line-height: 1;
+  color: #fff6e3;
+}
+.score-text[style*="block"] + .hud-total-high-score:not(:empty) { display: block; }
 
 .score-label {
   font-size: 20px;
