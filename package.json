@@ -11,6 +11,7 @@
         "test:session-prune": "node test/api/session-prune.test.js",
         "test:level-data": "node test/level-data.test.js",
         "test:floor": "node --test test/floor.test.js",
+        "test:floor-extend": "node --test test/floor-extend.test.js",
         "test:whacker-pull": "node --test test/whacker-pull.test.js",
         "test:hammo-attachment": "node --test test/hammo-attachment.test.js",
         "test:score": "node test/score.test.js",
