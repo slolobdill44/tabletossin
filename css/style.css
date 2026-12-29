@@ -1,9 +1,7 @@
 
 :root {
   --diner-bg: #e1d4c0;
-  /* Height of #info-nav. applyMobileScale() reserves header.offsetHeight, so
-     the body's top padding and the header must agree. */
-  --header-h: 52px;
+  --header-h: 0px;
 }
 
 /* The page is a flex container that centers #canvas-frame both ways in the
@@ -36,6 +34,21 @@ body {
   min-width: 0;
 }
 
+/* Pixel-art diner awning strip directly above #canvas-wrapper. Overrides the
+   global img rule (position: absolute, margins) so it stays in document flow
+   and scales cleanly with the canvas across desktop and mobile viewports. */
+.header-strip {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 1050px;
+  max-width: min(100%, calc(100vh * 1050 / 602));
+  max-width: min(100%, calc(100dvh * 1050 / 602));
+  height: 30px;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+
 #canvas-wrapper {
   transform-origin: top left;
   width: 1050px;
@@ -50,10 +63,29 @@ body {
   /* Normally invisible (the diner art covers the wrapper exactly); shows at
      the edges when the bonus zoom-out shrinks the backdrop. */
   background: var(--diner-bg);
-  /* Soft shadow only (no border, so no wood line shows beside the canvas).
-     content-box keeps the 1050x602 content area exact. */
+  /* Chunky pixel-art diner frame is drawn on ::after at the fixed 1050x602
+     world size so applyMobileScale()'s height collapse (602 * s) never
+     truncates the border when s < 1. */
   box-sizing: content-box;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  image-rendering: pixelated;
+}
+
+#canvas-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1050px;
+  height: 602px;
+  pointer-events: none;
+  z-index: 500;
+  image-rendering: pixelated;
+  box-shadow:
+    0 0 0 3px #3b2416,
+    0 0 0 7px #C8302C,
+    0 0 0 9px #f2e7d3,
+    0 0 0 12px #3b2416,
+    6px 6px 0 12px rgba(59, 36, 22, 0.25);
 }
 
 /* Hide HUD chrome during the bonus-end freeze so the bonus-end text reads
@@ -938,22 +970,6 @@ img  {
   html, body {
     overflow-x: hidden;
   }
-
-  :root {
-    --header-h: 42px;
-  }
-
-  #info-nav {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 6px 16px;
-    height: var(--header-h);
-    background: var(--diner-bg);
-    box-sizing: border-box;
-    z-index: 200;
-  }
 }
 
 /* Equal side padding when the canvas would otherwise touch the screen edges.
@@ -966,6 +982,7 @@ img  {
     padding-right: 4vw;
   }
 
+  .header-strip,
   #canvas-wrapper {
     zoom: 0.92;
   }
@@ -995,6 +1012,7 @@ img  {
     right: 0;
   }
 
+  .header-strip,
   #canvas-wrapper {
     zoom: 1;
   }
