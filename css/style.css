@@ -606,6 +606,43 @@ img  {
   to   { transform: scale(1); }
 }
 
+/* Visual HUD banner shown centered above the table while bonus mode is active. */
+.hud-banner {
+  position: absolute;
+  left: 750px;
+  top: 248px;
+  transform: translateX(-50%);
+  padding: 6px 24px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  border: 2px solid #C8302C;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--hud-text-color, #fff6e3);
+  font-family: 'Bungee Inline', cursive;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 22;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.hud-banner.active {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+  animation: bonusBannerPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bonusBannerPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50%      { transform: translateX(-50%) scale(1.06); }
+}
+
 #ending-screen {
   position: absolute;
   left: 0;
@@ -1276,11 +1313,15 @@ input:focus-visible,
   .shots-text.bonus .bonus-text {
     animation: none;
   }
+  .hud-banner,
+  .hud-banner.active {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #hud *, #title-screen *, #level-intro, #level-intro *,
-  #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
+  #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark):not(.hud-banner),
   .whacker-idle,
   .leaderboard-panel, .leaderboard-panel * {
     animation: none !important;
