@@ -125,6 +125,26 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 
 - **Synchronization logic**: `lib/hamhuckin.js` creates a `MutationObserver` on the existing `.hud-tosses-left-value` element. Whenever that value changes, the observer updates `.hud-toss-plate-text` to match, using the same singular/plural wording. This keeps the plate in step with the live tosses‑left counter.
 
+#### Mobile HUD layout (new)
+
+- On screens **≤ 500 px** wide, all HUD text elements use a font size of `max(14px, calc(14px * var(--hud-unit)))`. This ensures legibility never drops below 14 px while still scaling with the canvas via the `--hud-unit` CSS variable set by `applyMobileScale()`.
+- The following HUD elements are layered **above the canvas** with `z-index: 22` and have `pointer-events: none` so flying sprites never obscure them and player input reaches the game area:
+  - `.score-text`, `.shots-text`, `.hud-level-progress`, `.hud-toss-plate`, `.hud-power-percent`, `.hud-total-high-score`, and their child label/value elements.
+- The score display (`.score-text`) is narrowed to `width: 330px` on small phones so its right edge stays clear of the pause button.
+- The HUD container margin is now scaled with the HUD unit: `#hud { margin-right: calc(8px * var(--hud-unit, 1)); }`. This keeps a consistent gap between the scoreboard and the pause button across device sizes.
+- The toss‑plate dimensions also scale with the HUD unit to retain its visual proportion:
+  - `left: calc(528px - 112px * var(--hud-unit, 1))`
+  - `top: 150px`
+  - `width: calc(112px * var(--hud-unit, 1))`
+  - `height: calc(22px * var(--hud-unit, 1))`
+  - `gap: calc(4px * var(--hud-unit, 1))`
+  - `border-width: calc(1.5px * var(--hud-unit, 1))`
+  - `border-radius: calc(4px * var(--hud-unit, 1))`
+  - `font-size: max(14px, calc(14px * var(--hud-unit)))`
+- The toss‑plate icon scales similarly: `width` and `height` are `calc(14px * var(--hud-unit, 1))`.
+- The power‑percentage readout (`.hud-power-percent`) is positioned with `left: 6px`, uses `width: auto`, `text-align: left`, `white-space: nowrap`, and follows the same minimum‑font rule.
+- The high‑score HUD (`.hud-high-score`) and level‑progress HUD (`.hud-level-progress`) also adopt the minimum‑font rule and are positioned to avoid overlap with other HUD elements on narrow screens.
+
 ### Custom sprite rendering (concave bodies)
 
 For throwables with concave `vertices`, `spawnHammo()` uses `Bodies.fromVertices`, which splits the body into parts. Matter would draw the sprite once per part, so per‑part rendering is suppressed and the parent is tagged with `customSprite`; an `Events.on(render, 'afterRender')` listener draws each tagged hammo once at the parent centroid using `spriteCache`. All gameplay art is preloaded through the same cache at boot (`preloadArt`) so nothing pops in on the first toss. **Sprite art must assume the body's natural width/height** — no scaling at draw time. All custom‑draw listeners (sprites, red circle, power meter) wrap their drawing in the local `startViewTransform`/`endViewTransform` helpers so they track the bonus zoom (Matter 0.11.1 resets the canvas transform before firing `afterRender`).
@@ -175,7 +195,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 - **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
-- **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers.
+- **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers. **On mobile portrait (≤ 500 px) the button must remain exactly 44 × 44 px** and its gap from the scoreboard is maintained via the scaled `#hud` right margin (see the Mobile HUD layout section).
 - **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
 - **Quit button** (class `.quit-to-title-btn`, created dynamically in `lib/hamhuckin.js`) closes the current session and returns to the title screen; it now has `aria-label="Quit to title (Q)"`.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
