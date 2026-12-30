@@ -1125,6 +1125,7 @@ img  {
    panel on one line. (The combo label is canvas-drawn, not DOM.) */
 @media (max-width: 500px) {
   .score-text, .shots-text { white-space: nowrap; }
+  .score-text, .shots-text, .hud-toss-plate-text { font-size: max(14px, calc(14px * var(--hud-unit, 1))); }
   .score-text, .shots-text, .hud-level-progress, .hud-toss-plate, .hud-power-percent, .hud-total-high-score {
     z-index: 22;
     pointer-events: none;
