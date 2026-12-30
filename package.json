@@ -6,6 +6,7 @@
     "scripts": {
         "test": "npm run test:constants && npm run test:power-meter-clamp && npm run test:test-namespace-frozen",
         "test:constants": "node test/constants-sync.test.js",
+        "test:auto-prune": "node test/auto-prune.test.js",
         "test:prune-sessions": "node test/prune-sessions.test.js",
         "test:expire-sessions": "node test/api/expire-sessions.test.js",
         "test:session-prune": "node test/api/session-prune.test.js",

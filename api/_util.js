@@ -32,14 +32,16 @@ function clientIp(req) {
 const DEFAULT_PRUNE_MS = 86_400_000;
 
 // Deletes sessions older than maxAgeMs (measured from Date.now()), never the
-// just-issued token (keepToken). Takes the sql client so
+// just-issued token (keepToken). Resolves to the deleted row count. Takes the sql client so
 // scripts/cleanup-test.js can point it at a test DB.
 async function pruneSessions(sql, keepToken, maxAgeMs = DEFAULT_PRUNE_MS) {
   const cutoff = new Date(Date.now() - maxAgeMs).toISOString();
-  await sql`
+  const deleted = await sql`
     DELETE FROM sessions
     WHERE created_at < ${cutoff}::timestamptz
-      AND token <> ${keepToken}`;
+      AND token <> ${keepToken}
+    RETURNING token`;
+  return Array.isArray(deleted) ? deleted.length : 0;
 }
 
 module.exports = { db, clientIp, pruneSessions };

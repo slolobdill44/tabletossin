@@ -1,7 +1,7 @@
 // Run with: node test/api/session-prune.test.js
 // Mocks three session rows (now, now-12h, now-30h), drives the POST handler
 // with a mocked sql client (no database, no network), and checks that exactly
-// one parameterized DELETE ran before the INSERT, removing only the 30 h row.
+// one parameterized DELETE ran after the INSERT, removing only the 30 h row.
 var assert = require('node:assert');
 var util = require('../../api/_util');
 
@@ -53,7 +53,7 @@ handler({ method: 'POST', headers: {}, body: { token: TOKEN, name: 'AAA', score:
   .then(function() {
     assert.strictEqual(res.code, 200);
     assert.strictEqual(res.body.you, 42);
-    assert.deepStrictEqual(calls, ['delete', 'insert'], 'one DELETE, before the INSERT');
+    assert.deepStrictEqual(calls, ['insert', 'delete'], 'one DELETE, after the INSERT');
     var tokens = sessionRows.map(function(r) { return r.token; }).sort();
     assert.deepStrictEqual(tokens, ['half-day', 'now']);
     assert.deepStrictEqual(res.body.entries.map(function(e) { return e.id; }), [42]);
