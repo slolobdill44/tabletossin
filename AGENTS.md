@@ -68,6 +68,16 @@ A new UI element `<div id="rotate-hint" class="rotate-hint" aria-live="polite" h
 
 Agents must preserve the markup order, the `hidden` attribute handling, and the CSS class names when modifying layout or adding new elements.
 
+### Rotate overlay (mobile portrait)
+
+A full‑screen overlay `<div id="rotate-overlay" class="rotate-overlay" hidden aria-live="polite">Rotate your device to landscape for the best experience</div>` is inserted **after** `#canvas-wrapper` in `index.html`. It appears only on narrow portrait screens (height > width **and** `innerWidth < 500`). While visible it:
+
+- blocks all game interaction by setting `pointer-events: none` on `#canvas-wrapper` (the overlay itself receives pointer events so the user cannot click through);
+- is shown/hidden by toggling the `hidden` attribute in the same `scale()` function that controls the `#rotate-hint` (see `applyMobileScale`/`scale` logic in `lib/hamhuckin.js`);
+- uses the CSS class `.rotate-overlay` defined in `css/style.css`, which gives it a fixed position, dark translucent background, centered white text, and a high `z-index: 1000`.
+
+Agents must preserve the element order, the `hidden` attribute handling, the `.rotate-overlay` class name, and the inline `pointerEvents` style on `#canvas-wrapper` when modifying layout or adding new elements. The overlay should remain hidden on desktop and landscape orientations, and should be the only element that blocks input in portrait mode.
+
 ### Key constants (top of `gameStart`)
 
 - `SHOTS_PER_LEVEL = 7` — tosses per level
@@ -176,7 +186,7 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
 3. `advanceFromBonusEnd` clears the world, resets the zoom, banks the score, and routes to the next level intro or game complete.
 
-**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
+**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). The zoom resets in `startLevel` and `advanceFromBonusEnd`.
 
 ### Per‑object score tracking
 
@@ -220,7 +230,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
 - **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually-hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
-- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" and its text content shows "Combo N" when the streak reaches the minimum display threshold.
+- **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current combo streak. Its `aria-label` is kept in sync as "Combo streak, N" where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players.
 - **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
@@ -276,6 +286,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:constants` – checks that client, server and documentation constants stay in sync with `lib/constants.js`.
 - `npm run test:restart-quit` – verifies the R (restart) and Q (quit‑to‑title) shortcuts reset state and trigger UI changes via the exposed `window.__TEST__` hooks.
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
+- `npm run test:rotate-overlay` – verifies the full‑screen rotate overlay visibility and pointer‑events blocking on narrow portrait screens.
 - `npm run test:pause-layout` – validates that the pause button respects the 44 px tap‑target limit on mobile and does not overlap the tosses HUD plate.
 
 ## Game rules decided by Adrian
