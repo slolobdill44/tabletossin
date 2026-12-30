@@ -48,6 +48,7 @@
         "test:leaderboard-offline-label-clear": "node --test test/leaderboard-offline-label-clear.test.js",
         "test:remaining-tosses": "node --test test/remaining-tosses.test.js",
         "test:bonus-announcement": "node test/bonus-announcement.test.js",
+        "test:hud-remaining-tosses": "node --test test/hud-remaining-tosses.test.js",
         "test:remaining-live": "node --test test/remaining-tosses-live.test.js",
         "test:test-namespace-frozen": "node --test test/__test__-namespace-frozen.test.js",
         "test:rotate-prompt": "node --test test/rotate-prompt.test.js",
