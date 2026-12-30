@@ -128,10 +128,16 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
 #### Mobile HUD layout (new)
 
 - On screens **≤ 500 px** wide, all HUD text elements use a font size of `max(14px, calc(14px * var(--hud-unit)))`. This ensures legibility never drops below 14 px while still scaling with the canvas via the `--hud-unit` CSS variable set by `applyMobileScale()`.
+
+- The CSS rule also explicitly sets `font-size: max(14px, calc(14px * var(--hud-unit, 1)))` for `.score-text`, `.shots-text`, and **`.hud-toss-plate-text`** within the mobile media query, guaranteeing the minimum size for the toss‑plate text as well.
+
 - The following HUD elements are layered **above the canvas** with `z-index: 22` and have `pointer-events: none` so flying sprites never obscure them and player input reaches the game area:
   - `.score-text`, `.shots-text`, `.hud-level-progress`, `.hud-toss-plate`, `.hud-power-percent`, `.hud-total-high-score`, and their child label/value elements.
+
 - The score display (`.score-text`) is narrowed to `width: 330px` on small phones so its right edge stays clear of the pause button.
+
 - The HUD container margin is now scaled with the HUD unit: `#hud { margin-right: calc(8px * var(--hud-unit, 1)); }`. This keeps a consistent gap between the scoreboard and the pause button across device sizes.
+
 - The toss‑plate dimensions also scale with the HUD unit to retain its visual proportion:
   - `left: calc(528px - 112px * var(--hud-unit, 1))`
   - `top: 150px`
@@ -176,7 +182,7 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
 3. `advanceFromBonusEnd` clears the world, resets the zoom, banks the score, and routes to the next level intro or game complete.
 
-**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
+**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). The zoom expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
 
 ### Per‑object score tracking
 
