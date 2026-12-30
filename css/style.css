@@ -1117,20 +1117,57 @@ img  {
   .score-text { width: 370px; }
 }
 
-/* Small phones: the canvas is CSS-scaled to ~0.34-0.44x, so the 29px HUD
-   values render at ~10-13px. 48px canvas units render at >= 16px down to
-   390px wide. The labels stay as-is; nowrap keeps each panel on one line
-   inside its own box. (The combo label is canvas-drawn, not DOM.) */
+/* Small phones: the canvas is CSS-scaled to ~0.34-0.44x, so HUD text is sized
+   in screen px via --hud-unit (canvas px per screen px, set by applyMobileScale()):
+   14px * unit renders at exactly 14px on screen, the legibility floor. The HUD
+   sits above the canvas (z 20) so flying sprites never cover the score or BEST
+   pill; pointer-events: none keeps taps reaching the game. nowrap keeps each
+   panel on one line. (The combo label is canvas-drawn, not DOM.) */
 @media (max-width: 500px) {
   .score-text, .shots-text { white-space: nowrap; }
+  .score-text, .shots-text, .hud-level-progress, .hud-toss-plate, .hud-power-percent, .hud-total-high-score {
+    z-index: 22;
+    pointer-events: none;
+  }
   .hud-score-value, .hud-tosses-left-value { line-height: 1; vertical-align: middle; }
-  .score-text { top: 44px; }
+  /* Narrower than the desktop box so its right edge stays clear of the pause button. */
+  .score-text { top: 44px; width: 330px; }
   .hud-score-value { font-size: 56px; margin-left: 0; margin-top: 3px; }
-  .score-label { font-size: 22px; }
-  .hud-high-score { top: 85px; height: 28px; font-size: 27px; gap: 10px; padding: 0 20px; }
-  .hud-high-score-label { font-size: 22px; }
-  .hud-level-progress { top: 131px; font-size: 22px; }
-  .hud-tosses-left-value { font-size: 38px; margin-left: 12px; }
+  .score-label, .hud-high-score-label, .shots-label { font-size: max(14px, calc(14px * var(--hud-unit, 1))); }
+  .hud-high-score {
+    top: 105px;
+    height: calc(18px * var(--hud-unit, 1));
+    font-size: max(14px, calc(14px * var(--hud-unit, 1)));
+    gap: 10px;
+    padding: 0 20px;
+  }
+  .hud-level-progress {
+    top: 100px;
+    line-height: 1;
+    font-size: max(14px, calc(14px * var(--hud-unit, 1)));
+  }
+  .hud-tosses-left-value { font-size: max(14px, calc(14px * var(--hud-unit, 1))); margin-left: 12px; }
+  .hud-toss-plate {
+    left: calc(528px - 112px * var(--hud-unit, 1));
+    top: 150px;
+    width: calc(112px * var(--hud-unit, 1));
+    height: calc(22px * var(--hud-unit, 1));
+    gap: calc(4px * var(--hud-unit, 1));
+    border-width: calc(1.5px * var(--hud-unit, 1));
+    border-radius: calc(4px * var(--hud-unit, 1));
+    font-size: max(14px, calc(14px * var(--hud-unit, 1)));
+  }
+  .hud-toss-plate .hud-toss-plate-icon {
+    width: calc(14px * var(--hud-unit, 1));
+    height: calc(14px * var(--hud-unit, 1));
+  }
+  .hud-power-percent {
+    left: 6px;
+    width: auto;
+    text-align: left;
+    white-space: nowrap;
+    font-size: max(14px, calc(14px * var(--hud-unit, 1)));
+  }
 }
 
 .visually-hidden {
@@ -1420,5 +1457,5 @@ input:focus-visible,
     min-width: 44px;
     min-height: 44px;
   }
-  #hud { margin-right: 8px; }
+  #hud { margin-right: calc(8px * var(--hud-unit, 1)); }
 }
