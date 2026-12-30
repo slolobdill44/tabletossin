@@ -12,8 +12,9 @@
 //    game, so a big score arriving quickly is physically impossible
 //  - name/score pass shape validation and the per-IP rate limit
 //
-// Every POST also prunes session rows older than 24 h (86_400_000 ms) before
-// the new score is inserted; the cleanup never blocks a submission.
+// Every successful POST then prunes session rows older than 24 h
+// (86_400_000 ms) after the new score is inserted; the cleanup is best-effort
+// and never blocks a submission.
 const { db, clientIp, pruneSessions } = require('./_util');
 
 const TOP_N = 10;
@@ -58,7 +59,7 @@ function topScores(sql) {
     LIMIT ${TOP_N}`;
 }
 
-// POST prunes once, right before the new score is inserted: a single
+// POST prunes once, right after the new score is inserted: a single
 // parameterized DELETE removes session rows created more than 24 h ago (the
 // cutoff is bound as a parameter; the window is fixed). It only touches the
 // server-side Neon DB; the localStorage fallback in lib/hamhuckin.js is never
@@ -116,16 +117,19 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ error: 'Implausible score for game duration' });
     }
 
+    const inserted = await sql`
+      INSERT INTO scores (name, score, ip) VALUES (${name}, ${score}, ${ip})
+      RETURNING id`;
+
     // Opportunistic 24 h cleanup (see top of file); never blocks the score.
+    // The count is logged server-side only, never returned to the client.
     try {
-      await pruneSessions(sql, token, SESSION_PRUNE_MS);
+      const pruned = await pruneSessions(sql, token, SESSION_PRUNE_MS);
+      console.log('session prune: deleted ' + pruned + ' row(s)');
     } catch (pruneErr) {
       console.error('session prune error:', pruneErr);
     }
 
-    const inserted = await sql`
-      INSERT INTO scores (name, score, ip) VALUES (${name}, ${score}, ${ip})
-      RETURNING id`;
     return res.status(200).json({
       entries: await topScores(sql),
       you: inserted[0].id
