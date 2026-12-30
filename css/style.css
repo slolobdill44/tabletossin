@@ -1030,6 +1030,24 @@ img  {
 
 .rotate-hint[hidden] { display: none; }
 
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 15, 10, 0.85);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  font: 18px 'Dosis', sans-serif;
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+.rotate-overlay[hidden] { display: none; }
+
 /* Ending-screen readability at phone scale: the fixed 1050px layout gets
    CSS-scaled to ~0.35x on portrait phones, so text set for desktop becomes
    unreadably small. Bump relative sizes and tighten gaps on touch devices
