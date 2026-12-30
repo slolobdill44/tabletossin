@@ -19,7 +19,7 @@ var end = js.indexOf('    var t = powerMeterFill;', start);
 assert.ok(start > 0 && end > start, 'power meter code not found');
 var src = js.slice(start, end)
   .replace('function getWhackerPullProgress', 'function _unusedPullProgress')
-  .replace(/Events\.on\(render, 'afterRender', function\(\) \{/, 'function frame() {') + '  }\n';
+  .replace(/Events\.on\(render, 'afterRender', function\(\) \{(\s+if \(gamePaused\) return;\s+var now)/, 'function frame() {$1') + '  }\n';
 
 var STEP_MS = 1000 / 60;
 
@@ -34,6 +34,7 @@ function makeGame() {
     'var whackerPullProgress = 0, pullHeld = false, gameOver = false, pickingNew = false,' +
     ' fallingHammo = false, awaitingBonusEndContinue = false, awaitingRoundEndContinue = false,' +
     ' gamePaused = false;' +
+    'var render = {}, Events = { on: function() {} };' +
     'var levelIntroElement = document.createElement("div");' + src, ctx);
   return {
     els: Array.prototype.slice.call(win.document.querySelectorAll('.hud-power-percent')),
