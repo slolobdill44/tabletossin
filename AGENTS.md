@@ -52,19 +52,23 @@ These hooks are only intended for automated tests (see `test/restart-quit.test.j
 
 ### Rotate hint (mobile portrait)
 
-A new UI element `<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidden>Rotate your device to landscape for the best experience</div>` is injected **after** `#canvas-wrapper` in `index.html`. It is a semi‑transparent card that:
+A UI element `<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidden>Rotate your device to landscape for the best experience</div>` is injected **after** `#canvas-wrapper` in `index.html`. It appears only on narrow portrait screens (height > width **and** `innerWidth < 500`). The element is hidden by default (`hidden` attribute) and toggled each time `applyMobileScale()` runs (on load, resize, and `orientationchange`). It uses `pointer-events: none` so it does not interfere with game controls.
 
-- Appears only on narrow portrait screens (height > width **and** `innerWidth < 500`).
-- Is hidden by default (`hidden` attribute) and toggled each time `applyMobileScale()` runs (on load, resize, and orientationchange).
-- Uses `pointer-events: none` so it does not interfere with game controls.
-- Is styled via `.rotate-hint` in `css/style.css`:
-  - `width: calc(100% - 32px); max-width: 320px; margin: 16px auto 0;`
-  - `padding: 14px 18px; border: 2px solid #8b5e3c; border-radius: 12px;`
-  - `background: rgba(40, 28, 20, 0.82); color: #fff8e8;`
-  - Font: `'Dosis', sans-serif`, size 18 px, weight 600, line‑height 1.3, `text-wrap: balance`.
-  - A rotating arrow added via `::before` with content "\21BB" (unicode clockwise open circle arrow), sized 32 px and colored `#ffae3d`.
-  - `[hidden]` selector sets `display: none`.
-- The element has `aria-live="polite"` so screen readers announce its appearance.
+The hint is styled via `.rotate-hint` in `css/style.css` as a **fixed, centered card** that fully obscures the game canvas and welcome sign with a solid dark backdrop:
+
+- `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);`
+- `z-index: 1000;`
+- `box-shadow: 0 0 0 200vmax #1a110b;` (solid backdrop covering the whole viewport)
+- `background: #281c14;` (solid dark background, no longer semi‑transparent)
+- `padding: 14px 18px; border: 2px solid #8b5e3c; border-radius: 12px;`
+- `color: #fff8e8;`
+- Font: `'Dosis', sans-serif`, size 18 px, weight 600, line‑height 1.3, `text‑wrap: balance`.
+- A rotating arrow added via `::before` with content "\21BB" (unicode clockwise open circle arrow), sized 32 px and colored `#ffae3d`.
+- `[hidden]` selector sets `display: none`.
+
+The element has `aria-live="polite"` so screen readers announce its appearance.
+
+**Note:** The previous duplicate `#rotate-overlay` and `#rotate-prompt` elements have been removed. Agents must not re‑introduce those elements; only the single `#rotate-hint` should be used.
 
 Agents must preserve the markup order, the `hidden` attribute handling, and the CSS class names when modifying layout or adding new elements.
 
