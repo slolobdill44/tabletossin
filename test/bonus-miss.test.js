@@ -130,7 +130,7 @@ function buildFloorCollisionHarness(inBonusMode) {
   var endedBody = null;
   var state = { gameOver: false };
   var factory = new Function(
-    'floor', 'MISSED_BONUS_SHOT_ENDS', 'bonusPeakOnScreen', 'onEnd',
+    'floor', 'BONUS_MISS_ENDS', 'bonusPeakOnScreen', 'onEnd',
     'var gameOver = false, fallingHammo = null;\n' +
     'function startBonusEndSequence(fh) { gameOver = true; onEnd(fh); }\n' +
     trigSrc + '\n' + colSrc + '\nreturn handleBonusFloorCollision;'
