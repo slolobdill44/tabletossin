@@ -973,8 +973,8 @@ img  {
 
 /* Phones (<500px): the canvas spans the full viewport width, so drop the
    side padding and the zoom-out above. The canvas is vertically centred in
-   the viewport (bottom padding mirrors the header); the rotate hint hangs
-   just below it without affecting the centring. */
+   the viewport (bottom padding mirrors the header); in portrait the rotate
+   hint is a fixed, centred card on a solid backdrop. */
 @media (max-width: 499px) {
   body {
     padding-left: 0;
@@ -988,11 +988,16 @@ img  {
     position: relative;
   }
 
+  /* Centred card; the spread shadow is a solid backdrop that hides the
+     canvas and welcome sign behind it. */
   #canvas-frame .rotate-hint {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    box-shadow: 0 0 0 200vmax #1a110b;
   }
 
   #canvas-wrapper {
@@ -1008,7 +1013,7 @@ img  {
   padding: 14px 18px;
   border: 2px solid #8b5e3c;
   border-radius: 12px;
-  background: rgba(40, 28, 20, 0.82);
+  background: #281c14;
   color: #fff8e8;
   text-align: center;
   font-family: 'Dosis', sans-serif;
@@ -1029,24 +1034,6 @@ img  {
 }
 
 .rotate-hint[hidden] { display: none; }
-
-.rotate-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 15, 10, 0.85);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  box-sizing: border-box;
-  text-align: center;
-  font: 18px 'Dosis', sans-serif;
-  z-index: 1000;
-  pointer-events: auto;
-}
-
-.rotate-overlay[hidden] { display: none; }
 
 /* Ending-screen readability at phone scale: the fixed 1050px layout gets
    CSS-scaled to ~0.35x on portrait phones, so text set for desktop becomes
@@ -1368,52 +1355,6 @@ input:focus-visible,
 }
 @media (pointer: coarse), (max-width: 700px) {
   .pause-overlay-text { font-size: 56px; padding: 24px 44px; }
-}
-
-/* Rotate-to-landscape prompt (coarse pointers in portrait). Fixed, full viewport,
-   above #canvas-wrapper and the header so the canvas gets no touches while shown. */
-#rotate-prompt {
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  box-sizing: border-box;
-  background: rgba(59, 36, 22, 0.85);
-  touch-action: none;
-}
-#rotate-prompt.active { display: flex; }
-.rotate-prompt-box {
-  max-width: 420px;
-  padding: 24px 28px;
-  text-align: center;
-  background: rgba(59, 36, 22, 0.9);
-  border: 3px solid #C8302C;
-  border-radius: 24px;
-}
-.rotate-prompt-text {
-  margin: 0 0 20px;
-  font-family: 'Bungee Inline', cursive;
-  font-size: 24px;
-  line-height: 1.2;
-  color: #f2c866;
-}
-#rotate-prompt-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px 24px;
-  cursor: pointer;
-  font-family: 'Bungee Inline', cursive;
-  font-size: 18px;
-  color: #C8302C;
-  background: var(--diner-bg);
-  border: 3px solid #C8302C;
-  border-radius: 8px;
 }
 
 /* Freeze CSS-driven HUD animations while paused. */

@@ -10,41 +10,27 @@ var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<!--[
 var css = fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8');
 var js = fs.readFileSync(path.join(root, 'lib', 'hamhuckin.js'), 'utf8');
 
-test('markup: single hidden-by-default prompt with copy and labelled button', function() {
-  assert.strictEqual((html.match(/id="rotate-prompt"/g) || []).length, 1);
-  assert.ok(html.indexOf('Rotate your device to landscape for the best gameplay experience.') !== -1);
-  var btn = html.match(/<button\b[^>]*id="rotate-prompt-btn"[^>]*>\s*Continue Playing\s*<\/button>/);
-  assert.ok(btn);
-  assert.ok(/aria-label="[^"]+"/.test(btn[0]));
-  assert.ok(!/class="[^"]*active/.test(html.match(/<div id="rotate-prompt"[^>]*>/)[0]));
+test('only #rotate-hint renders rotate text (no overlay or prompt duplicates)', function() {
+  assert.strictEqual((html.match(/Rotate your device/g) || []).length, 1);
+  assert.ok(!/rotate-overlay|rotate-prompt/.test(html + css + js));
 });
 
-test('css: fixed full-viewport overlay above the canvas, hidden until .active', function() {
-  var base = css.match(/(?:^|\n)#rotate-prompt\s*\{([^}]*)\}/);
-  assert.ok(base);
-  assert.ok(/position:\s*fixed/.test(base[1]));
-  assert.ok(/display:\s*none/.test(base[1]));
-  assert.ok(parseInt(base[1].match(/z-index:\s*(\d+)/)[1], 10) > 200);
-  assert.ok(/#rotate-prompt\.active\s*\{[^}]*display:\s*flex/.test(css));
-});
-
-test('js: shown only for coarse pointer + portrait + not dismissed; no storage', function() {
-  var m = js.match(/function rotatePrompt\(\)[\s\S]*?\}\)\(\);/);
+test('css: portrait card is fixed, centred, opaque backdrop above the game', function() {
+  var m = css.match(/#canvas-frame \.rotate-hint\s*\{([^}]*)\}/);
   assert.ok(m);
-  var src = m[0];
-  assert.ok(/!dismissed/.test(src));
-  assert.ok(/matchMedia\('\(pointer: coarse\)'\)\.matches/.test(src));
-  assert.ok(/window\.innerHeight > window\.innerWidth/.test(src));
-  assert.ok(/addEventListener\('resize'/.test(src));
-  assert.ok(/addEventListener\('orientationchange'/.test(src));
-  assert.ok(/dismissed = true/.test(src));
-  assert.ok(!/localStorage|sessionStorage/.test(src));
+  assert.ok(/position:\s*fixed/.test(m[1]));
+  assert.ok(/top:\s*50%/.test(m[1]) && /left:\s*50%/.test(m[1]));
+  assert.ok(/translate\(-50%,\s*-50%\)/.test(m[1]));
+  assert.ok(/box-shadow:\s*0 0 0 \d+vmax #[0-9a-f]{6}/i.test(m[1]));
+  assert.ok(parseInt(m[1].match(/z-index:\s*(\d+)/)[1], 10) > 200);
+  var card = css.match(/^\.rotate-hint\s*\{([^}]*)\}/m)[1];
+  assert.ok(/background:\s*#281c14/i.test(card));
 });
 
 test('rotate-hint: markup and css', function() {
   assert.ok(html.indexOf('<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidden>Rotate your device to landscape for the best experience</div>') !== -1);
   assert.ok(html.indexOf('</div><!-- /canvas-wrapper -->') < html.indexOf('id="rotate-hint"'));
-  assert.ok(/\.rotate-hint\s*\{[^}]*pointer-events:\s*none/.test(css));
+  assert.ok(/^\.rotate-hint\s*\{[^}]*pointer-events:\s*none/m.test(css));
   assert.ok(/\.rotate-hint\[hidden\]\s*\{[^}]*display:\s*none/.test(css));
 });
 
@@ -87,7 +73,7 @@ test('rotate-hint: hidden state follows innerWidth/innerHeight on resize', funct
 });
 
 test('rotate-hint: card styled with UI font, balanced text, clear of canvas', function() {
-  var rule = css.match(/\.rotate-hint\s*\{([^}]*)\}/)[1];
+  var rule = css.match(/^\.rotate-hint\s*\{([^}]*)\}/m)[1];
   assert.ok(/font-family:\s*'Dosis'/.test(rule));
   assert.ok(/text-wrap:\s*balance/.test(rule));
   assert.ok(!/position:\s*(absolute|fixed)/.test(rule));
