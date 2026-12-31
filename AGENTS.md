@@ -8,6 +8,8 @@ Table Tossin' is a browser‑based physics game: the player winds up a spatula (
 
 There is no build system — the game runs by opening `index.html` directly in a browser. The only npm dependency (`@neondatabase/serverless` in `package.json`) is for the Vercel serverless functions in `api/`, not the game itself.
 
+**HTML language**: The `<html>` element must include `lang="en"` (exactly once) to satisfy accessibility and localization best‑practice.
+
 ## Running the Game
 
 Open `index.html` in a browser. For local development with a server:
@@ -201,7 +203,8 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
 - **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers. **On mobile portrait (≤ 500 px) the button must remain exactly 44 × 44 px** and its gap from the scoreboard is maintained via the scaled `#hud` right margin (see the Mobile HUD layout section).
 - **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
-- **Quit button** (class `.quit-to-title-btn`, created dynamically in `lib/hamhuckin.js`) closes the current session and returns to the title screen; it now has `aria-label="Quit to title (Q)"`.
+- **Restart button** (`#restart-btn`) is a native `<button>` that restarts the current level; it carries `aria-label="Restart level"` and is created dynamically in `lib/hamhuckin.js`.
+- **Quit button** (`#quit-btn`) is a native `<button>` that returns to the title screen; it carries `aria-label="Quit to title"` and has the class `.quit-to-title-btn`. The label no longer includes the "(Q)" suffix.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
@@ -227,7 +230,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). The `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
 - **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
-- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now receive a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
+- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now carry a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **On coarse‑pointer devices the pause and mute HUD buttons are rendered at an exact 44 px screen size using the CSS `zoom` property tied to the `--hud-unit` custom property, which is set in `gameStart()` to the canvas‑to‑screen scale factor. The buttons are positioned with a 12 px inset from the canvas edge and a 12 px gap between them via the same `--hud-unit` scaling.
