@@ -6,6 +6,19 @@
   --header-h: 52px;
 }
 
+button, [role="button"] {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px; /* ensures the visual size meets the minimum */
+  box-sizing: border-box;
+  /* Provide a high‑contrast focus ring */
+  outline: none;
+}
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid #ffae3d; /* matches the game’s accent colour */
+  outline-offset: 2px;
+}
+
 /* The page is a flex container that centers #canvas-frame both ways in the
    space below the (absolutely positioned) info header. */
 body {
