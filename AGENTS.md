@@ -78,6 +78,7 @@ Agents must preserve the markup order, the `hidden` attribute handling, and the 
 
 - `SHOTS_PER_LEVEL = 7` — tosses per level
 - `BONUS_THRESHOLD = 5` — scoring objects required at round end to enter bonus mode (a perfect round is NOT required)
+- `BONUS_MISS_ENDS = true` — a bonus shot that misses the table ends bonus mode; client only, in `gameStart()`. Set to `false` to let bonus continue after a miss.
 - `BONUS_DELAY_MS = 2500` — timer between bonus shots
 - `ZOOM_START_Y = 130`, `ZOOM_MAX = 2.2` — bonus camera zoom tuning
 - `HAMMO_MAX_BLADE_U = 60` — maximum distance (in world units) a hammo may travel along the whacker blade while `pullHeld`; this guard caps the hammo’s centre to keep it attached and prevents false toss counting during long pulls.
@@ -225,10 +226,10 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - The bonus‑mode countdown timer (`.bonus-timer` in `index.html`, both desktop and mobile variants) is marked with `aria-live="polite"` so screen readers announce updates. Agents must preserve this attribute when modifying the timer UI or HTML.
 - The offline leaderboard label added in the fallback path is also marked with `aria-live="polite"` to announce the change to screen‑reader users.
 - The HUD score value (`.hud-score-value`) and tosses‑left value (`.hud-tosses-left-value`) are now live regions (`aria-live="polite"`) with descriptive `aria-label` attributes ("Current score" and "Tosses left" respectively). Agents must keep these attributes intact when updating the HUD markup or related scripts.
-- **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
-- **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
+- **High score live region**: a hidden `.hud-high-score-live` element provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes.
+- **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. The element updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). The `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
-- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
+- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now carry a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
@@ -285,7 +286,8 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
 - `npm run test:pause-layout` – validates that the pause button respects the 44 px tap‑target limit on mobile and does not overlap the tosses HUD plate.
 - `npm run test:combo-streak-aria` – checks that the hidden `.hud‑combo` live region updates its `aria-label` correctly after each scoring toss.
+- `npm run test:bonus-miss-behavior` – verifies that a bonus shot that never reaches the table ends bonus mode without adding extra score.
 
 ## Game rules decided by Adrian
 
-- A bonus shot that misses the table ends the bonus (deliberate rule, 2026-10-23).
+- A bonus shot that misses the table ends the bonus round (deliberate rule, 2026-10-23).
