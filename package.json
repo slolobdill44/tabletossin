@@ -57,6 +57,7 @@
         "test:rotate-overlay": "node --test test/rotate-overlay.test.js",
         "test:rotate-prompt": "node --test test/rotate-prompt.test.js",
         "test:pause-layout": "node --test test/pause-button.layout.test.js",
+        "test:button-touch-target": "node --test test/button-touch-target.test.js",
         "test:html-lang": "node --test test/html-lang.test.js",
         "check:no-console": "node scripts/check-no-console.js"
     },
