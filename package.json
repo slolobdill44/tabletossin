@@ -55,6 +55,7 @@
         "test:hud-remaining-tosses": "node --test test/hud-remaining-tosses.test.js",
         "test:remaining-live": "node --test test/remaining-tosses-live.test.js",
         "test:test-namespace-frozen": "node --test test/__test__-namespace-frozen.test.js",
+        "test:rotate-hint-single": "node --test test/rotate-hint.single.test.js",
         "test:rotate-overlay": "node --test test/rotate-overlay.test.js",
         "test:rotate-prompt": "node --test test/rotate-prompt.test.js",
         "test:pause-layout": "node --test test/pause-button.layout.test.js",
