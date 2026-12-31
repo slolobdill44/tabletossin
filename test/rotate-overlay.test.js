@@ -1,5 +1,5 @@
 // Run with: node --test test/rotate-overlay.test.js
-// Boots the real index.html + gameStart() in jsdom and checks the #rotate-overlay
+// Boots the real index.html + gameStart() in jsdom and checks the #rotate-hint
 // hidden toggle and the canvas wrapper's pointer-events state.
 var test = require('node:test');
 var assert = require('node:assert');
@@ -70,28 +70,28 @@ function resize(w, width, height, type) {
 
 var opts = { skip: !JSDOM && 'jsdom not installed' };
 
-test('portrait-narrow shows the overlay and blocks the canvas wrapper', opts, function() {
+test('portrait-narrow shows the hint and blocks the canvas wrapper', opts, function() {
   var g = boot(390, 844);
   try {
     var d = g.w.document;
-    assert.strictEqual(d.getElementById('rotate-overlay').hidden, false);
+    assert.strictEqual(d.getElementById('rotate-hint').hidden, false);
     assert.strictEqual(d.getElementById('canvas-wrapper').style.pointerEvents, 'none');
   } finally { g.close(); }
 });
 
-test('landscape-wide hides the overlay and leaves the wrapper interactive', opts, function() {
+test('landscape-wide hides the hint and leaves the wrapper interactive', opts, function() {
   var g = boot(844, 390);
   try {
     var d = g.w.document;
-    assert.strictEqual(d.getElementById('rotate-overlay').hidden, true);
+    assert.strictEqual(d.getElementById('rotate-hint').hidden, true);
     assert.strictEqual(d.getElementById('canvas-wrapper').style.pointerEvents, '');
   } finally { g.close(); }
 });
 
-test('orientationchange and resize toggle the overlay', opts, function() {
+test('orientationchange and resize toggle the hint', opts, function() {
   var g = boot(390, 844);
   try {
-    var o = g.w.document.getElementById('rotate-overlay');
+    var o = g.w.document.getElementById('rotate-hint');
     var wrap = g.w.document.getElementById('canvas-wrapper');
     resize(g.w, 844, 390, 'orientationchange');
     assert.strictEqual(o.hidden, true);
