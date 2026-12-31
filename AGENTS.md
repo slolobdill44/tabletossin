@@ -182,7 +182,7 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 2. After 500ms the `#bonus-end-screen` overlay appears ("An object fell off!"), waiting for click/tap/any key.
 3. `advanceFromBonusEnd` clears the world, resets the zoom, banks the score, and routes to the next level intro or game complete.
 
-**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
+**Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). The zoom resets in `startLevel` and `advanceFromBonusEnd`.
 
 ### Per‑object score tracking
 
@@ -230,8 +230,8 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). The `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
 - **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
-- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now carry a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
-- **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
+- **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now carry a high‑contrast `:focus-visible` outline (2 px solid #ffae3d with a 2 px offset) for `button` and `[role="button"]` elements, matching the game's accent colour.
+- **All interactive elements** (`button`, `input`, `a`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
 - **Minimum tap target size**: CSS enforces a minimum 44 px tap‑target size for every control (`button, input, a`), meeting accessibility touch guidelines.
 - **On coarse‑pointer devices the pause and mute HUD buttons are rendered at an exact 44 px screen size using the CSS `zoom` property tied to the `--hud-unit` custom property, which is set in `gameStart()` to the canvas‑to‑screen scale factor. The buttons are positioned with a 12 px inset from the canvas edge and a 12 px gap between them via the same `--hud-unit` scaling.
 - **Reduced‑motion support**: a global `@media (prefers-reduced-motion: reduce)` block disables CSS animations and transitions on HUD elements, title screen, level intro, canvas wrapper (excluding bonus‑specific graphics), leaderboard panel, and mute button. JavaScript also respects this preference: `celebrateBonus` skips its sparkle animation, score‑pop rise and scale are omitted, combo‑pulse animation is disabled, and zoom interpolation jumps directly to the target zoom when reduced motion is active.
@@ -285,6 +285,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
 - `npm run test:pause-layout` – validates that the pause button respects the 44 px tap‑target limit on mobile and does not overlap the tosses HUD plate.
 - `npm run test:combo-streak-aria` – checks that the hidden `.hud‑combo` live region updates its `aria-label` correctly after each scoring toss.
+- `npm run test:button-touch-target` – ensures all buttons meet the 44 px minimum tap‑target size.
 
 ## Game rules decided by Adrian
 
