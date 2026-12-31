@@ -35,6 +35,7 @@
         "test:level-intro-score": "node --test test/level-intro-score.test.js",
         "test:bonus-floor-debris": "node test/bonus-floor-debris.test.js",
         "test:bonus-miss": "node --test test/bonus-miss.test.js",
+        "test:bonus-miss-behavior": "node --test test/bonus-miss-behavior.test.js",
         "test:bonus-mode": "node --test test/bonusMode.test.js",
         "test:hud-highscore": "node --test test/hud-highscore.test.js",
         "test:hud-highscore-update": "node --test test/hud-highscore-update.test.js",
