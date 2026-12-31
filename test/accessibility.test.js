@@ -62,7 +62,7 @@ function boot() {
 }
 
 var cases = [
-  { id: 'restart-btn', label: 'Restart level' },
+  { id: 'restart-btn', label: 'Restart game' },
   { id: 'quit-btn', label: 'Quit to title' }
 ];
 

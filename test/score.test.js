@@ -22,8 +22,8 @@ function scoreOf(body) {
       }
     }
   };
-  var run = new Function('Matter', 'hammos', 'scoreBounds', m[0] + '\nreturn calcScore;');
-  return run(Matter, [body], scoreBounds)();
+  var run = new Function('Matter', 'hammos', 'scoreBounds', 'FORCED_SETTLE_SPEED', m[0] + '\nreturn calcScore;');
+  return run(Matter, [body], scoreBounds, 2)();
 }
 
 test('settled body inside the scoring bounds is counted', function() {
@@ -39,6 +39,6 @@ test('slow body outside the scoring bounds is not counted', function() {
 });
 
 test('calcScore and areAllHammosDone share the speed < 2 threshold', function() {
-  assert.ok(/h\.speed < 2\) \|\| h\._forcedSettled/.test(js));
-  assert.ok(/h\._forcedSettled \|\| h\.speed < 2\) return/.test(js));
+  assert.ok(/h\.speed < FORCED_SETTLE_SPEED\) \|\| h\._forcedSettled/.test(js));
+  assert.ok(/h\._forcedSettled \|\| h\.speed < FORCED_SETTLE_SPEED\) return/.test(js));
 });
