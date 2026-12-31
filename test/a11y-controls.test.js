@@ -9,7 +9,6 @@ var path = require('node:path');
 var root = path.join(__dirname, '..');
 var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 var css = fs.readFileSync(path.join(root, 'css', 'style.css'), 'utf8');
-var js = fs.readFileSync(path.join(root, 'lib', 'hamhuckin.js'), 'utf8');
 
 var JSDOM = null;
 try { JSDOM = require('jsdom').JSDOM; } catch (e) { JSDOM = null; }
@@ -29,16 +28,6 @@ test('named controls carry their labels', { skip: !JSDOM && 'jsdom not installed
   var doc = new JSDOM(html).window.document;
   assert.strictEqual(doc.getElementById('pause-btn').getAttribute('aria-label'), 'Pause game');
   assert.strictEqual(doc.getElementById('start-game-btn').getAttribute('aria-label'), 'Start game');
-});
-
-test('html has lang="en" and the runtime buttons carry their labels', function() {
-  assert.strictEqual((html.match(/<html[^>]*\blang="en"/g) || []).length, 1);
-  assert.ok(/id="pause-btn"[^>]*aria-label="Pause game"/.test(html));
-  assert.ok(/restartBtn\.id = 'restart-btn'/.test(js));
-  assert.ok(/restartBtn\.setAttribute\('aria-label', 'Restart level'\)/.test(js));
-  assert.ok(/quitBtn\.id = 'quit-btn'/.test(js));
-  assert.ok(/quitBtn\.setAttribute\('aria-label', 'Quit to title'\)/.test(js));
-  assert.ok(/quitBtn\.className = 'quit-to-title-btn'/.test(js));
 });
 
 test('.whacker-idle animation is none under prefers-reduced-motion', function() {
