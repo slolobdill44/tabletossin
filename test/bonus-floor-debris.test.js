@@ -10,8 +10,8 @@ var path = require('path');
 var { isBonusFall } = require('../lib/hamhuckin.js');
 
 var src = fs.readFileSync(path.join(__dirname, '../lib/hamhuckin.js'), 'utf8');
-var start = src.indexOf('function lockBonusBaseline()');
-var end = src.indexOf('\n  }\n', start) + 4;
+var start = src.indexOf('function isBonusEligible(');
+var end = src.indexOf('\n  }\n', src.indexOf('function lockBonusBaseline()', start)) + 4;
 var lockSrc = src.slice(start, end);
 assert.ok(start > -1 && lockSrc.indexOf('_countedInBonus') > -1, 'found lockBonusBaseline');
 
@@ -116,6 +116,15 @@ test('floor debris right of the table column stays quiet for a full bonus delay'
   } finally {
     hammos.splice(hammos.indexOf(debris), 1);
   }
+});
+
+test('floor hammo at y=560 with velocity.y=0 is not tagged; settled table piece is', function() {
+  var floor = hammo(600, 560, 0);
+  var table = hammo(600, 450, 0);
+  var w = makeWorld([floor, table]);
+  w.lock();
+  assert.ok(!floor._countedInBonus);
+  assert.strictEqual(table._countedInBonus, true);
 });
 
 test('static bodies never end the bonus', function() {
