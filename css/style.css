@@ -1102,6 +1102,37 @@ img  {
 .hud-power-percent.active { visibility: visible; }
 #canvas-wrapper.frozen .hud-power-percent { display: none; }
 
+/* Shown only while bonus mode is active (JS toggles .active); centered at the top, clear of the power readout and pause button. */
+#canvas-wrapper #bonus-banner {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  font-family: 'Bungee Inline', cursive;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  color: #d62f2f;
+  text-shadow: 0 0 4px #f3e7d3, 0 0 4px #f3e7d3, 0 2px 0 #f3e7d3;
+  pointer-events: none;
+  z-index: 22;
+  animation: bonus-banner-pulse 500ms ease-in-out infinite;
+}
+#canvas-wrapper #bonus-banner.active { display: block; }
+#canvas-wrapper.frozen #bonus-banner { display: none; }
+@keyframes bonus-banner-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #canvas-wrapper #bonus-banner { animation: none; }
+}
+@media (max-width: 500px) {
+  #canvas-wrapper #bonus-banner { font-size: max(14px, calc(20px * var(--hud-unit, 1))); top: 4px; }
+}
+
 #hud {
   position: absolute;
   top: 10px;
