@@ -35,15 +35,15 @@
         <div class="bonus-explainer">Shoot until any object is knocked off</div>
       </div>
     </div>
-    <div class="score-text" id="hud-score" aria-live="polite">
+    <div class="score-text" id="hud-score" role="status" aria-live="polite">
       <div class="score-label">Score</div>
       <div class="score-number hud-score-value" role="status" aria-live="polite" aria-label="Current score">0</div>
       <div class="hud-high-score" role="group" aria-label="Best score"><span class="hud-high-score-label">Best</span><span class="hud-high-score-value" role="status" aria-live="polite">0</span></div>
     </div>
     <div class="hud-total-high-score"></div>
-    <div class="hud-toss-plate"><img class="hud-toss-plate-icon" src="assets/hud-toss-icon.png" alt=""><span class="hud-toss-plate-text">7 Tosses</span></div>
+    <div class="hud-toss-plate" role="status" aria-live="polite" aria-label="7 tosses left"><img class="hud-toss-plate-icon" src="assets/hud-toss-icon.png" alt=""><span class="hud-toss-plate-text">7 Tosses</span></div>
     <div class="hud-remaining-live visually-hidden" role="status" aria-live="polite" aria-label="Remaining tosses"></div>
-    <div class="hud-level-progress hidden" role="status" aria-live="polite"><span class="hud-level-progress-value"></span></div>
+    <div class="hud-level-progress hidden" role="status" aria-live="polite" aria-label="Level 1 of 4"><span class="hud-level-progress-value"></span></div>
     <div class="hud-combo visually-hidden" role="status" aria-live="polite" aria-label="Combo streak, 0"></div>
     <div id="leaderboard-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <div class="hud-high-score-live visually-hidden" role="status" aria-live="polite"></div>
