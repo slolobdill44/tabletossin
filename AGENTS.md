@@ -51,6 +51,7 @@ The game now creates a `window.__TEST__` namespace (if not already present) and 
 - Read‑only getters `totalScore` and `currentLevel` on `window` that expose the current run score and level index. These are defined via `Object.defineProperty` and are **read‑only**; tests can read them but must not assign to them directly.
 - **`releaseShot`** – a function used by rapid‑release tests; it forces the current hammo to be marked as not yet counted and moves it out of the launch area, causing the toss‑decrement logic to run again.
 - **`tossesLeft`** – a getter that returns the current internal `shotCount` (remaining tosses). This mirrors the HUD counter for test verification.
+- **`floorExtent`** – a read‑only getter returning an object `{ minX, maxX }` describing the current world‑space x‑bounds of the invisible floor body (used by `test/floor-extent.test.js`).
 
 These hooks are only intended for automated tests (see `test/restart-quit.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
 
@@ -60,7 +61,7 @@ A UI element `<div id="rotate-hint" class="rotate-hint" aria-live="polite" hidde
 
 The hint is styled via `.rotate-hint` in `css/style.css` as a **fixed, centered card** that fully obscures the game canvas and welcome sign with a solid dark backdrop:
 
-- `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);`
+- `position: fixed; top: 50%; left: 50%; transform: translate(-%28-50%29, -%28-50%29);`
 - `z-index: 1000;`
 - `box-shadow: 0 0 0 200vmax #1a110b;` (solid backdrop covering the whole viewport)
 - `background: #281c14;` (solid dark background, no longer semi‑transparent)
@@ -201,7 +202,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 ### Controls & input routing
 
-- **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
+- **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`) sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
 - **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers. **On mobile portrait (≤ 500 px) the button must remain exactly 44 × 44 px** and its gap from the scoreboard is maintained via the scaled `#hud` right margin (see the Mobile HUD layout section).
 - **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
@@ -289,6 +290,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:pause-layout` – validates that the pause button respects the 44 px tap‑target limit on mobile and does not overlap the tosses HUD plate.
 - `npm run test:combo-streak-aria` – checks that the hidden `.hud‑combo` live region updates its `aria-label` correctly after each scoring toss.
 - `npm run test:toss-count` – ensures the remaining‑tosses counter never drops below zero, even under rapid‑release conditions.
+- `npm run test:floor-extent` – verifies the `window.__TEST__.floorExtent` getter reports the floor covering the full canvas width after a restart.
 
 ## Game rules decided by Adrian
 
