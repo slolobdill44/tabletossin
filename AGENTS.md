@@ -186,6 +186,18 @@ Entered when `BONUS_THRESHOLD`+ objects are scoring at round end. `lockBonusBase
 
 **Camera zoom**: while in bonus mode the loop eases the render toward a zoom that keeps the settled stack top in frame (`getStackTopY`, ignoring bodies with `speed >= 2.5`). `applyZoom(z)` expands `render.bounds` (floor‑anchored, horizontally centered, `hasBounds` toggled on only when z > 1) and applies a matching CSS transform to `.canvas-bg-diner` so the artwork stays in register. `#canvas-wrapper`'s background color shows at the exposed edges. Zoom resets in `startLevel` and `advanceFromBonusEnd`.
 
+**Bonus UI banner**
+
+- An animated HUD element `#bonus-banner` is inserted in `index.html` inside `#canvas-wrapper` (after the score HUD elements). It has `aria-hidden="true"` and `pointer-events: none`.
+- The banner displays the text **"BONUS!"** in **Bungee Inline** font, red color `#d62f2f`, with a white‑shadow for contrast. Font size is `34px` on desktop, scaling down on mobile to a minimum of `14px` via `max(14px, calc(20px * var(--hud-unit, 1)))`.
+- It is positioned absolutely at the top center of the canvas (`left: 50%; top: 6px; transform: translateX(-50%)`).
+- Visibility is controlled by the `.active` class; JavaScript toggles this via the `setBonusBanner(on)` helper in `lib/hamhuckin.js` (called when bonus mode starts and hidden on level start, bonus end, restart, quit, or pause).
+- The banner animates with a 500 ms pulse (`bonus-banner-pulse`) that scales from 1 → 1.15 → 1. The animation is disabled when `prefers-reduced-motion: reduce` is set.
+- When the game is frozen (`#canvas-wrapper.frozen`), the banner is hidden (`display: none`).
+- Agents must preserve this markup, CSS rules, and the `setBonusBanner` calls when modifying HUD layout, bonus logic, or related CSS/JS files.
+
+**Bonus end detection**: The existing logic that ends bonus mode when a bonus shot misses the table (via `_bonusShot` flag) remains unchanged; no additional end‑condition was added.
+
 ### Per‑object score tracking
 
 `runScores` (per run) and `bestScores` (all‑time, persisted to `localStorage` under `tableTossinBestScores`, with in‑memory fallback) are keyed by `throwableKey` and written via `recordLevelScore()` — called from `endLevel` and `startBonusEndSequence`. `showGameComplete()` renders them as one `.breakdown-card` per level on the ending screen.
@@ -206,7 +218,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers. **On mobile portrait (≤ 500 px) the button must remain exactly 44 × 44 px** and its gap from the scoreboard is maintained via the scaled `#hud` right margin (see the Mobile HUD layout section).
 - **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
 - **Restart button** (`#restart-btn`) is a native `<button>` that restarts the current level; it carries `aria-label="Restart level"` and is created dynamically in `lib/hamhuckin.js`.
-- **Quit button** (`#quit-btn`) is a native `<button>` that returns to the title screen; it carries `aria-label="Quit to title"` and has the class `.quit-to-title-btn`. The label no longer includes the "(Q)" suffix.
+- **Quit button** (`#quit-btn`) is a native `<button>` that returns to the title screen; it carries `aria-label="Quit to title"` and has the class `.quit-to-title-btn`. The label **no longer includes the "(Q)" suffix**.
 - A single document `keydown` listener handles "press any key" for the round‑end/bonus‑end overlays only, skipping repeats, cmd/ctrl/alt combos, and INPUT targets. Click/touchend equivalents are attached to each overlay element; their touch copy is swapped to "Tap…" by the inline `(pointer: coarse)` script in `index.html`.
 - The game‑complete screen is button‑driven — no click‑anywhere/any‑key restart. **Play Again** (`restartFromGameComplete`) resets `totalScore`/`currentLevel`/`runScores`, requests a fresh session token, and routes to the level‑1 intro; **Main Menu** (`returnToMainMenu`) does the same reset but re‑shows the title screen. `sessionHighScore` and `bestScores` survive both. After a leaderboard submission the player stays on the screen viewing the updated standings.
 
