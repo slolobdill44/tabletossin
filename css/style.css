@@ -1216,8 +1216,9 @@ a {
 
 /* Baseline focus ring for every interactive control. :where() keeps specificity at zero, so the
    named-control rules below (and the HUD/amber ones) still win; this only fills the gaps. */
-:where(button, a, input, [role="button"]):focus-visible {
-  outline: 2px solid var(--focus-color, #ffcc00);
+:where(button, a, input, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-color, #ffae3d);
+  outline-offset: 2px;
 }
 
 @supports not selector(:focus-visible) {
@@ -1225,12 +1226,6 @@ a {
     :where(button, a, input, [role="button"]):focus {
       outline: 2px solid var(--focus-color, #ffcc00);
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(button, a, input, [role="button"]):focus-visible {
-    outline: none;
   }
 }
 
@@ -1282,6 +1277,9 @@ input:focus-visible,
   #hud *, #title-screen *, #level-intro, #level-intro *,
   #canvas-wrapper *:not(.bonus-text):not(.bonus-label):not(.spark),
   .whacker-idle,
+  #bonus-end-screen, #bonus-end-screen *,
+  #round-end-screen, #round-end-screen *,
+  #ending-screen, #ending-screen *,
   .leaderboard-panel, .leaderboard-panel * {
     animation: none !important;
     transition: none !important;
