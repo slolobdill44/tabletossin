@@ -240,6 +240,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **Whacker‑idle reduced‑motion rule**: the `.whacker-idle` pulse animation is explicitly turned off under `prefers-reduced-motion: reduce` via a dedicated rule (`.whacker-idle { animation: none; }`). This ensures the idle cue does not animate for users who prefer reduced motion.
 - **Mute button icon size**: the `.mute-icon` CSS rule now caps the icon at `max-width: 32px` and `max-height: 32px` to keep the graphic within accessibility‑friendly dimensions.
 - **Image alt attributes**: Every `<img>` element must have an explicit `alt` attribute; decorative images use `alt=""` and informative images provide a concise description.
+- **Game canvas accessibility**: The `<canvas>` element created by Matter.js is made keyboard‑focusable and labelled for assistive technology. It receives `role="application"`, `aria-label="Table Tossin' game canvas"`, and `tabindex="0"`. A visible focus ring is defined in `css/style.css` via `canvas:focus-visible { outline: 2px solid #ffae3d; outline-offset: -2px; }`. Agents must preserve these attributes and the CSS rule when modifying canvas creation or styling.
 
 ## Files
 
