@@ -1255,6 +1255,12 @@ a {
   outline-offset: 2px;
 }
 
+/* The canvas fills its wrapper, so draw the ring inside it rather than clipped outside. */
+canvas:focus-visible {
+  outline: 2px solid var(--focus-color, #ffae3d);
+  outline-offset: -2px;
+}
+
 @supports not selector(:focus-visible) {
   @media (prefers-reduced-motion: no-preference) {
     :where(button, a, input, [role="button"]):focus {
