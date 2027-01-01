@@ -53,6 +53,7 @@
         "test:button-types": "node --test test/button-types.test.js",
         "test:leaderboard-offline": "node --test test/leaderboard-offline.test.js",
         "test:leaderboard-offline-label": "node --test test/leaderboard-offline-label.test.js",
+        "test:leaderboard-a11y": "node --test test/leaderboard-a11y.test.js",
         "test:leaderboard-offline-label-clear": "node --test test/leaderboard-offline-label-clear.test.js",
         "test:remaining-tosses": "node --test test/remaining-tosses.test.js",
         "test:bonus-announcement": "node test/bonus-announcement.test.js",
