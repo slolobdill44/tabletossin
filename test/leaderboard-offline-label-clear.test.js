@@ -41,7 +41,7 @@ function makeDoc() {
 }
 
 function labels(title) {
-  return title.children.filter(function(c) { return c.className === 'leaderboard-offline-label'; });
+  return title.children.filter(function(c) { return c.className === 'leaderboard-offline-badge'; });
 }
 function visibleLabels(doc) {
   return doc.titles.reduce(function(n, t) {
@@ -53,9 +53,9 @@ function assertOneLabelEach(doc) {
     var found = labels(t);
     assert.strictEqual(found.length, 1);
     assert.strictEqual(found[0].tagName, 'SPAN');
-    assert.strictEqual(found[0].attrs['aria-live'], 'polite');
+    assert.strictEqual(found[0].attrs.role, 'status');
     assert.strictEqual(found[0].hidden, false);
-    assert.strictEqual(found[0].textContent.trim(), 'Offline');
+    assert.strictEqual(found[0].textContent.trim(), 'offline');
   });
 }
 

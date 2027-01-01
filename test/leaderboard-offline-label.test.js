@@ -54,7 +54,7 @@ test('successful load leaves no visible .leaderboard-offline-label', async funct
   var doc = makeDoc();
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
   doc.titles.forEach(function(t) {
-    var label = t.querySelector('.leaderboard-offline-label');
+    var label = t.querySelector('.leaderboard-offline-badge');
     assert.ok(!label || label.hidden === true);
   });
 });
@@ -64,29 +64,30 @@ test('rejected load adds a span label next to each .leaderboard-title', async fu
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   assert.ok(doc.querySelector('.leaderboard-title'));
   doc.titles.forEach(function(t) {
-    var label = t.querySelector('.leaderboard-offline-label');
+    var label = t.querySelector('.leaderboard-offline-badge');
     assert.ok(label);
     assert.strictEqual(label.tagName, 'SPAN');
     assert.strictEqual(label.hidden, false);
-    assert.strictEqual(label.textContent, 'Offline');
+    assert.strictEqual(label.textContent, 'offline');
+    assert.strictEqual(label.attrs['aria-label'], 'offline leaderboard');
     assert.notStrictEqual(t.children.indexOf(label), -1);
   });
 });
 
-test('offline label has aria-live="polite"', async function() {
+test('offline badge has role="status"', async function() {
   var doc = makeDoc();
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
   doc.titles.forEach(function(t) {
-    assert.strictEqual(t.querySelector('.leaderboard-offline-label').attrs['aria-live'], 'polite');
+    assert.strictEqual(t.querySelector('.leaderboard-offline-badge').attrs.role, 'status');
   });
 });
 
 test('label is hidden after a failure followed by a successful load', async function() {
   var doc = makeDoc();
   await fetchLeaderboardEntries(failing, '/api/scores', local, doc);
-  assert.ok(doc.querySelector('.leaderboard-offline-label'));
+  assert.ok(doc.querySelector('.leaderboard-offline-badge'));
   await fetchLeaderboardEntries(ok, '/api/scores', local, doc);
   doc.titles.forEach(function(t) {
-    assert.strictEqual(t.querySelector('.leaderboard-offline-label').hidden, true);
+    assert.strictEqual(t.querySelector('.leaderboard-offline-badge').hidden, true);
   });
 });
