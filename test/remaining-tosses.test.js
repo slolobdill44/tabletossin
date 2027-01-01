@@ -44,7 +44,7 @@ test('initial, three tosses, and cleared states', function() {
 
 test('startLevel, toss counting and level end call the helper', function() {
   assert.match(js, /shotCount = SHOTS_PER_LEVEL;\n\s+shotCountText\[0\]\.innerText = shotCount;\n\s+updateRemainingTossesLive\(shotCount\);/);
-  assert.match(js, /shotCount -= 1;\n\s+shotCountText\[0\]\.innerText = shotCount;\n\s+updateRemainingTossesLive\(shotCount\);/);
+  assert.match(js, /shotCount = Math\.max\(0, shotCount - 1\);\n\s+shotCountText\[0\]\.innerText = shotCount;\n\s+updateRemainingTossesLive\(shotCount\);/);
   assert.match(js, /function endLevel\(thisLevelScore\) \{\n\s+updateRemainingTossesLive\(\);/);
   assert.match(js, /function startBonusEndSequence\(fh\) \{\n\s+updateRemainingTossesLive\(\);/);
 });
