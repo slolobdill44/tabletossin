@@ -199,7 +199,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 
 ### Controls & input routing
 
-- **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`): sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
+- **Spacebar** (desktop) / **touch‑hold** on `#canvas-wrapper` (mobile, `(pointer: coarse)`) sets `pullHeld`; release fires. The spacebar handler ignores input while `gameOver`/`pickingNew`/overlay‑continue flags are set, so a key that dismisses an overlay doesn't also wind the whacker.
 - **M** (desktop) / **M** key (case‑insensitive) toggles audio mute during normal play. It uses the same `toggleMute()` path as the mute button, updating the button’s `.muted` class, ARIA attributes and persisting the state to `MUTE_STATE_KEY`. The shortcut is ignored while `gameOver`, `pickingNew`, `awaitingRoundEndContinue`, `awaitingBonusEndContinue`, `gamePaused`, or the level‑intro overlay is active, and it does not prevent default or interfere with other shortcuts.
 - **Pause button** (`#pause-btn`) is a native `<button>` that pauses the game; it carries an explicit `aria-label="Pause game"` for screen readers. **On mobile portrait (≤ 500 px) the button must remain exactly 44 × 44 px** and its gap from the scoreboard is maintained via the scaled `#hud` right margin (see the Mobile HUD layout section).
 - **Start button** (`#start-game-btn`) is a native `<button>` that begins play; it carries an explicit `aria-label="Start game"`.
