@@ -703,18 +703,21 @@ img  {
   color: #C8302C;
 }
 
-/* Absolutely positioned so rows never shift. #4a3b2c on #f2e7d3 is ~8:1. */
-.leaderboard-offline-label {
+/* Absolutely positioned so rows never shift. #fff on #555 is ~7.5:1. */
+.leaderboard-offline-badge {
   position: absolute;
   right: 0;
   bottom: 3px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8rem;
   line-height: 1;
-  color: #4a3b2c;
+  background: #555;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
-.leaderboard-offline-label[hidden] {
+.leaderboard-offline-badge[hidden] {
   display: none;
 }
 

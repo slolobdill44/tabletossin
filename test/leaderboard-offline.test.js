@@ -13,7 +13,7 @@ function makeEl() {
     removeChild: function(c) { this.children.splice(this.children.indexOf(c), 1); },
     querySelector: function() {
       return this.children.filter(function(c) {
-        return c.className === 'leaderboard-offline-label';
+        return c.className === 'leaderboard-offline-badge';
       })[0] || null;
     }
   };
@@ -46,8 +46,9 @@ test('failed fetch falls back to local entries and shows one label per title', a
   assert.strictEqual(isLeaderboardOnline(), false);
   doc.titles.forEach(function(t) {
     assert.strictEqual(t.children.length, 1);
-    assert.strictEqual(t.children[0].textContent, 'Offline');
-    assert.strictEqual(t.children[0].attrs['aria-live'], 'polite');
+    assert.strictEqual(t.children[0].textContent, 'offline');
+    assert.strictEqual(t.children[0].attrs['aria-label'], 'offline leaderboard');
+    assert.strictEqual(t.children[0].attrs.role, 'status');
   });
 });
 
@@ -77,7 +78,7 @@ function loadLeaderboardLoad(doc, fetchRef) {
 
 function countLabels(titles) {
   return titles.map(function(t) {
-    return t.children.filter(function(c) { return c.className === 'leaderboard-offline-label'; });
+    return t.children.filter(function(c) { return c.className === 'leaderboard-offline-badge'; });
   });
 }
 
@@ -100,7 +101,7 @@ test('leaderboardLoad shows one offline label per title, then clears it on succe
   assert.deepStrictEqual(urls, ['/api/scores']);
   countLabels(titles).forEach(function(labels) {
     assert.strictEqual(labels.length, 1);
-    assert.strictEqual(labels[0].textContent, 'Offline');
+    assert.strictEqual(labels[0].textContent, 'offline');
     assert.strictEqual(labels[0].hidden, false);
   });
 
