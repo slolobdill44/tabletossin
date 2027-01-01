@@ -49,6 +49,8 @@ The game now creates a `window.__TEST__` namespace (if not already present) and 
 - `restartGame` – a function that invokes the internal `restartFromGameComplete()` routine, resetting the run and showing the level‑intro screen.
 - `quitToTitle` – a function that invokes `returnToMainMenu()`, returning the player to the title screen.
 - Read‑only getters `totalScore` and `currentLevel` on `window` that expose the current run score and level index. These are defined via `Object.defineProperty` and are **read‑only**; tests can read them but must not assign to them directly.
+- **`releaseShot`** – a function used by rapid‑release tests; it forces the current hammo to be marked as not yet counted and moves it out of the launch area, causing the toss‑decrement logic to run again.
+- **`tossesLeft`** – a getter that returns the current internal `shotCount` (remaining tosses). This mirrors the HUD counter for test verification.
 
 These hooks are only intended for automated tests (see `test/restart-quit.test.js`) and have no effect on normal gameplay. Agents should preserve this block when refactoring `lib/hamhuckin.js`.
 
@@ -129,7 +131,7 @@ Two constraints only: `whackerPivot` (fixed left‑end pivot) and `whackerReturn
   }
   ```
 
-- **Synchronization logic**: `lib/hamhuckin.js` creates a `MutationObserver` on the existing `.hud-tosses-left-value` element. Whenever that value changes, the observer updates `.hud-toss-plate-text` to match, using the same singular/plural wording. This keeps the plate in step with the live tosses‑left counter.
+- **Synchronization logic**: `lib/hamhuckin.js` creates a `MutationObserver` on the existing `.hud-tosses-left-value` element. Whenever that value changes, the observer updates `.hud-toss-plate-text` to match, using the same singular/plural wording. **The sync now also clamps the count to a minimum of 0 before rendering, preventing any negative numbers from appearing on the plate.**
 
 #### Mobile HUD layout (new)
 
@@ -172,7 +174,7 @@ Score = bodies inside `scoreBounds` (the table column, extended to y = ‑1200 s
 
 **Combo streak**: display‑only HUD label `COMBO xN` shows the current run of consecutive tosses that earned their first `+1` pop. The streak resets to 0 at `startLevel` and is broken by any toss that registers a miss (off‑screen or fails to score after `SCORE_POP_SETTLE_TICKS`). Bonus shots count toward the streak. The label appears when the streak reaches `COMBO_MIN_STREAK` (2) and is drawn at world coordinates `{x: TABLE_CENTER_X, y: 215}` so it moves with the bonus‑zoom. It pulses for 150 ms whenever the streak increases, using a sine‑based scale up to `COMBO_PULSE_SCALE` (1.2). The label is hidden under the same conditions as the power meter (game over, picking new, falling hammo, any overlay‑continue flag, or level intro active). Implementation uses internal variables `comboStreak`, `comboPulseStart` and helper functions `comboRecordToss`, `comboCheckMiss`, `comboRecompute`.
 
-*For accessibility, the current combo streak is also mirrored to a visually‑hidden `.hud-combo` element (styled with the existing `.visually‑hidden` class). This element has `role="status"` and `aria-live="polite"`, and the `aria-label` is updated to "Combo streak, N" where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
+*For accessibility, the current combo streak is also mirrored to a visually‑hidden `.hud‑combo` element (styled with the existing `.visually‑hidden` class). This element has `role="status"` and `aria-live="polite"`, and the `aria-label` is updated to "Combo streak, N" where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
 
 ### Bonus mode
 
@@ -228,7 +230,7 @@ Top‑10 leaderboard on the game‑complete screen (`.leaderboard-panel`, right 
 - **High score live region**: a hidden `.hud-high-score-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces the current session high score whenever it changes. `renderHudHighScore()` updates its `textContent` from `window.sessionHighScore`.
 - **Power level readout**: the numeric power readout (`.hud-power-percent`) is a live region (`role="status"`, `aria-live="polite"`, `aria-label="Power level, redder = stronger"`) that announces the current pull strength as a percentage. It updates in real‑time while pulling and follows the meter's drain after release, and is hidden under the same conditions as the canvas POWER meter.
 - **Combo streak live region**: a hidden `.hud-combo` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). The `aria-label` is updated to `"Combo streak, N"` where N is the current `comboStreak`. The helper `comboAnnounce()` updates the element whenever the streak changes or is reset, ensuring screen‑reader users receive the same information as visual players. The element’s `textContent` mirrors the visual combo label: it is empty while the streak is below `COMBO_MIN_STREAK` (2) and shows `Combo N` once the threshold is reached.
-- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`) that announces how many tosses remain in the current level, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is updated each shot via `updateRemainingTossesLive()` and cleared to an empty string when a level ends (including bonus mode).
+- **Remaining tosses live region**: a hidden `.hud-remaining-live` element (styled with `.visually‑hidden`) provides an ARIA live region (`role="status"`, `aria-live="polite"`). `updateRemainingTossesLive()` updates its text each shot, e.g. "7 tosses remaining" (singular "1 toss remaining"). The text is cleared to an empty string when a level ends (including bonus mode).
 - **Idle cue overlay** (`#whacker`) is hidden from assistive technologies via `aria-hidden="true"` and does not receive pointer events.
 - **Focus-visible outlines**: interactive controls (e.g., `#start-game-btn`, `#mute-btn`, `#play-again-btn`, `#main-menu-btn`, leaderboard inputs) now carry a high‑contrast `:focus-visible` outline (3 px solid #1a6fd1 with a 6 px halo) to aid keyboard navigation.
 - **All interactive elements** (`button`, `a`, `input`) now carry an explicit non‑empty `aria-label` or `aria-labelledby` attribute, ensuring screen readers announce their purpose.
@@ -285,6 +287,7 @@ lobster_dev is Adrian's automated pipeline. It queues work as GitHub issues labe
 - `npm run test:rotate-prompt` – verifies the rotate‑hint visibility logic and markup.
 - `npm run test:pause-layout` – validates that the pause button respects the 44 px tap‑target limit on mobile and does not overlap the tosses HUD plate.
 - `npm run test:combo-streak-aria` – checks that the hidden `.hud‑combo` live region updates its `aria-label` correctly after each scoring toss.
+- `npm run test:toss-count` – ensures the remaining‑tosses counter never drops below zero, even under rapid‑release conditions.
 
 ## Game rules decided by Adrian
 
