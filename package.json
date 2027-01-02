@@ -52,6 +52,7 @@
         "test:focus-outline": "node --test test/focus-outline.test.js",
         "test:a11y-controls":"node --test test/a11y-controls.test.js",
         "test:button-types": "node --test test/button-types.test.js",
+        "test:button-accessibility": "node --test test/button-accessibility.test.js",
         "test:leaderboard-offline": "node --test test/leaderboard-offline.test.js",
         "test:leaderboard-offline-label": "node --test test/leaderboard-offline-label.test.js",
         "test:leaderboard-a11y": "node --test test/leaderboard-a11y.test.js",
